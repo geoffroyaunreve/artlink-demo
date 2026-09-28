@@ -7,13 +7,16 @@ import {
   type AboutPageContent as AboutPageContentData,
   isAboutPageContent,
 } from "@/data/aboutContent";
+import type { Locale } from "@/i18n/config";
+import { localizeHref } from "@/i18n/config";
 
 type AboutPageContentProps = {
   initialContent: AboutPageContentData;
   contentEndpoint?: string;
+  locale?: Locale;
 };
 
-export function AboutPageContent({ initialContent, contentEndpoint }: AboutPageContentProps) {
+export function AboutPageContent({ initialContent, contentEndpoint, locale = "zh" }: AboutPageContentProps) {
   const [content, setContent] = useState(initialContent);
 
   useEffect(() => {
@@ -21,7 +24,8 @@ export function AboutPageContent({ initialContent, contentEndpoint }: AboutPageC
       return;
     }
 
-    const endpoint = contentEndpoint;
+    const endpoint = new URL(contentEndpoint, window.location.origin);
+    endpoint.searchParams.set("locale", locale);
     const controller = new AbortController();
 
     async function loadContent() {
@@ -48,7 +52,7 @@ export function AboutPageContent({ initialContent, contentEndpoint }: AboutPageC
 
     void loadContent();
     return () => controller.abort();
-  }, [contentEndpoint]);
+  }, [contentEndpoint, locale]);
 
   return (
     <div>
@@ -113,7 +117,7 @@ export function AboutPageContent({ initialContent, contentEndpoint }: AboutPageC
             ))}
           </div>
 
-          <Link href={content.subscription.action.href} className="text-arrow-action mt-10 text-[var(--color-paper)]">
+          <Link href={localizeHref(content.subscription.action.href, locale)} className="text-arrow-action mt-10 text-[var(--color-paper)]">
             {content.subscription.action.label}
             <ArrowRight className="size-4" />
           </Link>

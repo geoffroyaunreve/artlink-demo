@@ -30,7 +30,7 @@ export type AboutPageContent = {
   };
 };
 
-export const defaultAboutContent: AboutPageContent = {
+export const defaultAboutContentZh: AboutPageContent = {
   project: {
     eyebrow: "About Residency Lab",
     title: "让艺术驻留信息更清楚，也更适合真实的申请决策。",
@@ -100,6 +100,83 @@ export const defaultAboutContent: AboutPageContent = {
     ],
   },
 };
+
+export const defaultAboutContentEn: AboutPageContent = {
+  project: {
+    eyebrow: "About Residency Lab",
+    title: "Clearer residency information for more grounded application decisions.",
+    summary:
+      "Residency Lab helps artists navigate scattered opportunity information by bringing fees, accommodation, language, eligibility, deadlines and materials into one practical application workflow.",
+    principles: [
+      {
+        eyebrow: "01 / Verified context",
+        title: "Check the conditions before making a recommendation",
+        description: "We surface sources, fees, accommodation and potential risks so artists can make decisions with fewer hidden assumptions.",
+      },
+      {
+        eyebrow: "02 / Personal fit",
+        title: "Start with practice and practical constraints",
+        description: "Recommendations consider medium, themes, career stage, budget, language and timing—not simply programme popularity.",
+      },
+      {
+        eyebrow: "03 / Application workflow",
+        title: "Keep materials and deadlines in one place",
+        description: "Move from discovery to preparation, submission and review through a process that can be revisited and improved.",
+      },
+    ],
+  },
+  subscription: {
+    eyebrow: "Residency Lab Subscription",
+    title: "An evolving subscription built around the residency application process.",
+    summary:
+      "Opportunity updates, personal reminders and application preparation will work together so artists can spend less time repeating searches and more time on projects worth pursuing.",
+    note: "The subscription is still in private testing and is currently free. Pricing, scope and cancellation terms will be published clearly before launch.",
+    services: [
+      {
+        eyebrow: "Opportunity updates",
+        title: "Curated residency updates",
+        description: "Receive relevant opportunities based on practice, region, budget and career stage instead of an undifferentiated feed.",
+      },
+      {
+        eyebrow: "Application reminders",
+        title: "Deadline and materials reminders",
+        description: "Track deadlines, missing materials and important confirmations across several applications on one timeline.",
+      },
+      {
+        eyebrow: "Decision support",
+        title: "Cost and risk signals",
+        description: "Understand programme fees, accommodation, travel, visas, insurance and production costs before committing time to an application.",
+      },
+    ],
+    action: {
+      label: "Join subscription testing",
+      href: "/artist-entry",
+    },
+  },
+  roadmap: {
+    eyebrow: "In development",
+    title: "What we’re building next",
+    summary: "These features are still being developed and validated with a small group of artists before a wider release.",
+    features: [
+      {
+        eyebrow: "In development",
+        title: "Cross-time-zone application calendar",
+        description: "Convert local deadlines automatically and organise material milestones, references and submission reminders in a personal calendar.",
+      },
+      {
+        eyebrow: "Prototype testing",
+        title: "True residency cost comparison",
+        description: "Compare programme fees, accommodation, travel, visas and living costs in one view before investing in an application.",
+      },
+    ],
+  },
+};
+
+export const defaultAboutContent = defaultAboutContentZh;
+
+export function getDefaultAboutContent(locale: "zh" | "en") {
+  return locale === "en" ? defaultAboutContentEn : defaultAboutContentZh;
+}
 
 function isContentItem(value: unknown): value is AboutContentItem {
   if (!value || typeof value !== "object") {

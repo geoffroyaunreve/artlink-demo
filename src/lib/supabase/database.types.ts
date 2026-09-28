@@ -1,0 +1,183 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+type PublicationStatus = "draft" | "published" | "archived";
+
+export type Database = {
+  public: {
+    Tables: {
+      organizations: {
+        Row: {
+          id: string;
+          slug: string;
+          official_name: string;
+          name_zh: string;
+          name_en: string;
+          description_zh: string;
+          description_en: string;
+          website_url: string;
+          country_code: string;
+          city_zh: string | null;
+          city_en: string | null;
+          publication_status: PublicationStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["organizations"]["Row"], "id" | "created_at" | "updated_at"> & {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["organizations"]["Insert"]>;
+        Relationships: [];
+      };
+      residency_programs: {
+        Row: {
+          id: string;
+          organization_id: string;
+          slug: string;
+          name_zh: string;
+          name_en: string;
+          summary_zh: string;
+          summary_en: string;
+          description_zh: string;
+          description_en: string;
+          category_code: string;
+          region_code: string;
+          country_code: string;
+          city_zh: string | null;
+          city_en: string | null;
+          discipline_codes: string[];
+          medium_codes: string[];
+          theme_codes: string[];
+          publication_status: PublicationStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["residency_programs"]["Row"], "id" | "created_at" | "updated_at"> & {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["residency_programs"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "residency_programs_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      opportunities: {
+        Row: {
+          id: string;
+          residency_program_id: string;
+          slug: string;
+          title_zh: string;
+          title_en: string;
+          application_open_at: string | null;
+          deadline_type: "fixed" | "rolling";
+          deadline_precision: "exact_timestamp" | "date_only" | "ambiguous" | "not_applicable";
+          deadline_raw_text: string;
+          deadline_source_language: string;
+          deadline_at: string | null;
+          deadline_date: string | null;
+          deadline_timezone: string | null;
+          deadline_notes_zh: string | null;
+          deadline_notes_en: string | null;
+          residency_start_on: string | null;
+          residency_end_on: string | null;
+          duration_zh: string;
+          duration_en: string;
+          application_url: string;
+          source_name: string;
+          source_url: string;
+          source_checked_at: string;
+          verification_status: "draft" | "verified" | "rejected";
+          verified_at: string | null;
+          publication_status: PublicationStatus;
+          published_at: string | null;
+          featured_rank: number | null;
+          funding_type: "fully_funded" | "partially_funded" | "self_funded" | "unknown";
+          application_fee_status: "free" | "paid" | "unknown";
+          application_fee_amount: number | null;
+          application_fee_currency: string | null;
+          program_fee_status: "free" | "paid" | "unknown";
+          program_fee_amount: number | null;
+          program_fee_currency: string | null;
+          accommodation_status: "provided" | "subsidized" | "self_arranged" | "unknown";
+          studio_status: "provided" | "shared" | "not_provided" | "unknown";
+          stipend_status: "provided" | "not_provided" | "unknown";
+          travel_support_status: "provided" | "partial" | "not_provided" | "unknown";
+          cost_details_zh: string;
+          cost_details_en: string;
+          support_details_zh: string;
+          support_details_en: string;
+          requirements_zh: string[];
+          requirements_en: string[];
+          eligibility_zh: string[];
+          eligibility_en: string[];
+          risk_notes_zh: string[];
+          risk_notes_en: string[];
+          application_languages: string[];
+          accepts_international: boolean | null;
+          accepts_students: boolean | null;
+          suitable_for_emerging_artists: boolean | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["opportunities"]["Row"], "id" | "created_at" | "updated_at"> & {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["opportunities"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_residency_program_id_fkey";
+            columns: ["residency_program_id"];
+            isOneToOne: false;
+            referencedRelation: "residency_programs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      catalog_import_drafts: {
+        Row: {
+          opportunity_slug: string;
+          payload: Json;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          opportunity_slug: string;
+          payload: Json;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["catalog_import_drafts"]["Insert"]>;
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      archive_catalog_opportunity: {
+        Args: { target_slug: string };
+        Returns: string;
+      };
+      publish_catalog_import_draft: {
+        Args: { target_slug: string; reactivate_archived?: boolean };
+        Returns: string;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};

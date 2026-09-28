@@ -1,6 +1,6 @@
 # Residency Lab 驻留实验室
 
-面向中国青年艺术家的驻留机会匹配与申请管理 demo。项目使用 Next.js App Router、TypeScript 和 Tailwind CSS，并保持 Cloudflare Pages 静态导出配置。
+面向中国青年艺术家的驻留机会匹配与申请管理应用。项目使用 Next.js App Router、TypeScript、Tailwind CSS 和 Supabase PostgreSQL。生产运行时按完整 Next.js 应用部署，不再使用静态导出。
 
 ## 产品定位
 
@@ -17,25 +17,55 @@ Residency Lab 驻留实验室帮助青年艺术家、艺术学生和新兴创作
 
 ```bash
 pnpm install
+cp .env.example .env.local
 pnpm dev
 ```
 
 打开 [http://localhost:3000](http://localhost:3000) 预览。
+
+真实驻留目录需要在 `.env.local` 中配置：
+
+```text
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+```
+
+## 数据库开发
+
+本地数据库由 Supabase CLI 管理，需要 Docker Desktop 或 Podman：
+
+```bash
+pnpm db:start
+pnpm db:reset
+pnpm test:db
+pnpm db:types
+```
+
+所有 schema 变更必须先添加到 `supabase/migrations/`。部署生产迁移前必须先运行：
+
+```bash
+pnpm db:push:dry-run
+```
+
+驻留机会的核实、草稿、发布、归档和故障恢复流程见 [`docs/DATA_MAINTENANCE.md`](docs/DATA_MAINTENANCE.md)。
 
 ## 构建检查
 
 ```bash
 pnpm lint
 pnpm typecheck
+pnpm test:unit
 pnpm build
 ```
 
-`pnpm build` 会生成 Cloudflare Pages 可部署的 `out/` 目录。
+`pnpm build` 验证完整 Next.js 生产应用，不再生成 `out/` 静态站点。
 
-## Cloudflare Pages
+## 生产部署
 
-- Build command: `pnpm build`
-- Build output directory: `out`
+- 目标平台：Vercel，使用原生 Next.js 运行时。
+- Build command：`pnpm build`。
+- 生产应用运行时只配置 Supabase publishable key；导入使用的 secret key 不得配置进客户端或提交到 Git。
+- 现有 Cloudflare Pages 在正式域名切换完成前仅作为旧版回退，不再承载新的服务端功能。
 
-当前 demo 不接真实后端，所有驻留项目、匹配结果、申请清单和材料建议都来自 `src/data/mockData.ts`。
+Gate 1 会把公开驻留目录切换到 Supabase。尚未迁移的匹配结果、申请清单和材料建议仍来自 `src/data/mockData.ts`，不得视为生产数据。
 站内当前可见的项目封面为代码生成的 Residency Lab 编辑式平面视觉，不是项目或机构的官方图片。

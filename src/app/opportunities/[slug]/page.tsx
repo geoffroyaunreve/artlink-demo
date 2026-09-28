@@ -1,108 +1,79 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
-  Banknote,
+  ArrowUpRight,
   BedDouble,
   Building2,
   CalendarDays,
-  CheckCircle2,
-  ClipboardList,
-  FileCheck2,
   Globe2,
-  Hammer,
   MapPin,
   Plane,
   ShieldCheck,
-  UsersRound,
   WalletCards,
-  type LucideIcon,
 } from "lucide-react";
-import {
-  getInstitutionBySlug,
-  getOpportunityBySlug,
-  opportunities,
-} from "@/data/mockData";
-import { ActionButton } from "@/components/ActionButton";
-import { FavoriteButton } from "@/components/FavoriteButton";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { Locale } from "@/i18n/config";
+import { localizeHref } from "@/i18n/config";
+import { getOpportunityUiCopy } from "@/i18n/opportunities";
+import { getPublishedOpportunityBySlug } from "@/modules/opportunities/service";
+import type { OpportunityDetail } from "@/modules/opportunities/types";
+
+export const dynamic = "force-dynamic";
 
 type OpportunityDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return opportunities.map((opportunity) => ({ slug: opportunity.slug }));
-}
-
-export async function generateMetadata({ params }: OpportunityDetailPageProps) {
+export async function generateMetadata({
+  params,
+}: OpportunityDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const opportunity = getOpportunityBySlug(slug);
+  const opportunity = await getPublishedOpportunityBySlug(slug, "zh");
 
   return {
     title: opportunity
       ? `${opportunity.title} | Residency Lab 驻留实验室`
       : "驻留详情 | Residency Lab 驻留实验室",
+    description: opportunity?.summary,
   };
 }
 
-export default async function OpportunityDetailPage({
-  params,
-}: OpportunityDetailPageProps) {
-  const { slug } = await params;
-  const opportunity = getOpportunityBySlug(slug);
-
-  if (!opportunity) {
-    notFound();
-  }
-
-  const institution = getInstitutionBySlug(opportunity.institutionSlug);
+export function OpportunityDetailPageView({
+  opportunity,
+  locale,
+}: {
+  opportunity: OpportunityDetail;
+  locale: Locale;
+}) {
+  const copy = getOpportunityUiCopy(locale);
+  const yesNoUnknown = (value: boolean | null) => (
+    value === null ? copy.notStated : value ? copy.yes : copy.no
+  );
+  const formatFee = (fee: OpportunityDetail["applicationFee"]) => (
+    fee.amount === null || !fee.currency
+      ? fee.label
+      : `${fee.label} · ${fee.currency} ${fee.amount.toLocaleString(locale === "en" ? "en" : "zh-CN")}`
+  );
   const facts = [
-    { label: "国家 / 城市", value: opportunity.location, icon: MapPin },
-    { label: "周期 / 截止", value: `${opportunity.duration} · ${opportunity.deadline}`, icon: CalendarDays },
-    { label: "成本等级", value: opportunity.costLevel, icon: WalletCards },
-    { label: "语言要求", value: opportunity.languages.join(" / "), icon: Globe2 },
+    { label: copy.location, value: opportunity.location, icon: MapPin },
+    { label: copy.duration, value: opportunity.duration, icon: CalendarDays },
+    { label: copy.funding, value: opportunity.funding.label, icon: WalletCards },
+    {
+      label: copy.applicationLanguages,
+      value: opportunity.applicationLanguages.map((item) => item.label).join(" / ") || copy.notStated,
+      icon: Globe2,
+    },
   ];
-  const costSections: Array<{
-    title: string;
-    icon: LucideIcon;
-    items: Array<{ label: string; value: string; icon: LucideIcon }>;
-  }> = [
-    {
-      title: "直接费用",
-      icon: WalletCards,
-      items: [
-        { label: "申请费用", value: opportunity.costs.applicationFee, icon: FileCheck2 },
-        { label: "项目费用", value: opportunity.costs.programFee, icon: Banknote },
-      ],
-    },
-    {
-      title: "生活与空间支持",
-      icon: BedDouble,
-      items: [
-        { label: "住宿情况", value: opportunity.costs.accommodation, icon: BedDouble },
-        { label: "工作室情况", value: opportunity.costs.studio, icon: Building2 },
-        { label: "生活补贴", value: opportunity.costs.stipend, icon: Banknote },
-      ],
-    },
-    {
-      title: "出行与行政成本",
-      icon: Plane,
-      items: [
-        { label: "交通支持", value: opportunity.costs.travel, icon: Plane },
-        { label: "签证提示", value: opportunity.costs.visa, icon: ClipboardList },
-        { label: "保险成本", value: opportunity.costs.insurance, icon: ShieldCheck },
-      ],
-    },
-    {
-      title: "制作与公开义务",
-      icon: Hammer,
-      items: [
-        { label: "制作费用", value: opportunity.costs.production, icon: Hammer },
-        { label: "公共要求", value: opportunity.costs.publicRequirement, icon: UsersRound },
-      ],
-    },
+  const supportFacts = [
+    { label: copy.applicationFee, value: formatFee(opportunity.applicationFee), icon: WalletCards },
+    { label: copy.programFee, value: formatFee(opportunity.programFee), icon: WalletCards },
+    { label: copy.accommodation, value: opportunity.accommodation.label, icon: BedDouble },
+    { label: copy.studio, value: opportunity.studio.label, icon: Building2 },
+    { label: copy.stipend, value: opportunity.stipend.label, icon: WalletCards },
+    { label: copy.travelSupport, value: opportunity.travelSupport.label, icon: Plane },
   ];
 
   return (
@@ -110,23 +81,27 @@ export default async function OpportunityDetailPage({
       <section className="bg-[var(--color-paper)]">
         <div className="editorial-band-inner !pt-8 lg:!pt-12">
           <Link
-            href="/opportunities"
+            href={localizeHref("/opportunities", locale)}
             className="text-arrow-action text-zinc-950"
             data-direction="back"
           >
             <ArrowLeft className="size-4" />
-            返回驻留机会
+            {copy.back}
           </Link>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)] lg:items-stretch">
             <div className="flex flex-col justify-center py-4 lg:py-10">
               <div className="flex flex-wrap gap-2">
-                <StatusBadge status={opportunity.status} label={opportunity.statusLabel} className="border-black/20 bg-transparent text-zinc-950" />
+                <StatusBadge
+                  status={opportunity.status}
+                  label={opportunity.statusLabel}
+                  className="border-black/20 bg-transparent text-zinc-950"
+                />
                 <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
-                  匹配度 {opportunity.matchScore}%
+                  {opportunity.category.label}
                 </span>
                 <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
-                  {opportunity.costLevel}
+                  {opportunity.funding.label}
                 </span>
               </div>
               <h1 className="mt-7 max-w-4xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl xl:text-7xl">
@@ -135,22 +110,22 @@ export default async function OpportunityDetailPage({
               <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
                 {opportunity.summary}
               </p>
-              <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-                <ActionButton label="申请驻留" successLabel="申请已记录" />
-                <ActionButton label="收藏驻留" successLabel="已加入收藏" variant="light" />
-                <ActionButton label="联系机构" successLabel="联系请求已发送" variant="light" />
-              </div>
+              <a
+                href={opportunity.applicationUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-8 inline-flex w-fit items-center gap-2 bg-zinc-950 px-5 py-3 text-sm font-semibold text-white"
+              >
+                {copy.apply}
+                <ArrowUpRight className="size-4" />
+              </a>
             </div>
 
             <div className="relative min-h-[360px] overflow-hidden lg:min-h-[560px]">
               <ResidencyArtwork
                 slug={opportunity.slug}
-                category={opportunity.category}
-              />
-              <FavoriteButton
-                slug={opportunity.slug}
-                title={opportunity.title}
-                className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6"
+                categoryCode={opportunity.category.code}
+                categoryLabel={opportunity.category.label}
               />
             </div>
           </div>
@@ -168,7 +143,9 @@ export default async function OpportunityDetailPage({
                   className="border-b border-black/20 py-6 pr-4 odd:border-r lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-600">{fact.label}</p>
+                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-600">
+                      {fact.label}
+                    </p>
                     <Icon className="size-4 text-zinc-600" />
                   </div>
                   <p className="mt-4 text-base font-bold">{fact.value}</p>
@@ -177,158 +154,136 @@ export default async function OpportunityDetailPage({
             })}
           </div>
 
-          <div className="mt-16 grid gap-12 lg:grid-cols-2">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">Project overview</p>
-              <h2 className="mt-4 text-4xl font-bold tracking-tight">项目介绍</h2>
-              <p className="mt-6 text-base leading-8 text-zinc-700">{opportunity.description}</p>
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">Personal fit</p>
-              <h2 className="mt-4 text-4xl font-bold tracking-tight">为什么推荐给你</h2>
-              <div className="mt-6">
-                {opportunity.fitReasons.map((reason) => (
-                  <div key={reason} className="flex gap-3 border-t border-black/20 py-4 text-sm leading-6 text-zinc-700">
-                    <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
-                    {reason}
-                  </div>
-                ))}
-              </div>
-            </div>
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+            <article>
+              <h2 className="text-4xl font-bold tracking-tight">{copy.overview}</h2>
+              <p className="mt-6 whitespace-pre-line text-base leading-8 text-zinc-700">
+                {opportunity.description}
+              </p>
+            </article>
+
+            <aside className="border-t border-black/25 py-6">
+              <h2 className="text-2xl font-bold">{copy.deadline}</h2>
+              <p className="mt-5 text-lg font-semibold">{opportunity.deadlineRawText}</p>
+              {opportunity.deadlineUncertaintyNote ? (
+                <p className="mt-3 text-sm leading-7 text-amber-900">
+                  {opportunity.deadlineUncertaintyNote}
+                </p>
+              ) : null}
+              {opportunity.deadlineNotes ? (
+                <p className="mt-3 text-sm leading-7 text-zinc-700">{opportunity.deadlineNotes}</p>
+              ) : null}
+              <p className="mt-6 text-xs text-zinc-600">
+                {copy.latestCheck}: {opportunity.sourceCheckedAt}
+              </p>
+              <a
+                href={opportunity.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-arrow-action mt-4 text-zinc-950"
+              >
+                {copy.source}
+                <ArrowUpRight className="size-4" />
+              </a>
+            </aside>
           </div>
         </div>
       </section>
 
       <section className="bg-[var(--color-lilac)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">Cost transparency</p>
-          <h2 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">真实成本</h2>
-          <div className="mt-14 grid gap-x-8 gap-y-12 lg:grid-cols-2">
-            {costSections.map((section) => {
-              const SectionIcon = section.icon;
+          <h2 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.costAndSupport}</h2>
+          <div className="mt-12 grid gap-x-8 md:grid-cols-2 lg:grid-cols-3">
+            {supportFacts.map((fact) => {
+              const Icon = fact.icon;
               return (
-                <article key={section.title} className="border-t border-black/25 py-6">
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="text-2xl font-bold">{section.title}</h3>
-                    <SectionIcon className="size-5" />
+                <div key={fact.label} className="border-t border-black/25 py-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold">{fact.label}</p>
+                    <Icon className="size-4" />
                   </div>
-                  <div className="mt-6">
-                    {section.items.map((item) => {
-                      const ItemIcon = item.icon;
-                      return (
-                        <div key={item.label} className="grid grid-cols-[24px_110px_1fr] gap-3 border-t border-black/15 py-4 text-sm leading-6">
-                          <ItemIcon className="mt-1 size-4 text-zinc-600" />
-                          <p className="font-semibold text-zinc-700">{item.label}</p>
-                          <p className="text-zinc-700">{item.value}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </article>
+                  <p className="mt-4 text-sm leading-7 text-zinc-700">{fact.value}</p>
+                </div>
               );
             })}
+          </div>
+          <div className="mt-10 grid gap-10 lg:grid-cols-2">
+            <div>
+              <h3 className="text-2xl font-bold">{copy.costDetails}</h3>
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-700">{opportunity.costDetails}</p>
+            </div>
+            <div>
+              <h3 className="text-2xl font-bold">{copy.programmeSupport}</h3>
+              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-700">{opportunity.supportDetails}</p>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="bg-[var(--color-mist)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">Application preparation</p>
-          <h2 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">申请准备</h2>
-          <div className="mt-14 grid gap-12 md:grid-cols-2">
-            <div className="border-t border-black/25 py-6">
-              <h3 className="text-2xl font-bold">申请材料清单</h3>
-              <ul className="mt-6">
-                {opportunity.requirements.map((item) => (
-                  <li key={item} className="flex gap-3 border-t border-black/15 py-4 text-sm leading-6 text-zinc-700">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-zinc-950" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="border-t border-black/25 py-6">
-              <h3 className="text-2xl font-bold">关键时间</h3>
-              <ul className="mt-6">
-                {opportunity.timeline.map((item) => (
-                  <li key={item} className="flex gap-3 border-t border-black/15 py-4 text-sm leading-6 text-zinc-700">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-zinc-950" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <h2 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.preparation}</h2>
+          <div className="mt-12 grid gap-10 md:grid-cols-2">
+            <TextList title={copy.requirements} items={opportunity.requirements} empty={copy.notStated} />
+            <TextList title={copy.eligibility} items={opportunity.eligibility} empty={copy.notStated} />
+          </div>
+          <div className="mt-10 grid gap-4 border-t border-black/20 pt-6 text-sm sm:grid-cols-3">
+            <p>{copy.international}: <strong>{yesNoUnknown(opportunity.acceptsInternational)}</strong></p>
+            <p>{copy.students}: <strong>{yesNoUnknown(opportunity.acceptsStudents)}</strong></p>
+            <p>{copy.suitableEmerging}: <strong>{yesNoUnknown(opportunity.suitableForEmergingArtists)}</strong></p>
           </div>
         </div>
       </section>
 
       <section className="bg-[var(--color-paper)]">
-        <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">Institution and terms</p>
-          <h2 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">机构与申请条件</h2>
-          <div className="mt-14 grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="space-y-10">
-              <article className="border-t border-black/25 py-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <p className="text-sm text-zinc-700">发布机构</p>
-                    <h3 className="mt-2 text-3xl font-bold">{opportunity.institution}</h3>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
-                    <ShieldCheck className="size-4" />
-                    {opportunity.institutionCertification}
-                  </div>
-                </div>
-                <p className="mt-6 text-sm leading-7 text-zinc-700">
-                  {institution?.description ?? opportunity.institutionIntro}
-                </p>
-              </article>
-
-              <article className="border-t border-black/25 py-6">
-                <h3 className="text-2xl font-bold">往届案例</h3>
-                <ul className="mt-5 space-y-3 text-sm leading-7 text-zinc-700">
-                  {opportunity.pastCases.map((item) => <li key={item}>· {item}</li>)}
-                </ul>
-              </article>
-
-              <article className="border-t border-black/25 py-6">
-                <h3 className="text-2xl font-bold">版权、签证与作品使用</h3>
-                <p className="mt-5 text-sm leading-7 text-zinc-700">{opportunity.copyrightNote}</p>
-                <p className="mt-3 text-sm leading-7 text-zinc-700">{opportunity.visaNote}</p>
-              </article>
+        <div className="editorial-band-inner grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+          <article>
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="size-5" />
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">{copy.organization}</p>
             </div>
+            <h2 className="mt-5 text-4xl font-bold tracking-tight">{opportunity.organizationName}</h2>
+            <p className="mt-6 text-sm leading-7 text-zinc-700">{opportunity.organizationDescription}</p>
+            <a
+              href={opportunity.organizationWebsiteUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-arrow-action mt-5 text-zinc-950"
+            >
+              {opportunity.officialOrganizationName}
+              <ArrowUpRight className="size-4" />
+            </a>
+          </article>
 
-            <aside className="space-y-8">
-              <div className="border-t border-black/25 py-6">
-                <h3 className="text-xl font-bold">适合媒介</h3>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {opportunity.disciplines.map((tag) => (
-                    <span key={tag} className="rounded-md border border-black/20 px-3 py-1 text-sm text-zinc-700">{tag}</span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-black/25 py-6">
-                <h3 className="text-xl font-bold">申请资格</h3>
-                <div className="mt-5 space-y-3 text-sm text-zinc-700">
-                  <p>接受国际申请者：{opportunity.acceptsInternational ? "是" : "否"}</p>
-                  <p>适合青年艺术家：{opportunity.suitableForYoungArtists ? "是" : "否"}</p>
-                  <p>接受学生申请：{opportunity.acceptsStudents ? "是" : "否"}</p>
-                </div>
-              </div>
-
-              <div className="border-t border-black/25 py-6">
-                <h3 className="text-xl font-bold">风险提示</h3>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {opportunity.riskTags.map((tag) => (
-                    <span key={tag} className="rounded-md border border-black/20 px-3 py-1 text-sm text-zinc-700">{tag}</span>
-                  ))}
-                </div>
-              </div>
-            </aside>
-          </div>
+          <TextList title={copy.risks} items={opportunity.riskNotes} empty={copy.notStated} />
         </div>
       </section>
     </div>
   );
+}
+
+function TextList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
+  return (
+    <article className="border-t border-black/25 py-6">
+      <h3 className="text-2xl font-bold">{title}</h3>
+      {items.length ? (
+        <ul className="mt-5">
+          {items.map((item) => (
+            <li key={item} className="border-t border-black/15 py-3 text-sm leading-7 text-zinc-700">
+              {item}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-5 text-sm text-zinc-600">{empty}</p>
+      )}
+    </article>
+  );
+}
+
+export default async function OpportunityDetailPage({ params }: OpportunityDetailPageProps) {
+  const { slug } = await params;
+  const opportunity = await getPublishedOpportunityBySlug(slug, "zh");
+  if (!opportunity) notFound();
+  return <OpportunityDetailPageView opportunity={opportunity} locale="zh" />;
 }

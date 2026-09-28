@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildOpportunityFacets,
+  defaultOpportunityFilters,
+  filterOpportunities,
+} from "@/modules/opportunities/filters";
+import type { OpportunityListItem } from "@/modules/opportunities/types";
+
+const baseOpportunity: OpportunityListItem = {
+  slug: "verified-residency",
+  title: "Verified Residency",
+  organizationSlug: "verified-host",
+  organizationName: "Verified Host",
+  programSlug: "verified-program",
+  programName: "Verified Program",
+  summary: "A verified residency",
+  category: { code: "ecology", label: "Ecology & nature" },
+  region: { code: "north_america", label: "North America" },
+  country: { code: "MX", label: "Mexico" },
+  city: "Tapalpa",
+  location: "Mexico / Tapalpa",
+  disciplines: [{ code: "sculpture", label: "Sculpture" }],
+  status: "open",
+  statusLabel: "Open",
+  deadlineDisplay: "September 30, 2026",
+  deadlineRawText: "September 30, 2026",
+  deadlinePrecision: "date_only",
+  deadlineUncertaintyNote: "Date only",
+  conservativeCloseAt: "2026-10-01T12:00:00.000Z",
+  duration: "4 weeks",
+  funding: { code: "unknown", label: "Not stated" },
+  applicationFee: { code: "free", label: "No application fee", amount: null, currency: null },
+  accommodation: { code: "provided", label: "Accommodation provided" },
+  stipend: { code: "unknown", label: "Not stated" },
+  applicationLanguages: [{ code: "en", label: "English" }],
+  acceptsInternational: true,
+  acceptsStudents: false,
+  suitableForEmergingArtists: true,
+  featuredRank: null,
+  applicationUrl: "https://example.org/apply",
+  sourceUrl: "https://example.org/source",
+  sourceCheckedAt: "2026-09-02",
+  searchText: "verified residency host mexico tapalpa sculpture",
+};
+
+describe("opportunity filters", () => {
+  it("combines search, region and practical-condition filters", () => {
+    const filters = {
+      ...defaultOpportunityFilters,
+      query: "sculpture",
+      region: "north_america" as const,
+      noApplicationFee: true,
+      accommodationProvided: true,
+      acceptsInternational: true,
+    };
+
+    expect(filterOpportunities([baseOpportunity], filters)).toHaveLength(1);
+    expect(filterOpportunities([baseOpportunity], { ...filters, acceptsStudents: true })).toHaveLength(0);
+  });
+
+  it("filters by catalog codes and builds unique facets", () => {
+    const fundedAsianOpportunity: OpportunityListItem = {
+      ...baseOpportunity,
+      slug: "funded-asian-residency",
+      category: { code: "interdisciplinary", label: "Interdisciplinary" },
+      region: { code: "asia", label: "Asia" },
+      country: { code: "SG", label: "Singapore" },
+      funding: { code: "fully_funded", label: "Fully funded" },
+      searchText: "singapore interdisciplinary residency",
+    };
+
+    const results = filterOpportunities([baseOpportunity, fundedAsianOpportunity], {
+      ...defaultOpportunityFilters,
+      query: "singapore",
+      category: "interdisciplinary",
+      region: "asia",
+      country: "SG",
+      funding: "fully_funded",
+    });
+    const facets = buildOpportunityFacets([baseOpportunity, fundedAsianOpportunity]);
+
+    expect(results.map((item) => item.slug)).toEqual(["funded-asian-residency"]);
+    expect(facets.regions.map((item) => item.code).sort()).toEqual(["asia", "north_america"]);
+    expect(facets.countries.map((item) => item.code).sort()).toEqual(["MX", "SG"]);
+  });
+});

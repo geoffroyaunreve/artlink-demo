@@ -18,14 +18,23 @@ import {
   communityPosts,
   getOpportunityBySlug,
   matchDimensions,
-  opportunities,
-  platformStats,
   projectMatches,
 } from "@/data/mockData";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { WaitlistForm } from "@/components/WaitlistForm";
+import type { Locale } from "@/i18n/config";
+import { localizeHref } from "@/i18n/config";
+import {
+  getLocalizedOpportunity,
+} from "@/legacy/opportunities/mockAdapter";
+import {
+  getCatalogSummary,
+  getFeaturedOpportunities,
+} from "@/modules/opportunities/service";
+
+export const dynamic = "force-dynamic";
 
 const textAction = "text-arrow-action text-zinc-950";
 const communityAvatarColors = [
@@ -86,15 +95,109 @@ function SectionHeading({
   );
 }
 
-export default function Home() {
-  const featuredResidencies = opportunities.slice(0, 4);
+const homeMatchDimensionsEn = [
+  { title: "Medium", text: "Moving image, installation, new media, painting, sound, performance, photography, writing, curating and more." },
+  { title: "Themes", text: "Urban life, the body, technology, ecology, identity, memory, public space and community practice." },
+  { title: "Career stage", text: "Students, recent graduates, emerging artists, independent practitioners and artists with residency experience." },
+  { title: "Practical conditions", text: "Fees, accommodation, travel, language, visas, duration, in-person commitments and studio provision." },
+  { title: "Application feasibility", text: "Material readiness, deadline, competitiveness, international eligibility and first-residency accessibility." },
+];
+
+const homeMatchReasonsEn: Record<string, string[]> = {
+  "shoreline-asian-young-artists": ["Moving image and installation fit", "No application fee and accommodation provided", "Open to emerging artists from China"],
+  "river-city-research-residency": ["Strong urban public-space research fit", "Chinese-language materials accepted", "Suitable for a limited budget"],
+  "nordic-media-lab": ["New-media focus", "Clear equipment support", "Programme fee and visa costs need review"],
+};
+
+export async function HomePageView({ locale }: { locale: Locale }) {
+  const [featuredResidencies, catalogSummary] = await Promise.all([
+    getFeaturedOpportunities(locale, 4),
+    getCatalogSummary(locale),
+  ]);
   const topMatches = projectMatches.slice(0, 3);
   const activeApplication = applicationItems[0];
   const activeOpportunity = activeApplication
     ? getOpportunityBySlug(activeApplication.opportunitySlug)
     : null;
+  const copy = locale === "en" ? {
+    heroTitle: "Find artist residencies that genuinely fit.",
+    heroDescription: "Residency Lab combines structured data with editorial review to clarify fees, accommodation, languages, eligibility and deadlines—then matches each opportunity against your practice, career stage, budget and application readiness.",
+    browse: "Browse residencies",
+    start: "Start matching",
+    prepare: "Prepare materials",
+    stats: ["verified open opportunities", "reviewed organizations", "latest source verification", "interface languages"],
+    featuredTitle: "Curated residencies",
+    featuredDescription: "Compare costs, accommodation, language and eligibility before deciding where to invest your application time.",
+    more: "View more",
+    workflowTitle: "From discovery to submission.",
+    workflowDescription: "Keep programme research, matching rationale, materials, submission status and outcomes on one application timeline.",
+    applications: "View applications",
+    currentApplication: "Current application example",
+    deadline: "deadline",
+    inPreparation: "In preparation",
+    next: "Next step: Complete the English project proposal and confirm the insurance budget.",
+    continue: "Continue application",
+    notStarted: "Not started",
+    materialNames: ["Portfolio", "Artist Statement", "CV", "Project Proposal", "Reference"],
+    materialNotes: ["Complete; prepare a compressed English version", "English edit required", "Add 2025 project experience", "Strengthen the local context", "Not started"],
+    matchesTitle: "My matches",
+    matchesDescription: "Understand why an opportunity fits before adding it to your list. Matching considers practice, career stage, budget, language and eligibility together.",
+    all: "View all",
+    basedOn: "Based on your residency profile",
+    matchDetail: "Review match",
+    logicTitle: "We do not simply recommend residencies—we assess whether they work for you.",
+    logicDescription: "The matching model considers practice, experience, budget, language, timing and programme conditions together.",
+    costsTitle: "See the true cost behind a residency",
+    costsDescription: "Review fees, accommodation, travel, visas, insurance, production and public-programme commitments before submitting.",
+    guideTitle: "Residency guide discussions",
+    guideDescription: "Practical perspectives on credible programmes, fees, language, visas, timelines and preparing for a first residency.",
+    community: [
+      { title: "How should I budget for a first international residency?", author: "Luna", time: "2 hours ago", comments: 23 },
+      { title: "How academic does an English artist statement need to be?", author: "Ash", time: "5 hours ago", comments: 17 },
+      { title: "Research-led versus production-led proposals", author: "New Curator", time: "8 hours ago", comments: 31 },
+    ],
+    betaTitle: "Join private testing",
+    betaDescription: "Tell us about your practice and application needs to test residency matching, material reminders and application tracking first.",
+    betaAudience: ["Emerging artists preparing a first residency application", "Art students who need clearer cost and material guidance", "Artists managing several deadlines and document versions"],
+  } : {
+    heroTitle: "为青年艺术家匹配可信驻留机会。",
+    heroDescription: "通过机器整理与人工复核双重机制，校对国内外驻留项目的费用、住宿、语言、资格与截止日期；再结合艺术家的作品集媒介、创作阶段、预算和申请条件，给出更精准、个性化的驻留匹配建议。",
+    browse: "浏览驻留机会",
+    start: "开始匹配",
+    prepare: "准备申请材料",
+    stats: ["个已核实开放机会", "家已复核机构", "最近来源核实日期", "界面语言"],
+    featuredTitle: "精选驻留机会",
+    featuredDescription: "每个项目都标注成本、住宿、语言和申请资格，先看清条件，再决定是否投入申请时间。",
+    more: "查看更多",
+    workflowTitle: "从发现驻留，到完成申请。",
+    workflowDescription: "把项目理解、匹配理由、材料准备、提交状态和结果复盘放在同一条申请线里，减少错过截止日期和临时补材料的风险。",
+    applications: "查看申请清单",
+    currentApplication: "当前申请示例",
+    deadline: "截止",
+    inPreparation: activeApplication?.status ?? "准备中",
+    next: activeApplication ? `下一步：${activeApplication.nextAction}` : "",
+    continue: "继续完成申请",
+    notStarted: "未准备",
+    materialNames: activeApplication?.materialProgress.map((material) => material.name) ?? [],
+    materialNotes: activeApplication?.materialProgress.map((material) => material.note) ?? [],
+    matchesTitle: "我的匹配",
+    matchesDescription: "先看为什么适合，再决定是否加入申请清单。匹配结果会同时考虑作品媒介、创作阶段、预算、语言和申请条件。",
+    all: "查看全部",
+    basedOn: "基于你的匹配资料",
+    matchDetail: "查看匹配详情",
+    logicTitle: "我们不是简单推荐驻留，而是判断它是否真的适合你。",
+    logicDescription: "平台不是只看作品风格，而是综合作品、履历、预算、语言、时间和项目条件进行匹配。",
+    costsTitle: "看清驻留背后的真实成本",
+    costsDescription: "申请前先判断费用、住宿、交通、签证、保险、制作材料和公共分享要求，避免在提交后才发现不适合自己的现实条件。",
+    guideTitle: "驻留指南讨论",
+    guideDescription: "围绕可信项目、费用、语言、签证、时间线和首次驻留准备，沉淀更适合中文语境的申请经验。",
+    community: communityPosts,
+    betaTitle: "加入内测",
+    betaDescription: "留下你的创作方向与申请需求，优先体验驻留匹配、材料提醒和申请进度追踪。我们会优先邀请正在准备驻留申请的创作者。",
+    betaAudience: ["正在准备第一次驻留申请的青年艺术家", "需要中文解释、成本判断与材料提醒的艺术学生", "需要管理多个申请截止日与材料版本的创作者"],
+  };
   const matchIcons = [Brush, FileText, GraduationCap, WalletCards, ClipboardCheck];
-  const costGroups = [
+  const costGroupsZh = [
     {
       title: "申请与项目费用",
       items: ["申请费", "项目费", "是否需要自费制作作品"],
@@ -112,6 +215,21 @@ export default function Home() {
       items: ["是否要求公共分享或最终展示"],
     },
   ];
+  const costGroupsEn = [
+    { title: "Application and programme fees", items: ["Application fee", "Programme fee", "Self-funded production"] },
+    { title: "Space and living support", items: ["Accommodation included", "Studio provided", "Living stipend"] },
+    { title: "Travel and administration", items: ["Travel reimbursement", "Visa and insurance costs"] },
+    { title: "Programme commitments", items: ["Public sharing or final exhibition requirements"] },
+  ];
+  const costGroups = locale === "en" ? costGroupsEn : costGroupsZh;
+  const displayDimensions = locale === "en" ? homeMatchDimensionsEn : matchDimensions;
+  const displayActiveOpportunity = activeOpportunity ? getLocalizedOpportunity(activeOpportunity, locale) : null;
+  const catalogStats = [
+    String(catalogSummary.opportunityCount),
+    String(catalogSummary.organizationCount),
+    catalogSummary.latestSourceCheckedAt ?? "—",
+    "中文 / EN",
+  ];
 
   return (
     <div>
@@ -125,22 +243,22 @@ export default function Home() {
                 Residency Application Assistant
               </p>
               <h1 className="mt-6 max-w-5xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl lg:text-7xl xl:text-8xl">
-                为青年艺术家匹配可信驻留机会。
+                {copy.heroTitle}
               </h1>
               <p className="mt-7 max-w-3xl text-base leading-8 text-zinc-700">
-                通过机器整理与人工复核双重机制，校对国内外驻留项目的费用、住宿、语言、资格与截止日期；再结合艺术家的作品集媒介、创作阶段、预算和申请条件，给出更精准、个性化的驻留匹配建议。
+                {copy.heroDescription}
               </p>
               <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-                <Link href="/opportunities" className={textAction}>
-                  浏览驻留机会
+                <Link href={localizeHref("/opportunities", locale)} className={textAction}>
+                  {copy.browse}
                   <ArrowRight className="size-4" />
                 </Link>
-                <Link href="/matches" className={textAction}>
-                  开始匹配
+                <Link href={localizeHref("/matches", locale)} className={textAction}>
+                  {copy.start}
                   <ArrowRight className="size-4" />
                 </Link>
-                <Link href="/materials" className={textAction}>
-                  准备申请材料
+                <Link href={localizeHref("/materials", locale)} className={textAction}>
+                  {copy.prepare}
                   <ArrowRight className="size-4" />
                 </Link>
               </div>
@@ -148,16 +266,16 @@ export default function Home() {
           </div>
 
           <div className="mt-12 grid grid-cols-2 border-t border-black/25 lg:grid-cols-4">
-            {platformStats.map((stat, index) => (
+            {catalogStats.map((value, index) => (
               <div
-                key={stat.label}
+                key={copy.stats[index]}
                 className="border-b border-black/20 py-6 pr-4 odd:border-r lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0"
                 style={revealStyle(index)}
               >
                 <p className="text-4xl font-bold tracking-tight sm:text-5xl">
-                  {stat.value}
+                  {value}
                 </p>
-                <p className="mt-2 text-sm text-zinc-700">{stat.label}</p>
+                <p className="mt-2 text-sm text-zinc-700">{copy.stats[index]}</p>
               </div>
             ))}
           </div>
@@ -168,19 +286,19 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Curated residencies"
-            title="精选驻留机会"
-            description="每个项目都标注成本、住宿、语言和申请资格，先看清条件，再决定是否投入申请时间。"
+            title={copy.featuredTitle}
+            description={copy.featuredDescription}
             prominent
             action={
-              <Link href="/opportunities" className={textAction}>
-                查看更多
+              <Link href={localizeHref("/opportunities", locale)} className={textAction}>
+                {copy.more}
                 <ArrowRight className="size-4" />
               </Link>
             }
           />
           <div
             id="featured-residency-rail"
-            className="-mx-4 mt-12 snap-x snap-mandatory overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 xl:-mx-8 xl:px-8 [&::-webkit-scrollbar]:hidden"
+            className="mt-12 snap-x snap-mandatory overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <div className="flex min-w-max gap-6">
               {featuredResidencies.map((opportunity) => (
@@ -193,6 +311,7 @@ export default function Home() {
                     compact
                     appearance="editorial"
                     className="h-full"
+                    locale={locale}
                   />
                 </div>
               ))}
@@ -206,12 +325,12 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Application workflow"
-            title="从发现驻留，到完成申请。"
-            description="把项目理解、匹配理由、材料准备、提交状态和结果复盘放在同一条申请线里，减少错过截止日期和临时补材料的风险。"
+            title={copy.workflowTitle}
+            description={copy.workflowDescription}
             prominent
             action={
-              <Link href="/applications" className={textAction}>
-                查看申请清单
+              <Link href={localizeHref("/applications", locale)} className={textAction}>
+                {copy.applications}
                 <ArrowRight className="size-4" />
               </Link>
             }
@@ -221,37 +340,37 @@ export default function Home() {
             <div className="mt-14 grid gap-10 border-t border-black/25 pt-8 xl:grid-cols-[0.8fr_1.2fr]">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-600">
-                  当前申请示例
+                  {copy.currentApplication}
                 </p>
                 <h3 className="mt-3 text-3xl font-bold tracking-tight">
-                  {activeOpportunity.title}
+                  {displayActiveOpportunity?.title}
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-zinc-700">
-                  {activeOpportunity.location} · {activeOpportunity.deadline} 截止 · {activeOpportunity.costLevel}
+                  {displayActiveOpportunity?.location} · {copy.deadline} {activeOpportunity.deadline} · {displayActiveOpportunity?.costLevel}
                 </p>
                 <p className="mt-7 text-5xl font-bold tracking-tight">
-                  {activeApplication.status}
+                  {copy.inPreparation}
                 </p>
                 <p className="mt-5 text-sm leading-7 text-zinc-700">
-                  下一步：{activeApplication.nextAction}
+                  {copy.next}
                 </p>
-                <Link href="/applications" className={`${textAction} mt-6`}>
-                  继续完成申请
+                <Link href={localizeHref("/applications", locale)} className={`${textAction} mt-6`}>
+                  {copy.continue}
                   <ArrowRight className="size-4" />
                 </Link>
               </div>
 
               <div className="grid gap-x-6 md:grid-cols-2">
-                {activeApplication.materialProgress.map((material) => (
+                {activeApplication.materialProgress.map((material, index) => (
                   <div key={material.name} className="border-t border-black/20 py-5">
                     <div className="flex justify-between gap-3 text-sm font-semibold">
-                      <span>{material.name}</span>
-                      <span>{material.progress ? `${material.progress}%` : "未准备"}</span>
+                      <span>{copy.materialNames[index]}</span>
+                      <span>{material.progress ? `${material.progress}%` : copy.notStarted}</span>
                     </div>
                     <div className="mt-4 h-1 bg-black/10">
                       <div className="h-1 bg-[var(--color-ink)]" style={{ width: `${material.progress}%` }} />
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-zinc-700">{material.note}</p>
+                    <p className="mt-3 text-xs leading-5 text-zinc-700">{copy.materialNotes[index]}</p>
                   </div>
                 ))}
               </div>
@@ -264,12 +383,12 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Personal matches"
-            title="我的匹配"
-            description="先看为什么适合，再决定是否加入申请清单。匹配结果会同时考虑作品媒介、创作阶段、预算、语言和申请条件。"
+            title={copy.matchesTitle}
+            description={copy.matchesDescription}
             icon={Sparkles}
             action={
-              <Link href="/matches" className={textAction}>
-                查看全部
+              <Link href={localizeHref("/matches", locale)} className={textAction}>
+                {copy.all}
                 <ArrowRight className="size-4" />
               </Link>
             }
@@ -278,29 +397,31 @@ export default function Home() {
             {topMatches.map((match) => {
               const opportunity = getOpportunityBySlug(match.opportunitySlug);
               if (!opportunity) return null;
+              const displayOpportunity = getLocalizedOpportunity(opportunity, locale);
+              const displayReasons = locale === "en" ? homeMatchReasonsEn[match.opportunitySlug] ?? [] : match.reasons;
 
               return (
                 <Link
                   key={match.opportunitySlug}
-                  href={`/opportunities/${opportunity.slug}`}
+                  href={localizeHref("/matches", locale)}
                   className="group border-t border-black/25 py-6"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-700">
-                        基于你的匹配资料
+                        {copy.basedOn}
                       </p>
                       <h3 className="mt-4 text-2xl font-bold tracking-tight">
-                        {opportunity.title}
+                        {displayOpportunity.title}
                       </h3>
                     </div>
                     <p className="text-4xl font-bold tracking-tight">{match.score}%</p>
                   </div>
                   <p className="mt-6 text-sm leading-7 text-zinc-700">
-                    {match.reasons.join(" / ")}
+                    {displayReasons.join(" / ")}
                   </p>
                   <span className="text-arrow-action mt-4">
-                    查看匹配详情
+                    {copy.matchDetail}
                     <ArrowRight className="size-4" />
                   </span>
                 </Link>
@@ -314,12 +435,12 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Matching logic"
-            title="我们不是简单推荐驻留，而是判断它是否真的适合你。"
-            description="平台不是只看作品风格，而是综合作品、履历、预算、语言、时间和项目条件进行匹配。"
+            title={copy.logicTitle}
+            description={copy.logicDescription}
             prominent
           />
           <div className="mt-14 grid gap-x-7 md:grid-cols-2 xl:grid-cols-5">
-            {matchDimensions.map((dimension, index) => {
+            {displayDimensions.map((dimension, index) => {
               const Icon = matchIcons[index] ?? ClipboardCheck;
               return (
                 <details key={dimension.title} className="group border-t border-black/25 py-6">
@@ -348,8 +469,8 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Cost transparency"
-            title="看清驻留背后的真实成本"
-            description="申请前先判断费用、住宿、交通、签证、保险、制作材料和公共分享要求，避免在提交后才发现不适合自己的现实条件。"
+            title={copy.costsTitle}
+            description={copy.costsDescription}
             icon={WalletCards}
           />
           <div className="mt-12 grid gap-x-7 md:grid-cols-2 xl:grid-cols-4">
@@ -372,18 +493,18 @@ export default function Home() {
         <div className="editorial-band-inner">
           <SectionHeading
             eyebrow="Residency guide"
-            title="驻留指南讨论"
-            description="围绕可信项目、费用、语言、签证、时间线和首次驻留准备，沉淀更适合中文语境的申请经验。"
+            title={copy.guideTitle}
+            description={copy.guideDescription}
             icon={MessageCircle}
             action={
-              <Link href="/guide" className={textAction}>
-                查看更多
+              <Link href={localizeHref("/guide", locale)} className={textAction}>
+                {copy.more}
                 <ArrowRight className="size-4" />
               </Link>
             }
           />
           <div className="mt-12 grid gap-x-10 lg:grid-cols-2">
-            {communityPosts.map((post, index) => (
+            {copy.community.map((post, index) => (
               <article key={post.title} className="grid grid-cols-[48px_1fr_auto] gap-4 border-t border-black/20 py-6">
                 <div
                   className="flex size-12 items-center justify-center rounded-full border border-black/25 text-base font-bold"
@@ -411,20 +532,22 @@ export default function Home() {
           <div className="grid gap-12 xl:grid-cols-[0.9fr_1.1fr] xl:items-start">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">Private beta</p>
-              <h2 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">加入内测</h2>
+              <h2 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">{copy.betaTitle}</h2>
               <p className="mt-6 max-w-2xl text-sm leading-7 text-zinc-300">
-                留下你的创作方向与申请需求，优先体验驻留匹配、材料提醒和申请进度追踪。我们会优先邀请正在准备驻留申请的创作者。
+                {copy.betaDescription}
               </p>
               <div className="mt-10 space-y-0 border-t border-white/20 text-sm text-zinc-300">
-                <p className="border-b border-white/15 py-4">正在准备第一次驻留申请的青年艺术家</p>
-                <p className="border-b border-white/15 py-4">需要中文解释、成本判断与材料提醒的艺术学生</p>
-                <p className="border-b border-white/15 py-4">需要管理多个申请截止日与材料版本的创作者</p>
+                {copy.betaAudience.map((item) => <p key={item} className="border-b border-white/15 py-4">{item}</p>)}
               </div>
             </div>
-            <WaitlistForm compact />
+            <WaitlistForm compact locale={locale} />
           </div>
         </div>
       </section>
     </div>
   );
+}
+
+export default async function Home() {
+  return <HomePageView locale="zh" />;
 }

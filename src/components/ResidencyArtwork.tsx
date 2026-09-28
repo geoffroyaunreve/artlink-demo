@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 
 type ResidencyArtworkProps = {
   slug: string;
-  category: string;
+  categoryCode: string;
+  categoryLabel: string;
   className?: string;
 };
 
@@ -14,37 +15,37 @@ type ArtworkPalette = {
 };
 
 const artworkPalettes: Record<string, ArtworkPalette> = {
-  "生态自然型": {
+  ecology: {
     background: "var(--color-sage)",
     accent: "var(--color-clay)",
     secondary: "var(--color-paper)",
     ink: "var(--color-ink)",
   },
-  "研究型": {
+  research: {
     background: "var(--color-mist)",
     accent: "var(--color-sand)",
     secondary: "var(--color-paper)",
     ink: "var(--color-ink)",
   },
-  "技术实验型": {
+  technology: {
     background: "var(--color-lilac)",
     accent: "var(--color-sage)",
     secondary: "var(--color-charcoal)",
     ink: "var(--color-ink)",
   },
-  "生产型": {
+  production: {
     background: "var(--color-clay)",
     accent: "var(--color-sand)",
     secondary: "var(--color-charcoal)",
     ink: "var(--color-ink)",
   },
-  "社区参与型": {
+  community: {
     background: "var(--color-sand)",
     accent: "var(--color-sage)",
     secondary: "var(--color-mist)",
     ink: "var(--color-ink)",
   },
-  "展览成果型": {
+  exhibition: {
     background: "var(--color-paper)",
     accent: "var(--color-clay)",
     secondary: "var(--color-charcoal)",
@@ -75,7 +76,7 @@ function ArtworkMotif({
   palette: ArtworkPalette;
   shift: number;
 }) {
-  if (category === "生态自然型") {
+  if (category === "ecology") {
     return (
       <>
         <div
@@ -94,7 +95,7 @@ function ArtworkMotif({
     );
   }
 
-  if (category === "研究型") {
+  if (category === "research") {
     return (
       <>
         {[18, 36, 54, 72].map((left) => (
@@ -124,7 +125,7 @@ function ArtworkMotif({
     );
   }
 
-  if (category === "技术实验型") {
+  if (category === "technology") {
     return (
       <>
         <div
@@ -155,7 +156,7 @@ function ArtworkMotif({
     );
   }
 
-  if (category === "生产型") {
+  if (category === "production") {
     return (
       <>
         {[0, 1, 2].map((index) => (
@@ -179,7 +180,7 @@ function ArtworkMotif({
     );
   }
 
-  if (category === "社区参与型") {
+  if (category === "community") {
     const nodes = [
       { left: 14 + shift, top: 25, size: 26, color: palette.accent },
       { left: 47, top: 17 + shift, size: 20, color: palette.secondary },
@@ -234,12 +235,13 @@ function ArtworkMotif({
 
 export function ResidencyArtwork({
   slug,
-  category,
+  categoryCode,
+  categoryLabel,
   className,
 }: ResidencyArtworkProps) {
   const hash = hashSlug(slug);
   const shift = (hash % 9) - 4;
-  const palette = artworkPalettes[category] ?? fallbackPalette;
+  const palette = artworkPalettes[categoryCode] ?? fallbackPalette;
 
   return (
     <div
@@ -251,13 +253,13 @@ export function ResidencyArtwork({
       aria-hidden="true"
       data-artwork-slug={slug}
     >
-      <ArtworkMotif category={category} palette={palette} shift={shift} />
+      <ArtworkMotif category={categoryCode} palette={palette} shift={shift} />
 
       <p
         className="absolute bottom-2 right-2 z-10 text-xs font-bold"
         style={{ color: palette.ink }}
       >
-        {category}
+        {categoryLabel}
       </p>
     </div>
   );

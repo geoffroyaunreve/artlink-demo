@@ -1,10 +1,11 @@
-import type { OpportunityStatus } from "@/data/mockData";
+import type { OpportunityStatus } from "@/modules/opportunities/types";
 import { cn } from "@/lib/utils";
 
 const statusStyles: Record<OpportunityStatus, string> = {
   open: "border-emerald-200 bg-emerald-50 text-emerald-700",
   closing: "border-red-200 bg-red-50 text-red-600",
-  reviewing: "border-sky-200 bg-sky-50 text-sky-700",
+  rolling: "border-sky-200 bg-sky-50 text-sky-700",
+  closed: "border-zinc-300 bg-zinc-100 text-zinc-600",
 };
 
 type StatusBadgeProps = {

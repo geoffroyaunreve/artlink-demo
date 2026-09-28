@@ -1,9 +1,18 @@
 import { OpportunityExplorer } from "@/components/OpportunityExplorer";
+import type { Locale } from "@/i18n/config";
+import { listPublishedOpportunities } from "@/modules/opportunities/service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "驻留机会 | Residency Lab 驻留实验室",
 };
 
-export default function OpportunitiesPage() {
-  return <OpportunityExplorer />;
+export async function OpportunitiesPageView({ locale }: { locale: Locale }) {
+  const opportunities = await listPublishedOpportunities(locale);
+  return <OpportunityExplorer opportunities={opportunities} locale={locale} />;
+}
+
+export default async function OpportunitiesPage() {
+  return <OpportunitiesPageView locale="zh" />;
 }

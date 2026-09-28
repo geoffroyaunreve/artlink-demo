@@ -1,0 +1,132 @@
+import type { Locale } from "@/i18n/config";
+
+export const categoryCodes = [
+  "community",
+  "ecology",
+  "exhibition",
+  "interdisciplinary",
+  "production",
+  "research",
+  "technology",
+] as const;
+
+export const regionCodes = [
+  "africa",
+  "asia",
+  "europe",
+  "north_america",
+  "oceania",
+  "online",
+  "south_america",
+] as const;
+
+export const fundingTypes = [
+  "fully_funded",
+  "partially_funded",
+  "self_funded",
+  "unknown",
+] as const;
+
+export type CategoryCode = (typeof categoryCodes)[number];
+export type RegionCode = (typeof regionCodes)[number];
+export type FundingType = (typeof fundingTypes)[number];
+export type PublicationStatus = "draft" | "published" | "archived";
+export type VerificationStatus = "draft" | "verified" | "rejected";
+export type DeadlinePrecision = "exact_timestamp" | "date_only" | "ambiguous" | "not_applicable";
+export type OpportunityStatus = "open" | "closing" | "rolling" | "closed";
+
+export type LocalizedLabel = {
+  code: string;
+  label: string;
+};
+
+export type FeeLabel = LocalizedLabel & {
+  amount: number | null;
+  currency: string | null;
+};
+
+export type OpportunityListItem = {
+  slug: string;
+  title: string;
+  organizationSlug: string;
+  organizationName: string;
+  programSlug: string;
+  programName: string;
+  summary: string;
+  category: LocalizedLabel;
+  region: LocalizedLabel;
+  country: LocalizedLabel;
+  city: string;
+  location: string;
+  disciplines: LocalizedLabel[];
+  status: OpportunityStatus;
+  statusLabel: string;
+  deadlineDisplay: string;
+  deadlineRawText: string;
+  deadlinePrecision: DeadlinePrecision;
+  deadlineUncertaintyNote: string | null;
+  conservativeCloseAt: string | null;
+  duration: string;
+  funding: LocalizedLabel;
+  applicationFee: FeeLabel;
+  accommodation: LocalizedLabel;
+  stipend: LocalizedLabel;
+  applicationLanguages: LocalizedLabel[];
+  acceptsInternational: boolean | null;
+  acceptsStudents: boolean | null;
+  suitableForEmergingArtists: boolean | null;
+  featuredRank: number | null;
+  applicationUrl: string;
+  sourceUrl: string;
+  sourceCheckedAt: string;
+  searchText: string;
+};
+
+export type OpportunityDetail = OpportunityListItem & {
+  description: string;
+  organizationDescription: string;
+  organizationWebsiteUrl: string;
+  officialOrganizationName: string;
+  costDetails: string;
+  supportDetails: string;
+  requirements: string[];
+  eligibility: string[];
+  riskNotes: string[];
+  deadlineNotes: string | null;
+  residencyStartOn: string | null;
+  residencyEndOn: string | null;
+  studio: LocalizedLabel;
+  travelSupport: LocalizedLabel;
+  programFee: FeeLabel;
+};
+
+export type OpportunityFilters = {
+  query: string;
+  category: CategoryCode | "all";
+  region: RegionCode | "all";
+  country: string | "all";
+  funding: FundingType | "all";
+  noApplicationFee: boolean;
+  accommodationProvided: boolean;
+  stipendProvided: boolean;
+  acceptsStudents: boolean;
+  acceptsInternational: boolean;
+};
+
+export type OpportunityFacets = {
+  categories: LocalizedLabel[];
+  regions: LocalizedLabel[];
+  countries: LocalizedLabel[];
+  fundingTypes: LocalizedLabel[];
+};
+
+export type CatalogSummary = {
+  opportunityCount: number;
+  organizationCount: number;
+  latestSourceCheckedAt: string | null;
+};
+
+export type CatalogRequest = {
+  locale: Locale;
+  now?: Date;
+};

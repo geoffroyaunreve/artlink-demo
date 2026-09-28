@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import Script from "next/script";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -20,7 +21,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <Script id="sync-document-language" strategy="beforeInteractive">
+          {"document.documentElement.lang=location.pathname==='/en'||location.pathname.startsWith('/en/')?'en':'zh-CN'"}
+        </Script>
+      </head>
       <body className={geist.variable}>
         <AppShell>{children}</AppShell>
       </body>

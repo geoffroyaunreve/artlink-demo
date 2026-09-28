@@ -8,14 +8,16 @@ import {
   toggleFavoriteSlug,
 } from "@/lib/favorites";
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
 
 type FavoriteButtonProps = {
   slug: string;
   title: string;
   className?: string;
+  locale?: Locale;
 };
 
-export function FavoriteButton({ slug, title, className }: FavoriteButtonProps) {
+export function FavoriteButton({ slug, title, className, locale = "zh" }: FavoriteButtonProps) {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -36,9 +38,13 @@ export function FavoriteButton({ slug, title, className }: FavoriteButtonProps) 
   return (
     <button
       type="button"
-      aria-label={saved ? `取消收藏 ${title}` : `收藏 ${title}`}
+      aria-label={
+        locale === "en"
+          ? saved ? `Remove ${title} from saved residencies` : `Save ${title}`
+          : saved ? `取消收藏 ${title}` : `收藏 ${title}`
+      }
       aria-pressed={saved}
-      title={saved ? "取消收藏" : "收藏驻留"}
+      title={locale === "en" ? saved ? "Remove from saved" : "Save residency" : saved ? "取消收藏" : "收藏驻留"}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();

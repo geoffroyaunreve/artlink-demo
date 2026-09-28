@@ -4,25 +4,33 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { ChevronRight, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  getAlternateLocale,
+  getLanguageLabel,
+  getLocaleFromPath,
+  localizeHref,
+  stripLocaleFromPath,
+  type Locale,
+} from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
-  label: string;
+  label: Record<Locale, string>;
   href: string;
 };
 
 const topNav: NavItem[] = [
-  { label: "首页", href: "/" },
-  { label: "驻留机会", href: "/opportunities" },
-  { label: "申请清单", href: "/applications" },
+  { label: { zh: "首页", en: "Home" }, href: "/" },
+  { label: { zh: "驻留机会", en: "Residencies" }, href: "/opportunities" },
+  { label: { zh: "申请清单", en: "Applications" }, href: "/applications" },
 ];
 
 const extraNav: NavItem[] = [
-  { label: "我的匹配", href: "/matches" },
-  { label: "材料助手", href: "/materials" },
-  { label: "驻留指南", href: "/guide" },
-  { label: "关于Residency Lab", href: "/about" },
+  { label: { zh: "我的匹配", en: "My Matches" }, href: "/matches" },
+  { label: { zh: "材料助手", en: "Application Materials" }, href: "/materials" },
+  { label: { zh: "驻留指南", en: "Residency Guide" }, href: "/guide" },
+  { label: { zh: "关于 Residency Lab", en: "About Residency Lab" }, href: "/about" },
 ];
 
 const menuNav: NavItem[] = [...topNav, ...extraNav];
@@ -86,12 +94,12 @@ function isEditorialPath(pathname: string) {
   ].some((route) => route === "/" ? pathname === route : pathname.startsWith(route));
 }
 
-function Logo({ dark }: { dark: boolean }) {
+function Logo({ dark, locale }: { dark: boolean; locale: Locale }) {
   return (
     <Link
-      href="/"
+      href={localizeHref("/", locale)}
       className="flex min-w-0 items-center gap-2"
-      aria-label="Residency Lab 首页"
+      aria-label={locale === "en" ? "Residency Lab home" : "Residency Lab 首页"}
     >
       <span
         className={cn(
@@ -109,10 +117,17 @@ function Logo({ dark }: { dark: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const locale = getLocaleFromPath(pathname);
+  const normalizedPathname = stripLocaleFromPath(pathname);
+  const alternateLocale = getAlternateLocale(locale);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredMenuHref, setHoveredMenuHref] = useState<string | null>(null);
-  const isEditorialRoute = isEditorialPath(pathname);
-  const shellTheme = getShellTheme(pathname);
+  const isEditorialRoute = isEditorialPath(normalizedPathname);
+  const shellTheme = getShellTheme(normalizedPathname);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+  }, [locale]);
 
   return (
     <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
@@ -128,17 +143,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-shell-background={shellTheme.background}
           data-shell-tone={shellTheme.dark ? "dark" : "light"}
         >
-          <div className="flex min-h-20 items-center gap-4 px-4 sm:px-6 xl:px-8">
-            <Logo dark={shellTheme.dark} />
+          <div className="flex min-h-20 items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:px-8">
+            <Logo dark={shellTheme.dark} locale={locale} />
 
             <nav className="hidden items-center gap-7 text-2xl font-semibold xl:flex">
               {topNav.map((item) => (
                 <Link
-                  key={item.label}
-                  href={item.href}
+                  key={item.href}
+                  href={localizeHref(item.href, locale)}
                   className={cn(
                     "border-b py-2 transition",
-                    isActive(pathname, item.href)
+                    isActive(normalizedPathname, item.href)
                       ? shellTheme.dark
                         ? "border-[var(--color-paper)] text-[var(--color-paper)]"
                         : "border-[var(--color-ink)] text-[var(--color-ink)]"
@@ -147,22 +162,39 @@ export function AppShell({ children }: { children: ReactNode }) {
                         : "border-transparent text-black/55 hover:border-black/40 hover:text-[var(--color-ink)]",
                   )}
                 >
-                  {item.label}
+                  {item.label[locale]}
                 </Link>
               ))}
             </nav>
 
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-1 sm:gap-2">
               <Link
-                href="/profile"
+                href={localizeHref(normalizedPathname, alternateLocale)}
+                onClick={(event) => {
+                  event.preventDefault();
+                  const targetPath = localizeHref(window.location.pathname, alternateLocale);
+                  window.location.assign(`${targetPath}${window.location.search}${window.location.hash}`);
+                }}
+                className={cn(
+                  "inline-flex h-12 min-w-8 items-center justify-center px-0.5 text-sm font-bold transition-opacity hover:opacity-60 sm:min-w-10 sm:px-1",
+                  shellTheme.dark ? "text-[var(--color-paper)]" : "text-[var(--color-ink)]",
+                )}
+                hrefLang={alternateLocale === "en" ? "en" : "zh-CN"}
+                lang={alternateLocale === "en" ? "en" : "zh-CN"}
+                aria-label={locale === "en" ? "切换至中文" : "Switch to English"}
+              >
+                {getLanguageLabel(locale)}
+              </Link>
+              <Link
+                href={localizeHref("/profile", locale)}
                 className={cn(
                   "flex size-12 items-center justify-center transition-opacity hover:opacity-60",
                   shellTheme.dark
                     ? "text-[var(--color-paper)]"
                     : "text-[var(--color-ink)]",
                 )}
-                aria-label="个人主页"
-                title="个人主页"
+                aria-label={locale === "en" ? "Profile" : "个人主页"}
+                title={locale === "en" ? "Profile" : "个人主页"}
               >
                 <UserRound className="size-8 stroke-[1.75]" aria-hidden="true" />
               </Link>
@@ -179,7 +211,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                     : "text-[var(--color-ink)] hover:border-black/15 hover:bg-black/5",
                 )}
                 aria-expanded={menuOpen}
-                aria-label={menuOpen ? "收起导航菜单" : "展开更多导航"}
+                aria-label={
+                  locale === "en"
+                    ? menuOpen ? "Close navigation menu" : "Open navigation menu"
+                    : menuOpen ? "收起导航菜单" : "展开更多导航"
+                }
               >
                 <span className="relative flex size-7 items-center justify-center" aria-hidden="true">
                   <span
@@ -222,13 +258,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="relative py-5">
               <div className="flex w-full flex-col">
                 {menuNav.map((item, index) => {
-                  const active = isActive(pathname, item.href);
+                  const active = isActive(normalizedPathname, item.href);
                   const showTriangle = hoveredMenuHref === item.href || (hoveredMenuHref === null && active);
 
                   return (
                     <Link
-                      key={item.label}
-                      href={item.href}
+                      key={item.href}
+                      href={localizeHref(item.href, locale)}
                       onClick={() => {
                         setMenuOpen(false);
                         setHoveredMenuHref(null);
@@ -259,7 +295,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         >
                           <span className="absolute h-[1em] w-[1.1547em] bg-current [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
                         </span>
-                        {item.label}
+                        {item.label[locale]}
                       </span>
                       <ChevronRight className="size-6" />
                     </Link>
