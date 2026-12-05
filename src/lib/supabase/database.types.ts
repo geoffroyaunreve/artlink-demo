@@ -11,6 +11,66 @@ type PublicationStatus = "draft" | "published" | "archived";
 export type Database = {
   public: {
     Tables: {
+      catalog_collection_items: {
+        Row: {
+          first_seen_at: string;
+          last_changed_at: string;
+          last_seen_at: string;
+          observations: Json;
+          source_url: string;
+        };
+        Insert: {
+          first_seen_at?: string;
+          last_changed_at?: string;
+          last_seen_at?: string;
+          observations?: Json;
+          source_url: string;
+        };
+        Update: {
+          first_seen_at?: string;
+          last_changed_at?: string;
+          last_seen_at?: string;
+          observations?: Json;
+          source_url?: string;
+        };
+        Relationships: [];
+      };
+      catalog_collection_runs: {
+        Row: {
+          changed_count: number;
+          discovered_count: number;
+          error_messages: Json;
+          finished_at: string | null;
+          id: string;
+          residency_count: number;
+          source_key: string;
+          started_at: string;
+          status: string;
+        };
+        Insert: {
+          changed_count?: number;
+          discovered_count?: number;
+          error_messages?: Json;
+          finished_at?: string | null;
+          id?: string;
+          residency_count?: number;
+          source_key: string;
+          started_at?: string;
+          status?: string;
+        };
+        Update: {
+          changed_count?: number;
+          discovered_count?: number;
+          error_messages?: Json;
+          finished_at?: string | null;
+          id?: string;
+          residency_count?: number;
+          source_key?: string;
+          started_at?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
       organizations: {
         Row: {
           id: string;
@@ -52,6 +112,9 @@ export type Database = {
           country_code: string;
           city_zh: string | null;
           city_en: string | null;
+          map_latitude: number | null;
+          map_longitude: number | null;
+          map_coordinate_source_url: string | null;
           discipline_codes: string[];
           medium_codes: string[];
           theme_codes: string[];
@@ -59,7 +122,10 @@ export type Database = {
           created_at: string;
           updated_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["residency_programs"]["Row"], "id" | "created_at" | "updated_at"> & {
+        Insert: Omit<Database["public"]["Tables"]["residency_programs"]["Row"], "id" | "created_at" | "updated_at" | "map_latitude" | "map_longitude" | "map_coordinate_source_url"> & {
+          map_latitude?: number | null;
+          map_longitude?: number | null;
+          map_coordinate_source_url?: string | null;
           id?: string;
           created_at?: string;
           updated_at?: string;
@@ -168,6 +234,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      record_catalog_collection_item: {
+        Args: { channel: string; candidate: Json };
+        Returns: boolean;
+      };
       archive_catalog_opportunity: {
         Args: { target_slug: string };
         Returns: string;

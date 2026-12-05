@@ -30,4 +30,20 @@ describe("residency dataset schema", () => {
 
     expect(() => parseResidencyDataset(invalid)).toThrow();
   });
+
+  it("requires sourced city-level coordinates and allows an old import to omit them", () => {
+    const valid = parseResidencyDataset(datasetJson);
+    expect(valid.organizations.flatMap((organization) => organization.residencyPrograms)
+      .filter((program) => program.mapLocation)).toHaveLength(8);
+
+    const invalid = structuredClone(datasetJson);
+    Object.assign(invalid.organizations[0].residencyPrograms[0], {
+      mapLocation: { latitude: 91, longitude: 0, sourceUrl: "http://example.org" },
+    });
+    expect(() => parseResidencyDataset(invalid)).toThrow();
+
+    const oldDraft = structuredClone(datasetJson);
+    delete (oldDraft.organizations[0].residencyPrograms[0] as { mapLocation?: unknown }).mapLocation;
+    expect(parseResidencyDataset(oldDraft).organizations[0].residencyPrograms[0].mapLocation).toBeUndefined();
+  });
 });

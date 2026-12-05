@@ -1,7 +1,12 @@
-import type { Locale } from "@/i18n/config";
-import { mapOpportunityDetail, mapOpportunityListItem } from "@/modules/opportunities/mapper";
+import { localizeHref, type Locale } from "@/i18n/config";
+import { mapOpportunityDetail, mapOpportunityListItem, type OpportunityCatalogRow } from "@/modules/opportunities/mapper";
 import { findPublishedOpportunityRowBySlug, findPublishedOpportunityRows } from "@/modules/opportunities/repository";
-import type { CatalogSummary, OpportunityListItem } from "@/modules/opportunities/types";
+import type {
+  CatalogSummary,
+  GlobeOpportunity,
+  HomeCatalogStats,
+  OpportunityListItem,
+} from "@/modules/opportunities/types";
 
 function compareOpportunities(first: OpportunityListItem, second: OpportunityListItem) {
   const firstRank = first.featuredRank ?? Number.MAX_SAFE_INTEGER;
@@ -16,13 +21,16 @@ function compareOpportunities(first: OpportunityListItem, second: OpportunityLis
   return first.title.localeCompare(second.title);
 }
 
-export async function listPublishedOpportunities(locale: Locale, now = new Date()) {
-  const rows = await findPublishedOpportunityRows();
+function selectActiveOpportunities(rows: OpportunityCatalogRow[], locale: Locale, now: Date) {
   return rows
     .filter((row) => !row.application_open_at || new Date(row.application_open_at) <= now)
     .map((row) => mapOpportunityListItem(row, locale, now))
     .filter((item) => item.status !== "closed")
     .sort(compareOpportunities);
+}
+
+export async function listPublishedOpportunities(locale: Locale, now = new Date()) {
+  return selectActiveOpportunities(await findPublishedOpportunityRows(), locale, now);
 }
 
 export async function getPublishedOpportunityBySlug(slug: string, locale: Locale, now = new Date()) {
@@ -42,5 +50,51 @@ export async function getCatalogSummary(locale: Locale, now = new Date()): Promi
     opportunityCount: opportunities.length,
     organizationCount: new Set(opportunities.map((item) => item.organizationSlug)).size,
     latestSourceCheckedAt: checkedDates.at(-1) ?? null,
+  };
+}
+
+export function selectGlobeOpportunities(
+  opportunities: Pick<OpportunityListItem, "slug" | "title" | "city" | "country" | "category" | "mapLocation">[],
+  locale: Locale,
+): GlobeOpportunity[] {
+  return opportunities.flatMap((item) => item.mapLocation && item.city
+    ? [{
+      slug: item.slug,
+      title: item.title,
+      city: item.city,
+      href: localizeHref(`/opportunities/${item.slug}`, locale),
+      country: item.country.label,
+      category: item.category,
+      ...item.mapLocation,
+    }]
+    : []);
+}
+
+export function summarizeHomeCatalog(
+  opportunities: Pick<OpportunityListItem, "organizationSlug" | "country" | "accommodation">[],
+  publishedRows: Pick<OpportunityCatalogRow, "published_at">[],
+  now: Date,
+): HomeCatalogStats {
+  const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const nextMonthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  return {
+    opportunityCount: opportunities.length,
+    organizationCount: new Set(opportunities.map((item) => item.organizationSlug)).size,
+    countryCount: new Set(opportunities.map((item) => item.country.code)).size,
+    newThisMonthCount: publishedRows.filter((row) => {
+      const publishedAt = row.published_at ? Date.parse(row.published_at) : null;
+      return publishedAt !== null && publishedAt >= monthStart && publishedAt < nextMonthStart;
+    }).length,
+  };
+}
+
+export async function getHomeCatalogData(locale: Locale, now = new Date()) {
+  const rows = await findPublishedOpportunityRows();
+  const opportunities = selectActiveOpportunities(rows, locale, now);
+
+  return {
+    featuredResidencies: opportunities.filter((item) => item.featuredRank !== null).slice(0, 4),
+    globe: selectGlobeOpportunities(opportunities, locale),
+    stats: summarizeHomeCatalog(opportunities, rows, now),
   };
 }

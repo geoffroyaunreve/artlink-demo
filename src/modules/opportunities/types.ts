@@ -45,6 +45,20 @@ export type FeeLabel = LocalizedLabel & {
   currency: string | null;
 };
 
+export type MapLocation = {
+  latitude: number;
+  longitude: number;
+};
+
+export type GlobeOpportunity = MapLocation & {
+  slug: string;
+  title: string;
+  city: string;
+  country: string;
+  category: LocalizedLabel;
+  href: string;
+};
+
 export type OpportunityListItem = {
   slug: string;
   title: string;
@@ -57,6 +71,7 @@ export type OpportunityListItem = {
   region: LocalizedLabel;
   country: LocalizedLabel;
   city: string;
+  mapLocation: MapLocation | null;
   location: string;
   disciplines: LocalizedLabel[];
   status: OpportunityStatus;
@@ -124,6 +139,13 @@ export type CatalogSummary = {
   opportunityCount: number;
   organizationCount: number;
   latestSourceCheckedAt: string | null;
+};
+
+export type HomeCatalogStats = {
+  opportunityCount: number;
+  organizationCount: number;
+  countryCount: number;
+  newThisMonthCount: number;
 };
 
 export type CatalogRequest = {

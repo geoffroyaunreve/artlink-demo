@@ -46,8 +46,7 @@ export function GuidePageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-paper)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">Residency Guide</p>
-          <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
@@ -56,8 +55,7 @@ export function GuidePageView({ locale }: { locale: Locale }) {
 
       <section className="bg-[var(--tone-paper-soft)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">Before applying</p>
-          <div className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-10 md:grid-cols-2">
             {displaySections.map((section) => (
               <article key={section.title} className="border-t border-black/25 py-6">
                 <h2 className="text-2xl font-bold">{section.title}</h2>

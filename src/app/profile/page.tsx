@@ -65,8 +65,7 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-clay)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">My residency profile</p>
-          <div className="mt-7 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex size-20 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-3xl font-bold text-white">
                 A
@@ -128,8 +127,7 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
         <div className="editorial-band-inner">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">Application snapshot</p>
-              <h2 className="mt-5 text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">{copy.progress}</h2>
+              <h2 className="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">{copy.progress}</h2>
             </div>
             <Link href={localizeHref("/applications", locale)} className="text-arrow-action hidden text-zinc-950 sm:inline-flex">
               {copy.applications}

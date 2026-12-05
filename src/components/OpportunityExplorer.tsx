@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import type { Locale } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
@@ -51,6 +51,9 @@ export function OpportunityExplorer({
     { key: "acceptsStudents", label: copy.students },
     { key: "acceptsInternational", label: copy.international },
   ];
+  const advancedFilterCount = Number(filters.country !== "all")
+    + Number(filters.funding !== "all")
+    + booleanFilters.filter((filter) => filters[filter.key]).length;
 
   function updateFilter<Key extends keyof OpportunityFilters>(
     key: Key,
@@ -62,34 +65,25 @@ export function OpportunityExplorer({
   return (
     <div>
       <section className="bg-[var(--color-paper)]">
-        <div className="editorial-band-inner">
-          <div className="flex flex-col gap-8 xl:flex-row xl:items-end">
-            <div>
-              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-zinc-700">
-                <SlidersHorizontal className="size-4" />
-                {copy.filterEyebrow}
-              </p>
-              <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-                {copy.title}
-              </h1>
-              <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-700">
-                {copy.description}
-              </p>
-            </div>
+        <div className="editorial-band-inner !pb-8 lg:!pb-10">
+          <h1 className="max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+            {copy.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-700">
+            {copy.description}
+          </p>
 
-            <label className="relative ml-auto block w-full border-b border-black/40 xl:max-w-md">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))] xl:items-end">
+            <label className="relative block w-full md:col-span-2 xl:col-span-1">
               <Search className="pointer-events-none absolute left-0 top-1/2 size-4 -translate-y-1/2 text-zinc-700" />
               <input
                 value={filters.query}
                 onChange={(event) => updateFilter("query", event.target.value)}
-                className="h-12 w-full bg-transparent pl-7 pr-2 text-sm text-zinc-950 outline-none placeholder:text-zinc-600"
+                className="h-11 w-full border-b border-black/30 bg-transparent pl-7 pr-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 placeholder:text-zinc-600"
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchPlaceholder}
               />
             </label>
-          </div>
-
-          <div className="mt-12 grid gap-4 border-t border-black/25 pt-7 sm:grid-cols-2 xl:grid-cols-4">
             <FilterSelect
               label={copy.category}
               value={filters.category}
@@ -104,54 +98,58 @@ export function OpportunityExplorer({
               options={facets.regions}
               onChange={(value) => updateFilter("region", value as OpportunityFilters["region"])}
             />
-            <FilterSelect
-              label={copy.country}
-              value={filters.country}
-              allLabel={copy.all}
-              options={facets.countries}
-              onChange={(value) => updateFilter("country", value)}
-            />
-            <FilterSelect
-              label={copy.funding}
-              value={filters.funding}
-              allLabel={copy.all}
-              options={facets.fundingTypes}
-              onChange={(value) => updateFilter("funding", value as OpportunityFilters["funding"])}
-            />
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            {booleanFilters.map((filter) => (
-              <button
-                key={filter.key}
-                type="button"
-                onClick={() => updateFilter(filter.key, !filters[filter.key])}
-                aria-pressed={filters[filter.key]}
-                className={cn(
-                  "min-h-9 rounded-md border px-3 py-2 text-sm transition",
-                  filters[filter.key]
-                    ? "border-emerald-700 bg-emerald-50 text-emerald-800"
-                    : "border-black/25 text-zinc-700 hover:border-black/60",
-                )}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
+          <details className="group mt-5 border-t border-black/20 pt-4">
+            <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-sm font-semibold text-zinc-800 marker:content-none">
+              {copy.moreFilters}{advancedFilterCount > 0 ? ` · ${advancedFilterCount}` : ""}
+              <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:max-w-3xl">
+              <FilterSelect
+                label={copy.country}
+                value={filters.country}
+                allLabel={copy.all}
+                options={facets.countries}
+                onChange={(value) => updateFilter("country", value)}
+              />
+              <FilterSelect
+                label={copy.funding}
+                value={filters.funding}
+                allLabel={copy.all}
+                options={facets.fundingTypes}
+                onChange={(value) => updateFilter("funding", value as OpportunityFilters["funding"])}
+              />
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {booleanFilters.map((filter) => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  onClick={() => updateFilter(filter.key, !filters[filter.key])}
+                  aria-pressed={filters[filter.key]}
+                  className={cn(
+                    "min-h-9 rounded-md border px-3 py-2 text-sm transition",
+                    filters[filter.key]
+                      ? "border-emerald-700 bg-emerald-50 text-emerald-800"
+                      : "border-black/25 text-zinc-700 hover:border-black/60",
+                  )}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
       </section>
 
       <section className="bg-[var(--tone-paper-soft)]">
-        <div className="editorial-band-inner">
+        <div className="editorial-band-inner !pt-8 lg:!pt-10">
           <div className="flex items-center justify-between border-b border-black/20 pb-5">
             <p className="text-sm font-semibold">
               {locale === "en"
                 ? `${filtered.length} ${copy.resultSuffix}`
                 : `共 ${filtered.length} ${copy.resultSuffix}`}
-            </p>
-            <p className="hidden items-center gap-2 text-sm text-zinc-600 sm:flex">
-              <Filter className="size-4" />
-              {copy.filtered}
             </p>
           </div>
 
@@ -170,8 +168,8 @@ export function OpportunityExplorer({
             </div>
           ) : (
             <div className="py-16 text-center">
-              <p className="text-2xl font-bold">{copy.emptyTitle}</p>
-              <p className="mt-3 text-sm text-zinc-600">{copy.emptyDescription}</p>
+              <p className="text-2xl font-bold">{opportunities.length ? copy.emptyTitle : copy.emptyCatalogTitle}</p>
+              <p className="mt-3 text-sm text-zinc-600">{opportunities.length ? copy.emptyDescription : copy.emptyCatalogDescription}</p>
             </div>
           )}
         </div>

@@ -50,8 +50,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-sage)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">Material Assistant</p>
-          <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
@@ -82,8 +81,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
 
       <section className="bg-[var(--color-paper)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">Material library</p>
-          <h2 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{copy.library}</h2>
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.library}</h2>
           <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
             {materialGuides.map((guide, index) => {
               const displayGuide = locale === "en" ? guidesEn[index] : guide;

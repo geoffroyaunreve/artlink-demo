@@ -1,0 +1,3 @@
+# Visual asset credits
+
+`public/nasa-blue-marble-bathymetry.jpg` is NASA Earth Observatory's [Blue Marble: Next Generation with Topography and Bathymetry, July](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). Credit: NASA Earth Observatory; Blue Marble Next Generation data courtesy of Reto Stöckli (NASA/GSFC). It is bundled locally for the globe's surface and static fallback; the site does not hotlink the image at runtime. NASA's [media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) apply. NASA does not endorse this application.

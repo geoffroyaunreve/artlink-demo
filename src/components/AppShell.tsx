@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import { ChevronRight, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   getAlternateLocale,
@@ -45,7 +45,7 @@ function isActive(pathname: string, href: string) {
 
 function getShellTheme(pathname: string) {
   if (pathname === "/") {
-    return { background: "var(--color-sage)", dark: false };
+    return { background: "#02060d", dark: true };
   }
 
   if (pathname.startsWith("/opportunities")) {
@@ -98,17 +98,17 @@ function Logo({ dark, locale }: { dark: boolean; locale: Locale }) {
   return (
     <Link
       href={localizeHref("/", locale)}
-      className="flex min-w-0 items-center gap-2"
+      className="flex min-w-0 items-center gap-2.5"
       aria-label={locale === "en" ? "Residency Lab home" : "Residency Lab 首页"}
     >
       <span
         className={cn(
-          "size-6 shrink-0 rounded-full sm:size-8 xl:size-9",
+          "size-5 shrink-0 rounded-full sm:size-7",
           dark ? "bg-[var(--color-paper)]" : "bg-[var(--color-ink)]",
         )}
         aria-hidden="true"
       />
-      <span className="whitespace-nowrap text-[1.75rem] font-bold leading-none tracking-[-0.035em] sm:text-[2.125rem] xl:text-[2.375rem]">
+      <span className="whitespace-nowrap text-[1.5rem] font-bold leading-none tracking-[-0.035em] sm:text-[1.875rem]">
         Residency Lab
       </span>
     </Link>
@@ -121,7 +121,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const normalizedPathname = stripLocaleFromPath(pathname);
   const alternateLocale = getAlternateLocale(locale);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [hoveredMenuHref, setHoveredMenuHref] = useState<string | null>(null);
   const isEditorialRoute = isEditorialPath(normalizedPathname);
   const shellTheme = getShellTheme(normalizedPathname);
 
@@ -143,10 +142,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-shell-background={shellTheme.background}
           data-shell-tone={shellTheme.dark ? "dark" : "light"}
         >
-          <div className="flex min-h-20 items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:px-8">
+          <div className="flex min-h-[72px] items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:px-8">
             <Logo dark={shellTheme.dark} locale={locale} />
 
-            <nav className="hidden items-center gap-7 text-2xl font-semibold xl:flex">
+            <nav className="hidden items-center gap-6 text-lg font-semibold xl:flex">
               {topNav.map((item) => (
                 <Link
                   key={item.href}
@@ -196,14 +195,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label={locale === "en" ? "Profile" : "个人主页"}
                 title={locale === "en" ? "Profile" : "个人主页"}
               >
-                <UserRound className="size-8 stroke-[1.75]" aria-hidden="true" />
+                <UserRound className="size-6 stroke-[1.75]" aria-hidden="true" />
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  setMenuOpen((open) => !open);
-                  setHoveredMenuHref(null);
-                }}
+                onClick={() => setMenuOpen((open) => !open)}
                 className={cn(
                   "group inline-flex size-12 items-center justify-center rounded-full border border-transparent transition",
                   shellTheme.dark
@@ -244,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div
             data-menu-panel="true"
             className={cn(
-              "absolute left-0 right-0 top-full overflow-hidden border-y px-4 transition-all duration-300 ease-out sm:px-6 xl:px-8",
+              "absolute left-0 right-0 top-full overflow-hidden border-b px-4 transition-all duration-300 ease-out sm:px-6 xl:px-8",
               shellTheme.dark ? "border-white/20" : "border-black/15",
               menuOpen
                 ? "pointer-events-auto max-h-[80vh] translate-y-0 opacity-100"
@@ -259,21 +255,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="flex w-full flex-col">
                 {menuNav.map((item, index) => {
                   const active = isActive(normalizedPathname, item.href);
-                  const showTriangle = hoveredMenuHref === item.href || (hoveredMenuHref === null && active);
 
                   return (
                     <Link
                       key={item.href}
                       href={localizeHref(item.href, locale)}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setHoveredMenuHref(null);
-                      }}
-                      onMouseEnter={() => setHoveredMenuHref(item.href)}
-                      onMouseLeave={() => setHoveredMenuHref(null)}
+                      onClick={() => setMenuOpen(false)}
                       tabIndex={menuOpen ? 0 : -1}
                       className={cn(
-                        "flex h-14 w-full items-center justify-between px-0 text-[1.375rem] font-medium leading-none transition sm:text-[1.5rem]",
+                        "flex h-12 w-full items-center border-b border-current/10 text-lg font-medium leading-none transition last:border-b-0 sm:text-xl",
+                        index < topNav.length ? "xl:hidden" : "",
                         menuOpen ? "menu-panel-item" : "opacity-0",
                         active
                           ? shellTheme.dark
@@ -285,19 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       )}
                       style={{ "--menu-index": index } as CSSProperties}
                     >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={cn(
-                            "relative flex size-[1.375rem] shrink-0 items-center justify-center transition-opacity duration-150 sm:size-6",
-                            showTriangle ? "opacity-100" : "opacity-0",
-                          )}
-                          aria-hidden="true"
-                        >
-                          <span className="absolute h-[1em] w-[1.1547em] bg-current [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
-                        </span>
-                        {item.label[locale]}
-                      </span>
-                      <ChevronRight className="size-6" />
+                      {item.label[locale]}
                     </Link>
                   );
                 })}

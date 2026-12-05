@@ -84,6 +84,14 @@ pnpm catalog:reactivate -- --slug opportunity-slug
 - `unknown` 表示官方没有说明，不能用猜测补全费用、资助或申请资格。
 - Gate 1 上线验收要求十条机会都在上线前 7 个日历日内复核。这个 7 天窗口只是当前上线质量标准，不是永久的系统规则。检查命令为 `pnpm catalog:launch-check`。
 
+## 首页地球位置
+
+`residencyPrograms` 可选填 `mapLocation`，格式为 `{ "latitude": 1.3, "longitude": 103.8, "sourceUrl": "https://..." }`。先在项目官方页面核实驻留城市，再用可信地图资料核对**城市中心**坐标并保留坐标来源 URL。地图标记只表示城市，不是工作室、住所或精确地址；跨城市或尚未确定地点的项目不要猜测坐标。
+
+省略 `mapLocation` 表示保留已发布项目的现有坐标；明确填写 `"mapLocation": null` 才会在下一次**明确发布**时清除坐标。保存草稿不会改变公开地图。修改坐标时也要重新检查官方征集是否仍开放；不能仅因查过地图就更新机会的 `sourceCheckedAt` 或 `verifiedAt`。
+
+地球底图取自 Natural Earth 1:110m 公共领域陆地数据，经 world-atlas 转换为项目内置 SVG；运行时不会请求第三方地图或官网图片。
+
 ## 草稿与发布
 
 `pnpm catalog:stage` 只把通过格式验证的数据写入 `catalog_import_drafts`。公开页面不会读取这个表。

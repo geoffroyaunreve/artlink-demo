@@ -13,6 +13,7 @@
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
     "catalog:validate": "tsx scripts/catalog.ts validate",
+    "catalog:collect": "tsx scripts/collect.ts",
     "catalog:launch-check": "tsx scripts/catalog.ts launch-check",
     "catalog:stage": "tsx scripts/catalog.ts stage",
     "catalog:publish": "tsx scripts/catalog.ts publish",
@@ -27,10 +28,12 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
+    "cheerio": "1.2.0",
     "lucide-react": "^0.561.0",
     "next": "16.2.9",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "three": "^0.186.1",
     "zod": "^4.5.4"
   },
   "devDependencies": {
@@ -39,6 +42,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.186.0",
     "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",

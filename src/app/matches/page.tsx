@@ -38,8 +38,7 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-clay)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">Match Review</p>
-          <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
@@ -50,8 +49,7 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
 
       <section id="match-recommendations" className="scroll-mt-28 bg-[var(--tone-clay-soft)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">Recommended matches</p>
-          <h2 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{copy.recommendations}</h2>
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.recommendations}</h2>
           <div className="mt-12 grid gap-x-10 gap-y-12 xl:grid-cols-2">
             {projectMatches.map((match) => {
               const opportunity = getOpportunityBySlug(match.opportunitySlug);

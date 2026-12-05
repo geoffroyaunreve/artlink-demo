@@ -96,6 +96,9 @@ export function mapOpportunityListItem(
     region: label("region", program.region_code, locale),
     country,
     city,
+    mapLocation: typeof program.map_latitude === "number" && typeof program.map_longitude === "number"
+      ? { latitude: program.map_latitude, longitude: program.map_longitude }
+      : null,
     location: city ? `${country.label} / ${city}` : country.label,
     disciplines: disciplineLabels,
     status,

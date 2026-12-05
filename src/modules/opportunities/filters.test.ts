@@ -18,6 +18,7 @@ const baseOpportunity: OpportunityListItem = {
   region: { code: "north_america", label: "North America" },
   country: { code: "MX", label: "Mexico" },
   city: "Tapalpa",
+  mapLocation: null,
   location: "Mexico / Tapalpa",
   disciplines: [{ code: "sculpture", label: "Sculpture" }],
   status: "open",

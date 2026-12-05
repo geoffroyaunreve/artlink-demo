@@ -129,11 +129,24 @@ export const residencyProgramImportSchema = z.object({
   countryCode: countryCodeSchema,
   cityZh: nonEmptyText.nullable(),
   cityEn: nonEmptyText.nullable(),
+  mapLocation: z.object({
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    sourceUrl: httpsUrl,
+  }).nullable().optional(),
   disciplineCodes: z.array(slugSchema),
   mediumCodes: z.array(slugSchema),
   themeCodes: z.array(slugSchema),
   publicationStatus: z.enum(["draft", "published", "archived"]),
   opportunities: z.array(opportunityImportSchema).min(1),
+}).superRefine((program, context) => {
+  if (program.mapLocation && (!program.cityZh || !program.cityEn)) {
+    context.addIssue({
+      code: "custom",
+      path: ["mapLocation"],
+      message: "Mapped programs require a verified city in both languages",
+    });
+  }
 });
 
 export const organizationImportSchema = z.object({

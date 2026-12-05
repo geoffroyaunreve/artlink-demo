@@ -70,7 +70,6 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
     title: "From finding a residency to submitting a stronger application",
     description: "Manage shortlisted opportunities, materials, submissions and results in one place—without losing track of deadlines or required documents.",
     progress: "Application progress",
-    active: "Active applications",
     next: "Next step:",
     deadline: "Deadline",
     match: "Match",
@@ -80,7 +79,6 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
     title: "从发现驻留，到完成申请",
     description: "把驻留项目从收藏、材料准备、提交到等待结果统一管理，避免错过截止日期和关键材料。",
     progress: "申请进度",
-    active: "Active applications",
     next: "下一步：",
     deadline: "截止",
     match: "匹配度",
@@ -92,8 +90,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-mist)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">Application Tracker</p>
-          <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             {copy.title}
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
@@ -104,8 +101,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
 
       <section className="border-t border-black/25 bg-[var(--color-mist)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">Application workflow</p>
-          <div className="mt-8 grid border-t border-black/25 sm:grid-cols-2 lg:grid-cols-7">
+          <div className="grid border-t border-black/25 sm:grid-cols-2 lg:grid-cols-7">
             {localizedFlow.map((step, index) => (
               <div key={step} className="border-b border-black/20 py-5 pr-4 lg:border-r lg:px-4 lg:first:pl-0 lg:last:border-r-0">
                 <span className="block text-xs font-bold text-zinc-600">0{index + 1}</span>
@@ -118,8 +114,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
 
       <section className="bg-[var(--tone-mist-pale)]">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">{copy.active}</p>
-          <h2 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{copy.progress}</h2>
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.progress}</h2>
 
           <div className="mt-12">
             {applicationItems.map((item) => {

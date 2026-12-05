@@ -194,6 +194,7 @@ export function mockOpportunityToListItem(opportunity: Opportunity, locale: Loca
     region: { code: opportunity.region ?? "online", label: opportunity.region ?? "Prototype" },
     country: { code: opportunity.country, label: localized.country },
     city: localized.city,
+    mapLocation: null,
     location: localized.location,
     disciplines: localized.disciplines.map((label) => ({ code: label, label })),
     status: opportunity.status === "reviewing" ? "closed" : opportunity.status,

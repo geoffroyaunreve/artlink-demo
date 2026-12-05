@@ -45,8 +45,7 @@ export function ArtistEntryPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-charcoal)] text-white">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">Artist Residency Access</p>
-          <h1 className="mt-5 max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-300">
             {copy.description}
           </p>
@@ -85,8 +84,7 @@ export function ArtistEntryPageView({ locale }: { locale: Locale }) {
       <section className="bg-[var(--tone-charcoal-raised)] text-white">
         <div className="editorial-band-inner grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-400">Private beta</p>
-            <h2 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">{copy.beta}</h2>
+            <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.beta}</h2>
             <p className="mt-5 max-w-xl text-sm leading-7 text-zinc-300">
               {copy.betaDescription}
             </p>

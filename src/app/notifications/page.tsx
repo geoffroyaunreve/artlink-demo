@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Bell,
   CalendarClock,
   CheckCircle2,
   FileText,
@@ -73,10 +72,7 @@ export function NotificationsPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-mist)]">
         <div className="editorial-band-inner">
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">
-            <Bell className="size-4" /> Notifications
-          </p>
-          <h1 className="mt-5 text-5xl font-bold tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.title}</h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>

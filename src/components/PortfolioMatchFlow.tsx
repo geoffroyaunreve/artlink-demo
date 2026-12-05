@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   FileText,
   Loader2,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -156,11 +155,7 @@ export function PortfolioMatchFlow({ locale = "zh" }: { locale?: Locale }) {
       <div className="editorial-band-inner">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">
-            <Sparkles className="size-4" />
-            Portfolio matching
-          </p>
-          <h2 className="mt-5 text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">
+          <h2 className="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">
             {copy.title}
           </h2>
           <p className="mt-5 max-w-xl text-sm leading-7 text-zinc-600">
