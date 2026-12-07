@@ -14,7 +14,7 @@ export async function findPublishedOpportunityRows() {
     .from("opportunities")
     .select(catalogSelection)
     .eq("publication_status", "published")
-    .eq("verification_status", "verified");
+    .in("verification_status", ["verified", "source_listed"]);
 
   if (error) {
     throw new Error(`Unable to load residency opportunities: ${error.message}`, { cause: error });
@@ -29,7 +29,7 @@ export async function findPublishedOpportunityRowBySlug(slug: string) {
     .select(catalogSelection)
     .eq("slug", slug)
     .eq("publication_status", "published")
-    .eq("verification_status", "verified")
+    .in("verification_status", ["verified", "source_listed"])
     .maybeSingle();
 
   if (error) {

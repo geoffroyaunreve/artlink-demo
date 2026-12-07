@@ -11,6 +11,19 @@ const disciplineFields: Record<string, string> = {
   "Performing Arts": "performing-arts",
   "Music & Sound": "music-sound",
   "Cultural Heritage": "cultural-heritage",
+  "Visual Arts": "visual-arts-design",
+  Photography: "photography",
+  Writing: "literature",
+  "Literary Arts": "literature",
+  "Interdisciplinary Arts": "interdisciplinary",
+  "Installation Arts": "installation",
+  Sculpture: "sculpture",
+  Performance: "performance",
+  Painting: "painting",
+  Printmaking: "printmaking",
+  "New Media": "digital-art",
+  "Visual arts/ Fine arts": "visual-arts-design",
+  "Film / Video": "film",
 };
 
 const titleDisciplines: Array<[string, RegExp]> = [

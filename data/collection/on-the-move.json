@@ -1,0 +1,62 @@
+{
+  "https://on-the-move.org/news/adirondack-experience-artist-residence-programme-2027-usa": {
+    "editorialOpportunitySlug": "adirondack-experience-residency-2027"
+  },
+  "https://on-the-move.org/news/air-insilo-2027-residency-when-hourless-seeps-austria": {
+    "editorialOpportunitySlug": "air-insilo-residency-2027"
+  },
+  "https://on-the-move.org/news/alexander-von-humboldt-foundation-humboldt-residency-programme-2027-germany": {
+    "editorialOpportunitySlug": "alexander-von-humboldt-foundation-residency-2027"
+  },
+  "https://on-the-move.org/news/archaive-residency-ai-and-cultural-memory-2027-germany-italy-netherlands-portugal-spain-remote": {
+    "deadline": {
+      "date": "2026-12-14",
+      "rawText": "14 December 2026, 23:55 CET",
+      "evidenceUrl": "https://archaive.eu/news/international-open-call-for-artists/",
+      "at": "2026-12-14T22:55:00Z",
+      "timezone": "Europe/Berlin"
+    },
+    "noteZh": "官网已延期至 12 月 14 日；聚合来源仍列 12 月 7 日。具体时间及条件请查看官方征集。",
+    "noteEn": "The official call extends the deadline to 14 December; the aggregator still lists 7 December. Check the official call for the exact time and conditions."
+  },
+  "https://on-the-move.org/news/cove-park-residency-2027-2028-artists-scotland-uk-central-and-south-america-and-diasporas-uk": {
+    "editorialOpportunitySlug": "cove-park-awarded-residencies-2027-2028"
+  },
+  "https://on-the-move.org/news/emmanuel-college-artist-residencies-ceramics-photography-printmaking-and-social-practice-2027": {
+    "editorialOpportunitySlug": "emmanuel-college-residency-2027"
+  },
+  "https://on-the-move.org/news/frankfurt-moves-residency-2027-emerging-performing-artists-trained-africa-asia-latin-america": {
+    "editorialOpportunitySlug": "frankfurt-lab-residency-2027"
+  },
+  "https://on-the-move.org/news/interwoven-residencies-early-european-textiles-visual-artists-2027-france-ireland-uk": {
+    "hostName": "Fabrica / Cow House Studios / Le Shed"
+  },
+  "https://on-the-move.org/news/ligeti-center-artists-and-scientists-residence-2027-where-sound-shapes-space-germany": {
+    "editorialOpportunitySlug": "ligeti-center-residency-2027"
+  },
+  "https://on-the-move.org/news/maja-arte-contemporanea-photography-residency-2027-women-artists-italy": {
+    "editorialOpportunitySlug": "maja-arte-contemporanea-residency-2027"
+  },
+  "https://on-the-move.org/news/narva-art-residency-artistic-research-fellowship-2027-commoning-securities-green-practices-and": {
+    "editorialOpportunitySlug": "narva-art-residency-residency-2027"
+  },
+  "https://on-the-move.org/news/veneto-residency-centre-artist-residency-performing-arts-2027-italy": {
+    "editorialOpportunitySlug": "veneto-residency-centre-residency-2027"
+  },
+  "https://on-the-move.org/news/wonder-women-resistance-movements-research-residencies-and-exhibition-2027-austria-germany": {
+    "destinationCountries": [
+      "Italy"
+    ],
+    "noteZh": "所链接的 ECCOM 征集只对应意大利梅拉诺的一席，并非五国统一申请。资格与意大利语要求见征集原文。",
+    "noteEn": "The linked ECCOM call is for one place in Merano, Italy, rather than a single application for all partner countries. See the call for residence and Italian-language requirements.",
+    "titleEn": "WONDER / ECCOM: Research Residency on Women in Resistance Movements 2027 (Merano, Italy)",
+    "hostName": "ECCOM",
+    "deadline": {
+      "date": "2026-12-06",
+      "rawText": "6 December 2026, 23:59 CET",
+      "at": "2026-12-06T22:59:00Z",
+      "timezone": "Europe/Rome",
+      "evidenceUrl": "https://www.eccom.it/wonder-open-call-for-artists/"
+    }
+  }
+}

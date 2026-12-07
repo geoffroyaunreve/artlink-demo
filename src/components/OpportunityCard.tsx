@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BedDouble, CalendarDays, Globe2, MapPin, WalletCards } from "lucide-react";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
+import { OpportunityVerification } from "@/components/OpportunityVerification";
 import type { Locale } from "@/i18n/config";
 import { localizeHref } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
@@ -65,6 +66,7 @@ export function OpportunityCard({
           {opportunity.title}
         </Link>
         <p className="mt-2 truncate text-sm text-zinc-600">{opportunity.organizationName}</p>
+        <OpportunityVerification opportunity={opportunity} locale={locale} />
 
         <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-zinc-500">
           <MapPin className="mt-0.5 size-3.5 shrink-0" />
@@ -86,7 +88,8 @@ export function OpportunityCard({
           </p>
           <p className="flex items-center gap-2 px-2 py-2">
             <Globe2 className="size-3.5 shrink-0" />
-            {opportunity.applicationLanguages.map((language) => language.label).join(" / ") || copy.notStated}
+            {opportunity.applicationLanguages.map((language) => language.label).join(" / ")
+              || (opportunity.verificationStatus === "source_listed" ? copy.notVerified : copy.notStated)}
           </p>
         </div>
 

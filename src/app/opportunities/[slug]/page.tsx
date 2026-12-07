@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { StatusBadge } from "@/components/StatusBadge";
+import { OpportunityVerification } from "@/components/OpportunityVerification";
 import type { Locale } from "@/i18n/config";
 import { localizeHref } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
@@ -49,8 +50,10 @@ export function OpportunityDetailPageView({
   locale: Locale;
 }) {
   const copy = getOpportunityUiCopy(locale);
+  const unknown = opportunity.verificationStatus === "source_listed" ? copy.notVerified : copy.notStated;
+  const HostIcon = opportunity.verificationStatus === "verified" ? ShieldCheck : Building2;
   const yesNoUnknown = (value: boolean | null) => (
-    value === null ? copy.notStated : value ? copy.yes : copy.no
+    value === null ? unknown : value ? copy.yes : copy.no
   );
   const formatFee = (fee: OpportunityDetail["applicationFee"]) => (
     fee.amount === null || !fee.currency
@@ -63,7 +66,7 @@ export function OpportunityDetailPageView({
     { label: copy.funding, value: opportunity.funding.label, icon: WalletCards },
     {
       label: copy.applicationLanguages,
-      value: opportunity.applicationLanguages.map((item) => item.label).join(" / ") || copy.notStated,
+      value: opportunity.applicationLanguages.map((item) => item.label).join(" / ") || unknown,
       icon: Globe2,
     },
   ];
@@ -107,6 +110,10 @@ export function OpportunityDetailPageView({
               <h1 className="mt-7 max-w-4xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl xl:text-7xl">
                 {opportunity.title}
               </h1>
+              <OpportunityVerification opportunity={opportunity} locale={locale} />
+              {opportunity.verificationStatus === "source_listed" ? (
+                <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-700">{copy.sourceListingNote}</p>
+              ) : null}
               <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
                 {opportunity.summary}
               </p>
@@ -116,7 +123,7 @@ export function OpportunityDetailPageView({
                 rel="noreferrer"
                 className="mt-8 inline-flex w-fit items-center gap-2 bg-zinc-950 px-5 py-3 text-sm font-semibold text-white"
               >
-                {copy.apply}
+                {opportunity.verificationStatus === "source_listed" ? copy.sourceApplication : copy.apply}
                 <ArrowUpRight className="size-4" />
               </a>
             </div>
@@ -163,7 +170,7 @@ export function OpportunityDetailPageView({
             </article>
 
             <aside className="border-t border-black/25 py-6">
-              <h2 className="text-2xl font-bold">{copy.deadline}</h2>
+              <h2 className="text-2xl font-bold">{opportunity.verificationStatus === "source_listed" ? copy.sourceDeadline : copy.deadline}</h2>
               <p className="mt-5 text-lg font-semibold">{opportunity.deadlineRawText}</p>
               {opportunity.deadlineUncertaintyNote ? (
                 <p className="mt-3 text-sm leading-7 text-amber-900">
@@ -174,7 +181,9 @@ export function OpportunityDetailPageView({
                 <p className="mt-3 text-sm leading-7 text-zinc-700">{opportunity.deadlineNotes}</p>
               ) : null}
               <p className="mt-6 text-xs text-zinc-600">
-                {copy.latestCheck}: {opportunity.sourceCheckedAt}
+                {opportunity.verificationStatus === "source_listed"
+                  ? `${copy.collectedAt}: ${opportunity.sourceCollectedAt?.slice(0, 10) ?? copy.unknown}`
+                  : `${copy.latestCheck}: ${opportunity.sourceCheckedAt}`}
               </p>
               <a
                 href={opportunity.sourceUrl}
@@ -224,8 +233,8 @@ export function OpportunityDetailPageView({
         <div className="editorial-band-inner">
           <h2 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.preparation}</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-2">
-            <TextList title={copy.requirements} items={opportunity.requirements} empty={copy.notStated} />
-            <TextList title={copy.eligibility} items={opportunity.eligibility} empty={copy.notStated} />
+            <TextList title={copy.requirements} items={opportunity.requirements} empty={unknown} />
+            <TextList title={copy.eligibility} items={opportunity.eligibility} empty={unknown} />
           </div>
           <div className="mt-10 grid gap-4 border-t border-black/20 pt-6 text-sm sm:grid-cols-3">
             <p>{copy.international}: <strong>{yesNoUnknown(opportunity.acceptsInternational)}</strong></p>
@@ -239,20 +248,20 @@ export function OpportunityDetailPageView({
         <div className="editorial-band-inner grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <article>
             <div className="flex items-center gap-3">
-              <ShieldCheck className="size-5" />
+              <HostIcon className="size-5" />
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">{copy.organization}</p>
             </div>
             <h2 className="mt-5 text-4xl font-bold tracking-tight">{opportunity.organizationName}</h2>
             <p className="mt-6 text-sm leading-7 text-zinc-700">{opportunity.organizationDescription}</p>
-            <a
+            {opportunity.organizationWebsiteUrl ? <a
               href={opportunity.organizationWebsiteUrl}
               target="_blank"
               rel="noreferrer"
               className="text-arrow-action mt-5 text-zinc-950"
             >
-              {opportunity.officialOrganizationName}
+              {opportunity.officialOrganizationName || opportunity.organizationName}
               <ArrowUpRight className="size-4" />
-            </a>
+            </a> : null}
           </article>
 
           <TextList title={copy.risks} items={opportunity.riskNotes} empty={copy.notStated} />

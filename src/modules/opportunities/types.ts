@@ -31,7 +31,8 @@ export type CategoryCode = (typeof categoryCodes)[number];
 export type RegionCode = (typeof regionCodes)[number];
 export type FundingType = (typeof fundingTypes)[number];
 export type PublicationStatus = "draft" | "published" | "archived";
-export type VerificationStatus = "draft" | "verified" | "rejected";
+export type VerificationStatus = "draft" | "verified" | "source_listed" | "rejected";
+export type PublicVerificationStatus = "verified" | "source_listed";
 export type DeadlinePrecision = "exact_timestamp" | "date_only" | "ambiguous" | "not_applicable";
 export type OpportunityStatus = "open" | "closing" | "rolling" | "closed";
 
@@ -70,6 +71,7 @@ export type OpportunityListItem = {
   category: LocalizedLabel;
   region: LocalizedLabel;
   country: LocalizedLabel;
+  countries: LocalizedLabel[];
   city: string;
   mapLocation: MapLocation | null;
   location: string;
@@ -93,15 +95,18 @@ export type OpportunityListItem = {
   featuredRank: number | null;
   applicationUrl: string;
   sourceUrl: string;
-  sourceCheckedAt: string;
+  sourceName: string;
+  sourceCheckedAt: string | null;
+  sourceCollectedAt: string | null;
+  verificationStatus: PublicVerificationStatus | null;
   searchText: string;
 };
 
 export type OpportunityDetail = OpportunityListItem & {
   description: string;
   organizationDescription: string;
-  organizationWebsiteUrl: string;
-  officialOrganizationName: string;
+  organizationWebsiteUrl: string | null;
+  officialOrganizationName: string | null;
   costDetails: string;
   supportDetails: string;
   requirements: string[];
@@ -121,6 +126,7 @@ export type OpportunityFilters = {
   region: RegionCode | "all";
   country: string | "all";
   funding: FundingType | "all";
+  verification: PublicVerificationStatus | "all";
   noApplicationFee: boolean;
   accommodationProvided: boolean;
   stipendProvided: boolean;

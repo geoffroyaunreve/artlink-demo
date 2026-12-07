@@ -6,6 +6,7 @@ export const defaultOpportunityFilters: OpportunityFilters = {
   region: "all",
   country: "all",
   funding: "all",
+  verification: "all",
   noApplicationFee: false,
   accommodationProvided: false,
   stipendProvided: false,
@@ -23,8 +24,9 @@ export function filterOpportunities(items: OpportunityListItem[], filters: Oppor
     (!query || normalize(item.searchText).includes(query))
     && (filters.category === "all" || item.category.code === filters.category)
     && (filters.region === "all" || item.region.code === filters.region)
-    && (filters.country === "all" || item.country.code === filters.country)
+    && (filters.country === "all" || item.countries.some((country) => country.code === filters.country))
     && (filters.funding === "all" || item.funding.code === filters.funding)
+    && (filters.verification === "all" || item.verificationStatus === filters.verification)
     && (!filters.noApplicationFee || item.applicationFee.code === "free")
     && (!filters.accommodationProvided || ["provided", "subsidized"].includes(item.accommodation.code))
     && (!filters.stipendProvided || item.stipend.code === "provided")
@@ -42,7 +44,7 @@ export function buildOpportunityFacets(items: OpportunityListItem[]): Opportunit
   return {
     categories: uniqueLabels(items.map((item) => item.category)),
     regions: uniqueLabels(items.map((item) => item.region)),
-    countries: uniqueLabels(items.map((item) => item.country)),
+    countries: uniqueLabels(items.flatMap((item) => item.countries)),
     fundingTypes: uniqueLabels(items.map((item) => item.funding)),
   };
 }

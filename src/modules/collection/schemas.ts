@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { categoryCodes } from "@/modules/opportunities/types";
 
-export const collectionSourceSchema = z.enum(["on_the_move_rss", "on_the_move_directory"]);
+export const collectionSourceSchema = z.enum([
+  "on_the_move_rss", "on_the_move_directory", "artist_communities", "transartists", "nyfa",
+  "artist_communities_ongoing", "res_artis", "artconnect", "artrabbit", "artquest", "air_j", "china_residencies",
+  "creative_west", "residency_unlimited",
+  "e_flux", "culture360",
+]);
 export type CollectionSource = z.infer<typeof collectionSourceSchema>;
 
 const suggestionSchema = z.object({
@@ -15,7 +20,13 @@ const suggestionSchema = z.object({
 export const collectionItemSchema = z.object({
   schemaVersion: z.literal(1),
   sourceUrl: z.url(),
+  discoveryUrl: z.url().optional(),
   title: z.string().min(1).max(1000),
+  hostName: z.string().min(1).optional(),
+  programName: z.string().min(1).optional(),
+  kind: z.enum(["open_call", "program_profile"]).optional(),
+  sourceLocationLabels: z.array(z.string()).optional(),
+  applicationStartDate: z.iso.date().optional(),
   sourceCategories: z.array(z.string()),
   sourceDisciplines: z.array(z.string()),
   destinationCountries: z.array(z.string()),
@@ -26,7 +37,7 @@ export const collectionItemSchema = z.object({
   deadline: z.object({
     rawText: z.string().min(1),
     date: z.iso.date().nullable(),
-    precision: z.literal("date_only"),
+    precision: z.enum(["date_only", "ambiguous", "not_applicable"]),
   }).nullable(),
   suggestions: z.object({
     disciplines: z.array(suggestionSchema),
@@ -45,6 +56,11 @@ export type SourceEntry = {
   sourceUrl: string;
   title: string;
   sourceCategories: string[];
+  destinationCountries?: string[];
+  deadline?: CollectionItem["deadline"];
+  discoveryUrl?: string;
+  officialLinkCandidates?: string[];
+  closed?: boolean;
 };
 
 export function canonicalSourceUrl(value: string) {
@@ -57,7 +73,10 @@ export function canonicalSourceUrl(value: string) {
 
 export function sourceDateOnly(rawText: string): string | null {
   const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const match = rawText.trim().match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/u);
+  const raw = rawText.trim();
+  if (z.iso.date().safeParse(raw).success) return raw;
+  const us = raw.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),\s+(\d{4})$/u);
+  const match = us ? [us[0], us[2], us[1], us[3]] : raw.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/u);
   if (!match) return null;
   const month = months.findIndex((name) => name === match[2].toLowerCase() || name.slice(0, 3) === match[2].toLowerCase());
   if (month === -1) return null;

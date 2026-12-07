@@ -17,6 +17,7 @@ const baseOpportunity: OpportunityListItem = {
   category: { code: "ecology", label: "Ecology & nature" },
   region: { code: "north_america", label: "North America" },
   country: { code: "MX", label: "Mexico" },
+  countries: [{ code: "MX", label: "Mexico" }],
   city: "Tapalpa",
   mapLocation: null,
   location: "Mexico / Tapalpa",
@@ -41,6 +42,9 @@ const baseOpportunity: OpportunityListItem = {
   applicationUrl: "https://example.org/apply",
   sourceUrl: "https://example.org/source",
   sourceCheckedAt: "2026-09-02",
+  sourceName: "Official source",
+  sourceCollectedAt: null,
+  verificationStatus: "verified",
   searchText: "verified residency host mexico tapalpa sculpture",
 };
 
@@ -66,6 +70,7 @@ describe("opportunity filters", () => {
       category: { code: "interdisciplinary", label: "Interdisciplinary" },
       region: { code: "asia", label: "Asia" },
       country: { code: "SG", label: "Singapore" },
+      countries: [{ code: "SG", label: "Singapore" }],
       funding: { code: "fully_funded", label: "Fully funded" },
       searchText: "singapore interdisciplinary residency",
     };
@@ -83,5 +88,13 @@ describe("opportunity filters", () => {
     expect(results.map((item) => item.slug)).toEqual(["funded-asian-residency"]);
     expect(facets.regions.map((item) => item.code).sort()).toEqual(["asia", "north_america"]);
     expect(facets.countries.map((item) => item.code).sort()).toEqual(["MX", "SG"]);
+  });
+
+  it("matches any destination once and filters by verification tier", () => {
+    const multi = { ...baseOpportunity, verificationStatus: "source_listed" as const,
+      countries: [{ code: "IT", label: "Italy" }, { code: "FR", label: "France" }] };
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, country: "FR", verification: "source_listed" })).toHaveLength(1);
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, verification: "verified" })).toHaveLength(0);
+    expect(buildOpportunityFacets([multi]).countries).toHaveLength(2);
   });
 });

@@ -193,6 +193,7 @@ export function mockOpportunityToListItem(opportunity: Opportunity, locale: Loca
     category: { code: "interdisciplinary", label: localized.category },
     region: { code: opportunity.region ?? "online", label: opportunity.region ?? "Prototype" },
     country: { code: opportunity.country, label: localized.country },
+    countries: [{ code: opportunity.country, label: localized.country }],
     city: localized.city,
     mapLocation: null,
     location: localized.location,
@@ -222,6 +223,9 @@ export function mockOpportunityToListItem(opportunity: Opportunity, locale: Loca
     applicationUrl: opportunity.sourceUrl ?? "#",
     sourceUrl: opportunity.sourceUrl ?? "#",
     sourceCheckedAt: "",
+    sourceName: "Prototype",
+    sourceCollectedAt: null,
+    verificationStatus: null,
     searchText: getOpportunitySearchText(opportunity, locale),
   };
 }

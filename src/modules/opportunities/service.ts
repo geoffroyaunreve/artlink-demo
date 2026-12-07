@@ -45,7 +45,7 @@ export async function getFeaturedOpportunities(locale: Locale, limit = 4, now = 
 
 export async function getCatalogSummary(locale: Locale, now = new Date()): Promise<CatalogSummary> {
   const opportunities = await listPublishedOpportunities(locale, now);
-  const checkedDates = opportunities.map((item) => item.sourceCheckedAt).sort();
+  const checkedDates = opportunities.flatMap((item) => item.sourceCheckedAt ? [item.sourceCheckedAt] : []).sort();
   return {
     opportunityCount: opportunities.length,
     organizationCount: new Set(opportunities.map((item) => item.organizationSlug)).size,
@@ -54,10 +54,10 @@ export async function getCatalogSummary(locale: Locale, now = new Date()): Promi
 }
 
 export function selectGlobeOpportunities(
-  opportunities: Pick<OpportunityListItem, "slug" | "title" | "city" | "country" | "category" | "mapLocation">[],
+  opportunities: Pick<OpportunityListItem, "slug" | "title" | "city" | "country" | "category" | "mapLocation" | "verificationStatus">[],
   locale: Locale,
 ): GlobeOpportunity[] {
-  return opportunities.flatMap((item) => item.mapLocation && item.city
+  return opportunities.flatMap((item) => item.verificationStatus === "verified" && item.mapLocation && item.city
     ? [{
       slug: item.slug,
       title: item.title,
@@ -71,7 +71,7 @@ export function selectGlobeOpportunities(
 }
 
 export function summarizeHomeCatalog(
-  opportunities: Pick<OpportunityListItem, "organizationSlug" | "country" | "accommodation">[],
+  opportunities: Pick<OpportunityListItem, "organizationSlug" | "countries" | "accommodation">[],
   publishedRows: Pick<OpportunityCatalogRow, "published_at">[],
   now: Date,
 ): HomeCatalogStats {
@@ -80,7 +80,7 @@ export function summarizeHomeCatalog(
   return {
     opportunityCount: opportunities.length,
     organizationCount: new Set(opportunities.map((item) => item.organizationSlug)).size,
-    countryCount: new Set(opportunities.map((item) => item.country.code)).size,
+    countryCount: new Set(opportunities.flatMap((item) => item.countries.map((country) => country.code))).size,
     newThisMonthCount: publishedRows.filter((row) => {
       const publishedAt = row.published_at ? Date.parse(row.published_at) : null;
       return publishedAt !== null && publishedAt >= monthStart && publishedAt < nextMonthStart;

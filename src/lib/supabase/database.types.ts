@@ -75,13 +75,13 @@ export type Database = {
         Row: {
           id: string;
           slug: string;
-          official_name: string;
-          name_zh: string;
+          official_name: string | null;
+          name_zh: string | null;
           name_en: string;
-          description_zh: string;
-          description_en: string;
-          website_url: string;
-          country_code: string;
+          description_zh: string | null;
+          description_en: string | null;
+          website_url: string | null;
+          country_code: string | null;
           city_zh: string | null;
           city_en: string | null;
           publication_status: PublicationStatus;
@@ -101,15 +101,15 @@ export type Database = {
           id: string;
           organization_id: string;
           slug: string;
-          name_zh: string;
+          name_zh: string | null;
           name_en: string;
-          summary_zh: string;
+          summary_zh: string | null;
           summary_en: string;
-          description_zh: string;
+          description_zh: string | null;
           description_en: string;
           category_code: string;
-          region_code: string;
-          country_code: string;
+          region_code: string | null;
+          country_code: string | null;
           city_zh: string | null;
           city_en: string | null;
           map_latitude: number | null;
@@ -143,10 +143,17 @@ export type Database = {
       };
       opportunities: {
         Row: {
+          destination_country_codes: string[];
+          collection_source_url: string | null;
+          collection_content_hash: string | null;
+          preparation_fingerprint: string | null;
+          source_collected_at: string | null;
+          source_summary_en: string | null;
+          source_description_en: string | null;
           id: string;
           residency_program_id: string;
           slug: string;
-          title_zh: string;
+          title_zh: string | null;
           title_en: string;
           application_open_at: string | null;
           deadline_type: "fixed" | "rolling";
@@ -160,13 +167,13 @@ export type Database = {
           deadline_notes_en: string | null;
           residency_start_on: string | null;
           residency_end_on: string | null;
-          duration_zh: string;
-          duration_en: string;
+          duration_zh: string | null;
+          duration_en: string | null;
           application_url: string;
           source_name: string;
           source_url: string;
-          source_checked_at: string;
-          verification_status: "draft" | "verified" | "rejected";
+          source_checked_at: string | null;
+          verification_status: "draft" | "verified" | "source_listed" | "rejected";
           verified_at: string | null;
           publication_status: PublicationStatus;
           published_at: string | null;
@@ -182,10 +189,10 @@ export type Database = {
           studio_status: "provided" | "shared" | "not_provided" | "unknown";
           stipend_status: "provided" | "not_provided" | "unknown";
           travel_support_status: "provided" | "partial" | "not_provided" | "unknown";
-          cost_details_zh: string;
-          cost_details_en: string;
-          support_details_zh: string;
-          support_details_en: string;
+          cost_details_zh: string | null;
+          cost_details_en: string | null;
+          support_details_zh: string | null;
+          support_details_en: string | null;
           requirements_zh: string[];
           requirements_en: string[];
           eligibility_zh: string[];
@@ -234,6 +241,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      publish_source_listing_draft: {
+        Args: { target_slug: string; expected_payload: Json };
+        Returns: boolean;
+      };
       record_catalog_collection_item: {
         Args: { channel: string; candidate: Json };
         Returns: boolean;

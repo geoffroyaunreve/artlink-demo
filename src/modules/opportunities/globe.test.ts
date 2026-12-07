@@ -3,16 +3,16 @@ import { facesGlobeCamera, pointOnGlobe } from "@/components/home/globeGeometry"
 import { selectGlobeOpportunities, summarizeHomeCatalog } from "@/modules/opportunities/service";
 
 const opportunities = [
-  { slug: "rome", title: "罗马驻留", city: "罗马", country: { code: "IT", label: "意大利" }, category: { code: "production", label: "创作生产" }, mapLocation: { latitude: 41.89306, longitude: 12.48278 } },
-  { slug: "unknown-site", title: "流动驻留", city: "", country: { code: "AU", label: "澳大利亚" }, category: { code: "research", label: "研究型" }, mapLocation: null },
+  { slug: "rome", title: "罗马驻留", city: "罗马", country: { code: "IT", label: "意大利" }, category: { code: "production", label: "创作生产" }, mapLocation: { latitude: 41.89306, longitude: 12.48278 }, verificationStatus: "verified" as const },
+  { slug: "unknown-site", title: "流动驻留", city: "", country: { code: "AU", label: "澳大利亚" }, category: { code: "research", label: "研究型" }, mapLocation: null, verificationStatus: "verified" as const },
 ];
 
 describe("home globe data", () => {
   it("summarizes only the catalog opportunities supplied by the service", () => {
     const items = [
-      { organizationSlug: "host-a", country: { code: "IT", label: "Italy" }, accommodation: { code: "provided", label: "Provided" } },
-      { organizationSlug: "host-a", country: { code: "IT", label: "Italy" }, accommodation: { code: "unknown", label: "Unknown" } },
-      { organizationSlug: "host-b", country: { code: "DE", label: "Germany" }, accommodation: { code: "subsidized", label: "Subsidized" } },
+      { organizationSlug: "host-a", countries: [{ code: "IT", label: "Italy" }], accommodation: { code: "provided", label: "Provided" } },
+      { organizationSlug: "host-a", countries: [{ code: "IT", label: "Italy" }], accommodation: { code: "unknown", label: "Unknown" } },
+      { organizationSlug: "host-b", countries: [{ code: "DE", label: "Germany" }], accommodation: { code: "subsidized", label: "Subsidized" } },
     ];
 
     const now = new Date("2026-10-02T12:00:00.000Z");
@@ -58,5 +58,15 @@ describe("home globe data", () => {
     expect(pointOnGlobe(0, 0)).toEqual([1, 0, -0]);
     expect(facesGlobeCamera([0, 0, 1])).toBe(true);
     expect(facesGlobeCamera([0, 0, -1])).toBe(false);
+  });
+
+  it("requires official verification even when a source listing has reliable city coordinates", () => {
+    expect(selectGlobeOpportunities([
+      opportunities[0],
+      { ...opportunities[0], slug: "source-only", verificationStatus: "source_listed" },
+      { ...opportunities[0], slug: "prototype", verificationStatus: null },
+      { ...opportunities[0], slug: "no-coordinates", mapLocation: null },
+      { ...opportunities[0], slug: "no-city", city: "" },
+    ], "zh").map((item) => item.slug)).toEqual(["rome"]);
   });
 });

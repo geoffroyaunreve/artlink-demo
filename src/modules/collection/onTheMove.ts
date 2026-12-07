@@ -5,15 +5,10 @@ import {
   collectionItemSchema,
   sourceDateOnly,
   type CollectionItem,
-  type CollectionSource,
   type SourceEntry,
 } from "@/modules/collection/schemas";
 
 const origin = "https://on-the-move.org";
-export const collectionSources = {
-  on_the_move_rss: `${origin}/feed`,
-  on_the_move_directory: `${origin}/news`,
-} satisfies Record<CollectionSource, string>;
 
 function text(value: string) {
   return load(value).text().replace(/\s+/gu, " ").trim();
@@ -105,32 +100,4 @@ export function parseArticle(html: string, entry: SourceEntry): CollectionItem {
     acceptsInternational: null,
   };
   return collectionItemSchema.parse({ ...item, reviewFlags: collectionReviewFlags(item) });
-}
-
-export async function fetchSourcePage(url: string): Promise<string> {
-  const target = new URL(url);
-  if (target.origin !== origin || !(/^(?:\/feed|\/news(?:\/[a-z0-9-]+)?)$/u.test(target.pathname))) {
-    throw new Error("Collection only fetches the configured On the Move host and paths");
-  }
-  const response = await fetch(target, {
-    signal: AbortSignal.timeout(15000),
-    redirect: "error",
-    headers: { "User-Agent": "ResidencyLabCatalog/1.0", Accept: "text/html, application/rss+xml" },
-  });
-  if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
-  if (!/text\/html|application\/(?:rss\+)?xml|text\/xml/iu.test(response.headers.get("content-type") ?? "")) {
-    throw new Error("Unexpected source content type");
-  }
-  const reader = response.body?.getReader();
-  if (!reader) throw new Error("Source returned an empty body");
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > 2_000_000) { await reader.cancel(); throw new Error("Source document exceeds 2 MB"); }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }

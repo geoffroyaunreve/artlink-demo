@@ -53,6 +53,7 @@ export function OpportunityExplorer({
   ];
   const advancedFilterCount = Number(filters.country !== "all")
     + Number(filters.funding !== "all")
+    + Number(filters.verification !== "all")
     + booleanFilters.filter((filter) => filters[filter.key]).length;
 
   function updateFilter<Key extends keyof OpportunityFilters>(
@@ -119,6 +120,16 @@ export function OpportunityExplorer({
                 allLabel={copy.all}
                 options={facets.fundingTypes}
                 onChange={(value) => updateFilter("funding", value as OpportunityFilters["funding"])}
+              />
+              <FilterSelect
+                label={copy.verification}
+                value={filters.verification}
+                allLabel={copy.all}
+                options={[
+                  { code: "source_listed", label: copy.sourceListed },
+                  { code: "verified", label: copy.officiallyVerified },
+                ]}
+                onChange={(value) => updateFilter("verification", value as OpportunityFilters["verification"])}
               />
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -197,6 +208,7 @@ function FilterSelect({
     <label className="grid gap-2 text-xs font-semibold text-zinc-600">
       {label}
       <select
+        aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="h-11 border border-black/25 bg-transparent px-3 text-sm font-normal text-zinc-950 outline-none focus:border-zinc-950"

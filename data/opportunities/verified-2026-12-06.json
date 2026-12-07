@@ -1,0 +1,1155 @@
+{
+  "schemaVersion": 1,
+  "organizations": [
+    {
+      "slug": "adirondack-experience",
+      "officialName": "Adirondack Experience",
+      "nameZh": "阿迪朗达克体验博物馆",
+      "nameEn": "Adirondack Experience",
+      "descriptionZh": "博物馆内的一月创作与公众交流驻留。",
+      "descriptionEn": "A month of museum-based practice and public engagement.",
+      "websiteUrl": "https://www.theadkx.org/adirondack-experience-artist-in-residence/",
+      "countryCode": "US",
+      "cityZh": "蓝山湖",
+      "cityEn": "Blue Mountain Lake",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "adirondack-experience-artist-in-residence",
+          "nameZh": "Adirondack Experience 艺术家驻留",
+          "nameEn": "Adirondack Experience Artist-in-Residence",
+          "summaryZh": "博物馆内的一月创作与公众交流驻留。",
+          "summaryEn": "A month of museum-based practice and public engagement.",
+          "descriptionZh": "博物馆内的一月创作与公众交流驻留。",
+          "descriptionEn": "A month of museum-based practice and public engagement.",
+          "categoryCode": "community",
+          "regionCode": "north_america",
+          "countryCode": "US",
+          "cityZh": "蓝山湖",
+          "cityEn": "Blue Mountain Lake",
+          "mapLocation": {
+            "latitude": 43.8525,
+            "longitude": -74.47111,
+            "sourceUrl": "https://en.wikipedia.org/wiki/Blue_Mountain_Lake_(hamlet),_New_York"
+          },
+          "disciplineCodes": [
+            "visual-arts-design"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "adirondack-experience-residency-2027",
+              "titleZh": "Adirondack Experience 2027 艺术家驻留",
+              "titleEn": "Adirondack Experience Artist-in-Residence 2027",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "date_only",
+                "rawText": "September 28 – December 11, 2026",
+                "sourceLanguage": "en",
+                "date": "2026-12-11",
+                "at": null,
+                "timezone": null,
+                "notesZh": "官方仅给日期，未断言具体关闭时间。",
+                "notesEn": "Only a date is stated; no exact closing time is asserted."
+              },
+              "residencyStartOn": null,
+              "residencyEndOn": null,
+              "durationZh": "1 个月；2027 年 6–9 月择期",
+              "durationEn": "One month during June–September 2027",
+              "applicationUrl": "https://www.theadkx.org/adirondack-experience-artist-in-residence/",
+              "sourceName": "Adirondack Experience Artist-in-Residence 2027",
+              "sourceUrl": "https://www.theadkx.org/adirondack-experience-artist-in-residence/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 1,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "free",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "个人创作材料和签证成本自理。",
+              "costDetailsEn": "Personal art materials and visa costs remain the artist’s responsibility.",
+              "supportDetailsZh": "津贴 5,000 美元、交通补助 500 美元，免费校内住宿。",
+              "supportDetailsEn": "USD 5,000 stipend, USD 500 travel allowance and free on-site housing.",
+              "requirementsZh": [
+                "按官网说明邮件提交；参与公众活动及结项分享。"
+              ],
+              "requirementsEn": [
+                "Apply by email; participate in public activities and a closing staff talk."
+              ],
+              "eligibilityZh": [
+                "国际申请者须可合法进入美国，并能用英语直接与公众交流。"
+              ],
+              "eligibilityEn": [
+                "International applicants must enter the US legally and communicate directly in English."
+              ],
+              "riskNotesZh": [
+                "不提供签证担保；公众参与占用较多工作日。"
+              ],
+              "riskNotesEn": [
+                "No visa sponsorship; substantial public-facing commitments."
+              ],
+              "applicationLanguages": [
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "air-insilo",
+      "officialName": "AIR InSILo",
+      "nameZh": "AIR InSILo",
+      "nameEn": "AIR InSILo",
+      "descriptionZh": "奥地利的主题研究型驻留。",
+      "descriptionEn": "A thematic research residency in Austria.",
+      "websiteUrl": "https://in-silo.com/open_call_2027_stage_1",
+      "countryCode": "AT",
+      "cityZh": "霍拉布伦",
+      "cityEn": "Hollabrunn",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "air-insilo-residency",
+          "nameZh": "AIR InSILo 艺术驻留",
+          "nameEn": "AIR InSILo Artist Residency",
+          "summaryZh": "奥地利的主题研究型驻留。",
+          "summaryEn": "A thematic research residency in Austria.",
+          "descriptionZh": "奥地利的主题研究型驻留。",
+          "descriptionEn": "A thematic research residency in Austria.",
+          "categoryCode": "research",
+          "regionCode": "europe",
+          "countryCode": "AT",
+          "cityZh": "霍拉布伦",
+          "cityEn": "Hollabrunn",
+          "mapLocation": {
+            "latitude": 48.567,
+            "longitude": 16.1,
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hollabrunn"
+          },
+          "disciplineCodes": [
+            "interdisciplinary"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "air-insilo-residency-2027",
+              "titleZh": "AIR InSILo 2027：when the hourless seeps",
+              "titleEn": "AIR InSILo 2027: when the hourless seeps",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "December 30 (23:00 CET)",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-30T22:00:00Z",
+                "timezone": "Europe/Vienna",
+                "notesZh": "第一阶段；年份依据 2026 年发布的本届征集。",
+                "notesEn": "Stage 1; the year follows this call published in 2026."
+              },
+              "residencyStartOn": null,
+              "residencyEndOn": null,
+              "durationZh": "7 周；2027 年 4–5 月或 6–7 月",
+              "durationEn": "Seven weeks in April–May or June–July 2027",
+              "applicationUrl": "https://in-silo.com/open_call_2027_stage_1",
+              "sourceName": "AIR InSILo 2027: when the hourless seeps",
+              "sourceUrl": "https://in-silo.com/open_call_2027_stage_1",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 2,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "paid",
+                "amount": 7,
+                "currency": "EUR"
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "7 欧元团结费在第二阶段收取，可申请豁免。",
+              "costDetailsEn": "A EUR 7 solidarity fee applies at Stage 2; waivers are available.",
+              "supportDetailsZh": "酬金 2,450 欧元；材料和旅行各至多 400 欧元，另有交通支持。",
+              "supportDetailsEn": "EUR 2,450 honorarium; up to EUR 400 each for materials and travel, plus transport support.",
+              "requirementsZh": [
+                "第一阶段提交作品集链接与不超过三句话的动机说明。",
+                "须包含官网指定的洋葱比喻；正式提交前阅读完整征集。"
+              ],
+              "requirementsEn": [
+                "Stage 1 requires a portfolio link and motivation of at most three sentences.",
+                "Include the required onion metaphor; read the full call before submitting."
+              ],
+              "eligibilityZh": [
+                "面向国际艺术家；本科及硕士在读者不可申请，博士候选人例外。"
+              ],
+              "eligibilityEn": [
+                "International artists; undergraduate and master’s students are excluded, with a PhD exception."
+              ],
+              "riskNotesZh": [
+                "至少在场 80%；场地不具备轮椅通达条件。",
+                "不得使用 AI 代写整份申请，最终文字校对除外。"
+              ],
+              "riskNotesEn": [
+                "At least 80% presence; the premises are not wheelchair accessible.",
+                "Fully AI-written applications are rejected; final proofreading is allowed."
+              ],
+              "applicationLanguages": [
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "alexander-von-humboldt-foundation",
+      "officialName": "Alexander von Humboldt Foundation",
+      "nameZh": "亚历山大·冯·洪堡基金会",
+      "nameEn": "Alexander von Humboldt Foundation",
+      "descriptionZh": "围绕海洋议题的跨学科交流驻留。",
+      "descriptionEn": "A transdisciplinary residency addressing ocean futures.",
+      "websiteUrl": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-residency-programme/humboldt-residency-programme-call-for-applications",
+      "countryCode": "DE",
+      "cityZh": null,
+      "cityEn": null,
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "humboldt-residency-programme",
+          "nameZh": "洪堡驻留计划",
+          "nameEn": "Humboldt Residency Programme",
+          "summaryZh": "围绕海洋议题的跨学科交流驻留。",
+          "summaryEn": "A transdisciplinary residency addressing ocean futures.",
+          "descriptionZh": "围绕海洋议题的跨学科交流驻留。",
+          "descriptionEn": "A transdisciplinary residency addressing ocean futures.",
+          "categoryCode": "interdisciplinary",
+          "regionCode": "europe",
+          "countryCode": "DE",
+          "cityZh": null,
+          "cityEn": null,
+          "mapLocation": null,
+          "disciplineCodes": [
+            "interdisciplinary",
+            "research"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "alexander-von-humboldt-foundation-residency-2027",
+              "titleZh": "洪堡驻留计划 2027：海洋未来",
+              "titleEn": "Humboldt Residency Programme 2027: Oceanic Horizons",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "date_only",
+                "rawText": "Deadline for applications is December 14, 2026.",
+                "sourceLanguage": "en",
+                "date": "2026-12-14",
+                "at": null,
+                "timezone": null,
+                "notesZh": "官方仅给日期，未断言具体关闭时间。",
+                "notesEn": "Only a date is stated; no exact closing time is asserted."
+              },
+              "residencyStartOn": "2027-08-02",
+              "residencyEndOn": "2027-09-10",
+              "durationZh": "线下 6 周，另有线上活动",
+              "durationEn": "Six weeks on site, with additional online activities",
+              "applicationUrl": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-residency-programme/humboldt-residency-programme-call-for-applications",
+              "sourceName": "Humboldt Residency Programme 2027: Oceanic Horizons",
+              "sourceUrl": "https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-residency-programme/humboldt-residency-programme-call-for-applications",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 3,
+              "fundingType": "fully_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "free",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "官方 FAQ 明确无需支付项目费；津贴金额以 FAQ 为准。",
+              "costDetailsEn": "The official FAQ confirms no participation charge; allowances follow its conditions.",
+              "supportDetailsZh": "提供津贴、往返德国交通补助及两地住宿。",
+              "supportDetailsEn": "Allowance, travel support and accommodation at both German venues.",
+              "requirementsZh": [
+                "在线申请，提交简历与一分钟介绍视频；须充分使用英语。"
+              ],
+              "requirementsEn": [
+                "Online application with CV and a one-minute video; strong English is required."
+              ],
+              "eligibilityZh": [
+                "艺术家可走非学术职位的社会实践者类别，须证明与年度主题的联系。"
+              ],
+              "eligibilityEn": [
+                "Artists may apply through the non-academic civil-society profile and demonstrate thematic relevance."
+              ],
+              "riskNotesZh": [
+                "分布于维珀斯多夫与柏林，不标为单一城市；另须参加线上环节。"
+              ],
+              "riskNotesEn": [
+                "Wiepersdorf and Berlin, without a single-city marker; online participation is also required."
+              ],
+              "applicationLanguages": [
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "cove-park",
+      "officialName": "Cove Park",
+      "nameZh": "Cove Park",
+      "nameEn": "Cove Park",
+      "descriptionZh": "面向符合地域条件创作者的苏格兰驻留。",
+      "descriptionEn": "Scottish residencies for practitioners meeting geographic criteria.",
+      "websiteUrl": "https://covepark.org/awarded-residencies-2027-2028/",
+      "countryCode": "GB",
+      "cityZh": "科夫",
+      "cityEn": "Cove",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "cove-park-awarded-residencies",
+          "nameZh": "Cove Park 资助驻留",
+          "nameEn": "Cove Park Awarded Residencies",
+          "summaryZh": "面向符合地域条件创作者的苏格兰驻留。",
+          "summaryEn": "Scottish residencies for practitioners meeting geographic criteria.",
+          "descriptionZh": "面向符合地域条件创作者的苏格兰驻留。",
+          "descriptionEn": "Scottish residencies for practitioners meeting geographic criteria.",
+          "categoryCode": "research",
+          "regionCode": "europe",
+          "countryCode": "GB",
+          "cityZh": "科夫",
+          "cityEn": "Cove",
+          "mapLocation": {
+            "latitude": 55.998,
+            "longitude": -4.852,
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cove,_Argyll_and_Bute"
+          },
+          "disciplineCodes": [
+            "interdisciplinary"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "cove-park-awarded-residencies-2027-2028",
+              "titleZh": "Cove Park 2027–2028 资助驻留",
+              "titleEn": "Cove Park Awarded Residencies 2027–2028",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "FRIDAY 11 DECEMBER 2026 (5PM GMT)",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-11T17:00:00Z",
+                "timezone": "Europe/London",
+                "notesZh": "准确时间来自官方更新版指南。",
+                "notesEn": "Exact time comes from the official updated guidelines."
+              },
+              "residencyStartOn": null,
+              "residencyEndOn": null,
+              "durationZh": "2 周至 3 个月；2027 年 5 月至 2028 年 12 月间安排",
+              "durationEn": "Two weeks to three months, scheduled May 2027–December 2028",
+              "applicationUrl": "https://form.jotform.com/262573157518362",
+              "sourceName": "Cove Park Awarded Residencies 2027–2028",
+              "sourceUrl": "https://covepark.org/awarded-residencies-2027-2028/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 4,
+              "fundingType": "fully_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "provided",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "餐食自理，报酬涉及税务责任。",
+              "costDetailsEn": "Self-catering; artists remain responsible for their taxes.",
+              "supportDetailsZh": "2027 年酬金每周 775 英镑，住宿、工作空间及交通补助。",
+              "supportDetailsEn": "GBP 775 weekly in 2027, accommodation, workspace and travel allowances.",
+              "requirementsZh": [
+                "使用官方申请表；申请内容应由本人撰写。"
+              ],
+              "requirementsEn": [
+                "Use the official form and prepare application content in your own words."
+              ],
+              "eligibilityZh": [
+                "英国或中南美洲居住者；或居于欧洲、北美的中南美侨民；或出生于苏格兰者。",
+                "申请截止时不得处于正式全日制或非全日制教育中。"
+              ],
+              "eligibilityEn": [
+                "UK or Central/South American residents; Central/South American diaspora in Europe/North America; or Scottish-born applicants.",
+                "No formal full-time or part-time enrolment at the deadline."
+              ],
+              "riskNotesZh": [
+                "并非全球无条件开放；2028 年 4 月后的安排受后续资助影响。"
+              ],
+              "riskNotesEn": [
+                "Geographic restrictions apply; dates from April 2028 depend on future funding."
+              ],
+              "applicationLanguages": [],
+              "acceptsInternational": true,
+              "acceptsStudents": false,
+              "suitableForEmergingArtists": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "emmanuel-college",
+      "officialName": "Emmanuel College",
+      "nameZh": "伊曼纽尔学院",
+      "nameEn": "Emmanuel College",
+      "descriptionZh": "陶艺、摄影、版画与社会实践的暑期驻留。",
+      "descriptionEn": "A summer residency in ceramics, photography, printmaking and social practice.",
+      "websiteUrl": "https://www.ecartistresidency.com/apply",
+      "countryCode": "US",
+      "cityZh": "波士顿",
+      "cityEn": "Boston",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "emmanuel-college-artist-in-residence",
+          "nameZh": "Emmanuel College 艺术家驻留",
+          "nameEn": "Emmanuel College Artist-in-Residence",
+          "summaryZh": "陶艺、摄影、版画与社会实践的暑期驻留。",
+          "summaryEn": "A summer residency in ceramics, photography, printmaking and social practice.",
+          "descriptionZh": "陶艺、摄影、版画与社会实践的暑期驻留。",
+          "descriptionEn": "A summer residency in ceramics, photography, printmaking and social practice.",
+          "categoryCode": "production",
+          "regionCode": "north_america",
+          "countryCode": "US",
+          "cityZh": "波士顿",
+          "cityEn": "Boston",
+          "mapLocation": {
+            "latitude": 42.36027778,
+            "longitude": -71.05777778,
+            "sourceUrl": "https://www.wikidata.org/wiki/Q100"
+          },
+          "disciplineCodes": [
+            "ceramics",
+            "photography",
+            "printmaking"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "emmanuel-college-residency-2027",
+              "titleZh": "Emmanuel College 2027 艺术家驻留",
+              "titleEn": "Emmanuel College Artist-in-Residence 2027",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "December 18th, 2026 11:59PM EST",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-19T04:59:00Z",
+                "timezone": "America/New_York",
+                "notesZh": "官方明确 EST；转换为 UTC 后跨至次日。",
+                "notesEn": "The source states EST; conversion to UTC falls on the following day."
+              },
+              "residencyStartOn": "2027-06-16",
+              "residencyEndOn": "2027-07-28",
+              "durationZh": "6 周；2027 年 6 月 16 日至 7 月 28 日",
+              "durationEn": "Six weeks, 16 June–28 July 2027",
+              "applicationUrl": "https://www.ecartistresidency.com/apply",
+              "sourceName": "Emmanuel College Artist-in-Residence 2027",
+              "sourceUrl": "https://www.ecartistresidency.com/apply",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 5,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "材料、餐食、运输及日常交通由本人承担。",
+              "costDetailsEn": "Artists cover materials, meals, shipping and local transport.",
+              "supportDetailsZh": "津贴 1,500 美元、宿舍；国际艺术家可能获得额外至多 1,000 美元。",
+              "supportDetailsEn": "USD 1,500 stipend and dormitory housing; international artists may receive up to USD 1,000 extra.",
+              "requirementsZh": [
+                "邮件提交一份不超过 10MB 的 PDF，含履历、声明、20 张作品图和项目方案。"
+              ],
+              "requirementsEn": [
+                "Email one PDF up to 10MB with CV, statement, 20 images and proposal."
+              ],
+              "eligibilityZh": [
+                "不得就读任何学术课程；国际申请者须取得签证并能使用英语。"
+              ],
+              "eligibilityEn": [
+                "No current academic enrolment; international artists need a visa and conversational English."
+              ],
+              "riskNotesZh": [
+                "须参加结项展并捐赠一件作品；住宿仅供本人。"
+              ],
+              "riskNotesEn": [
+                "Closing exhibition and artwork donation required; housing is for the artist only."
+              ],
+              "applicationLanguages": [
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": false,
+              "suitableForEmergingArtists": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "frankfurt-lab",
+      "officialName": "Frankfurt LAB",
+      "nameZh": "Frankfurt LAB",
+      "nameEn": "Frankfurt LAB",
+      "descriptionZh": "支持青年表演艺术家的线下与远程研究。",
+      "descriptionEn": "On-site and remote research for emerging performing artists.",
+      "websiteUrl": "https://frankfurt-lab.de/en/frankfurt-moves-stipend-for-international-performing-artists/",
+      "countryCode": "DE",
+      "cityZh": "美因河畔法兰克福",
+      "cityEn": "Frankfurt am Main",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "frankfurt-moves",
+          "nameZh": "Frankfurt Moves! 驻留",
+          "nameEn": "Frankfurt Moves!",
+          "summaryZh": "支持青年表演艺术家的线下与远程研究。",
+          "summaryEn": "On-site and remote research for emerging performing artists.",
+          "descriptionZh": "支持青年表演艺术家的线下与远程研究。",
+          "descriptionEn": "On-site and remote research for emerging performing artists.",
+          "categoryCode": "research",
+          "regionCode": "europe",
+          "countryCode": "DE",
+          "cityZh": "美因河畔法兰克福",
+          "cityEn": "Frankfurt am Main",
+          "mapLocation": {
+            "latitude": 50.11055556,
+            "longitude": 8.68222222,
+            "sourceUrl": "https://www.wikidata.org/wiki/Q1794"
+          },
+          "disciplineCodes": [
+            "dance",
+            "performance",
+            "music"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "frankfurt-lab-residency-2027",
+              "titleZh": "Frankfurt Moves! 2027 表演艺术驻留",
+              "titleEn": "Frankfurt Moves! 2027 Performing Arts Residency",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "07 December 2026 at 23:59 hrs (CET).",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-07T22:59:00Z",
+                "timezone": "Europe/Berlin",
+                "notesZh": "以官方完整征集 PDF 为准。",
+                "notesEn": "Taken from the complete official call PDF."
+              },
+              "residencyStartOn": "2027-07-26",
+              "residencyEndOn": "2027-09-19",
+              "durationZh": "线下 4 周，加远程 4 周",
+              "durationEn": "Four weeks on site plus four weeks remotely",
+              "applicationUrl": "https://frankfurt-lab.de/en/frankfurt-moves-stipend-for-international-performing-artists/",
+              "sourceName": "Frankfurt Moves! 2027 Performing Arts Residency",
+              "sourceUrl": "https://frankfurt-lab.de/en/frankfurt-moves-stipend-for-international-performing-artists/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 6,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "free",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "provided",
+              "costDetailsZh": "申请免费；酬金为税前金额，其他费用核对完整征集。",
+              "costDetailsEn": "No application fee; stipends are gross amounts.",
+              "supportDetailsZh": "每人津贴 2,750 欧元；提供住宿、往返交通和制作支持。",
+              "supportDetailsEn": "EUR 2,750 per person plus housing, round-trip travel and production support.",
+              "requirementsZh": [
+                "仅邮件申请：表格、至多三分钟动机视频及作品链接。"
+              ],
+              "requirementsEn": [
+                "Apply by email with form, motivation video up to three minutes and work links."
+              ],
+              "eligibilityZh": [
+                "须在非洲、亚洲、拉丁美洲或西亚北非受训；毕业不超过十年，非在读学生。",
+                "须有初步专业经验，国际联合制作经历不超过一次；单人或双人团队。",
+                "须能用英语或德语交流；申请材料接收语言未单独明确。"
+              ],
+              "eligibilityEn": [
+                "Training in Africa, Asia, Latin America or WANA; graduated within ten years and not enrolled.",
+                "Early professional experience, at most one international co-production; solo or duo.",
+                "English or German communication required; submission language is not separately specified."
+              ],
+              "riskNotesZh": [
+                "12 月 7 日即截止；不是面向所有地区的无条件征集。"
+              ],
+              "riskNotesEn": [
+                "Closes on 7 December; training-region restrictions apply."
+              ],
+              "applicationLanguages": [],
+              "acceptsInternational": true,
+              "acceptsStudents": false,
+              "suitableForEmergingArtists": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ligeti-center",
+      "officialName": "ligeti center",
+      "nameZh": "利盖蒂中心",
+      "nameEn": "ligeti center",
+      "descriptionZh": "声音与空间主题的艺术科学驻留。",
+      "descriptionEn": "An art-science residency exploring sound and space.",
+      "websiteUrl": "https://ligeti-zentrum.de/wp-content/uploads/2026/11/Call-for-Applications-English.pdf",
+      "countryCode": "DE",
+      "cityZh": "汉堡",
+      "cityEn": "Hamburg",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "ligeti-center-artists-scientists-in-residence",
+          "nameZh": "ligeti center 艺术家与科学家驻留",
+          "nameEn": "ligeti center Artists and Scientists in Residence",
+          "summaryZh": "声音与空间主题的艺术科学驻留。",
+          "summaryEn": "An art-science residency exploring sound and space.",
+          "descriptionZh": "声音与空间主题的艺术科学驻留。",
+          "descriptionEn": "An art-science residency exploring sound and space.",
+          "categoryCode": "technology",
+          "regionCode": "europe",
+          "countryCode": "DE",
+          "cityZh": "汉堡",
+          "cityEn": "Hamburg",
+          "mapLocation": {
+            "latitude": 53.55,
+            "longitude": 10.0,
+            "sourceUrl": "https://www.wikidata.org/wiki/Q1055"
+          },
+          "disciplineCodes": [
+            "sound",
+            "music",
+            "research"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "ligeti-center-residency-2027",
+              "titleZh": "ligeti center 2027：Where Sound Shapes Space",
+              "titleEn": "ligeti center 2027: Where Sound Shapes Space",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "ambiguous",
+                "rawText": "midnight (CET) on January 10, 2027",
+                "sourceLanguage": "en",
+                "date": "2027-01-10",
+                "at": null,
+                "timezone": "Europe/Berlin",
+                "notesZh": "midnight 的日界含义不明确；保留原文，采用现有保守关闭规则。",
+                "notesEn": "The midnight boundary is ambiguous; preserve the wording and apply the existing conservative closing rule."
+              },
+              "residencyStartOn": null,
+              "residencyEndOn": null,
+              "durationZh": "3 个月；2027 年 4–6 月",
+              "durationEn": "Three months during April–June 2027",
+              "applicationUrl": "https://ligeti-zentrum.de/wp-content/uploads/2026/11/Call-for-Applications-English.pdf",
+              "sourceName": "ligeti center 2027: Where Sound Shapes Space",
+              "sourceUrl": "https://ligeti-zentrum.de/wp-content/uploads/2026/11/Call-for-Applications-English.pdf",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 7,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "provided",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "unknown",
+              "costDetailsZh": "申请费及项目费未明确说明。",
+              "costDetailsEn": "Application and programme fees are not explicitly stated.",
+              "supportDetailsZh": "每月净额 1,200 欧元；汉堡住宿、工作空间及技术支持。",
+              "supportDetailsEn": "EUR 1,200 net monthly, Hamburg housing, workspace and technical support.",
+              "requirementsZh": [
+                "仅个人申请，选择一个研究方向；提交表格、项目说明、创新说明及动机信。"
+              ],
+              "requirementsEn": [
+                "Individuals only; choose one project and submit the form, proposal, innovation statement and motivation."
+              ],
+              "eligibilityZh": [
+                "相关持续实践与技术能力；须定期在现场工作。"
+              ],
+              "eligibilityEn": [
+                "Relevant sustained practice and project-specific skills; regular on-site presence."
+              ],
+              "riskNotesZh": [
+                "不同方向有编程或声音技术要求；交通支持未说明。"
+              ],
+              "riskNotesEn": [
+                "Technical prerequisites vary; travel support is not stated."
+              ],
+              "applicationLanguages": [
+                "de",
+                "en"
+              ],
+              "acceptsInternational": null,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "maja-arte-contemporanea",
+      "officialName": "Maja Arte Contemporanea",
+      "nameZh": "Maja 当代艺术画廊",
+      "nameEn": "Maja Arte Contemporanea",
+      "descriptionZh": "意大利托迪附近的女性摄影驻留。",
+      "descriptionEn": "A photography residency for women near Todi, Italy.",
+      "websiteUrl": "https://www.majartecontemporanea.com/en/artists-residency-2027/",
+      "countryCode": "IT",
+      "cityZh": "托迪",
+      "cityEn": "Todi",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "maja-una-residenza-tutta-per-se",
+          "nameZh": "Maja Una Residenza tutta per sé",
+          "nameEn": "Maja Una Residenza tutta per sé",
+          "summaryZh": "意大利托迪附近的女性摄影驻留。",
+          "summaryEn": "A photography residency for women near Todi, Italy.",
+          "descriptionZh": "意大利托迪附近的女性摄影驻留。",
+          "descriptionEn": "A photography residency for women near Todi, Italy.",
+          "categoryCode": "production",
+          "regionCode": "europe",
+          "countryCode": "IT",
+          "cityZh": "托迪",
+          "cityEn": "Todi",
+          "mapLocation": {
+            "latitude": 42.782,
+            "longitude": 12.40693,
+            "sourceUrl": "https://en.wikipedia.org/wiki/Todi"
+          },
+          "disciplineCodes": [
+            "photography"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "maja-arte-contemporanea-residency-2027",
+              "titleZh": "Maja 2027 女性摄影艺术家驻留",
+              "titleEn": "Maja 2027 Residency for Women Photographers",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "23:59 (Italian time) on 31 December 2026",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-31T22:59:00Z",
+                "timezone": "Europe/Rome",
+                "notesZh": "官方给出意大利当地时间。",
+                "notesEn": "The source specifies Italian local time."
+              },
+              "residencyStartOn": "2027-05-01",
+              "residencyEndOn": "2027-05-31",
+              "durationZh": "2027 年 5 月整月",
+              "durationEn": "The whole of May 2027",
+              "applicationUrl": "https://www.majartecontemporanea.com/en/artists-residency-2027/",
+              "sourceName": "Maja 2027 Residency for Women Photographers",
+              "sourceUrl": "https://www.majartecontemporanea.com/en/artists-residency-2027/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 8,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "unknown",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "unknown",
+              "costDetailsZh": "必须自行确保整月可用车辆及有效驾照，相关成本自行规划。",
+              "costDetailsEn": "A car and valid driving licence are essential; budget the associated costs.",
+              "supportDetailsZh": "独立公寓与 1,000 欧元费用补助。",
+              "supportDetailsEn": "A self-contained apartment and EUR 1,000 contribution.",
+              "requirementsZh": [
+                "在线表格上传简历、十件作品的作品集及项目意向，均为意大利语或英语 PDF。"
+              ],
+              "requirementsEn": [
+                "Online form: CV, ten-work portfolio and project intent in Italian or English PDFs."
+              ],
+              "eligibilityZh": [
+                "限 1988 年 1 月 1 日及以后出生的女性摄影艺术家。"
+              ],
+              "eligibilityEn": [
+                "Women photographers born on or after 1 January 1988."
+              ],
+              "riskNotesZh": [
+                "场地距托迪约 8 公里，不能依赖公共交通；非欧盟申请者自理签证。",
+                "仅本人入住，不可携带其他住客或宠物。"
+              ],
+              "riskNotesEn": [
+                "Rural site about 8 km from Todi; non-EU artists handle visas.",
+                "No additional residents, overnight guests or pets."
+              ],
+              "applicationLanguages": [
+                "it",
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "narva-art-residency",
+      "officialName": "Narva Art Residency",
+      "nameZh": "纳尔瓦艺术驻留中心",
+      "nameEn": "Narva Art Residency",
+      "descriptionZh": "结合纳尔瓦社区与学术研究的参与式艺术驻留。",
+      "descriptionEn": "Participatory artistic research connecting Narva communities and academic inquiry.",
+      "websiteUrl": "https://www.nart.ee/en/open-call-tallinn-university-artistic-research-fellowship-at-nart/",
+      "countryCode": "EE",
+      "cityZh": "纳尔瓦",
+      "cityEn": "Narva",
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "narva-tallinn-university-artistic-research",
+          "nameZh": "NART × 塔林大学艺术研究驻留",
+          "nameEn": "NART × Tallinn University Artistic Research Fellowship",
+          "summaryZh": "结合纳尔瓦社区与学术研究的参与式艺术驻留。",
+          "summaryEn": "Participatory artistic research connecting Narva communities and academic inquiry.",
+          "descriptionZh": "结合纳尔瓦社区与学术研究的参与式艺术驻留。",
+          "descriptionEn": "Participatory artistic research connecting Narva communities and academic inquiry.",
+          "categoryCode": "research",
+          "regionCode": "europe",
+          "countryCode": "EE",
+          "cityZh": "纳尔瓦",
+          "cityEn": "Narva",
+          "mapLocation": {
+            "latitude": 59.37916667,
+            "longitude": 28.20055556,
+            "sourceUrl": "https://www.wikidata.org/wiki/Q102158"
+          },
+          "disciplineCodes": [
+            "interdisciplinary",
+            "research"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "narva-art-residency-residency-2027",
+              "titleZh": "NART × 塔林大学 2027 艺术研究驻留",
+              "titleEn": "NART × Tallinn University Artistic Research Fellowship 2027",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "exact_timestamp",
+                "rawText": "28 December 2026 (23:59 Estonian time)",
+                "sourceLanguage": "en",
+                "date": null,
+                "at": "2026-12-28T21:59:00Z",
+                "timezone": "Europe/Tallinn",
+                "notesZh": "官方明确爱沙尼亚时间。",
+                "notesEn": "The source explicitly states Estonian time."
+              },
+              "residencyStartOn": "2027-05-01",
+              "residencyEndOn": "2027-06-30",
+              "durationZh": "2 个月；2027 年 5 月 1 日至 6 月 30 日",
+              "durationEn": "Two months, 1 May–30 June 2027",
+              "applicationUrl": "https://www.nart.ee/en/open-call-tallinn-university-artistic-research-fellowship-at-nart/",
+              "sourceName": "NART × Tallinn University Artistic Research Fellowship 2027",
+              "sourceUrl": "https://www.nart.ee/en/open-call-tallinn-university-artistic-research-fellowship-at-nart/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 9,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "partial",
+              "costDetailsZh": "申请费及项目费未明确说明。",
+              "costDetailsEn": "Application and programme fees are not explicitly stated.",
+              "supportDetailsZh": "免费住宿、办公设施，奖助金 1,500 欧元，制作至多 1,000 欧元，交通至多 500 欧元。",
+              "supportDetailsEn": "Free housing and office facilities; EUR 1,500 grant, up to EUR 1,000 production and EUR 500 travel.",
+              "requirementsZh": [
+                "英语在线申请，提交作品集、网站和至多四页简历链接。"
+              ],
+              "requirementsEn": [
+                "Apply online in English with portfolio, website and CV links."
+              ],
+              "eligibilityZh": [
+                "全球申请；参与式或社区实践，能独立开展研究并在场两个月。"
+              ],
+              "eligibilityEn": [
+                "Worldwide applicants with participatory/community practice and two-month on-site availability."
+              ],
+              "riskNotesZh": [
+                "官网面试年份出现 2026，和驻留安排不一致，须向主办方确认。"
+              ],
+              "riskNotesEn": [
+                "The interview year says 2026 inconsistently; confirm that milestone with the host."
+              ],
+              "applicationLanguages": [
+                "en"
+              ],
+              "acceptsInternational": true,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "veneto-residency-centre",
+      "officialName": "Centro di Residenza del Veneto – Vene.Re",
+      "nameZh": "威尼托驻留中心 Vene.Re",
+      "nameEn": "Centro di Residenza del Veneto – Vene.Re",
+      "descriptionZh": "在威尼托多个场地开展的表演艺术研究。",
+      "descriptionEn": "Performing-arts research across venues in Veneto.",
+      "websiteUrl": "https://www.tcvi.it/en/projects/residenze-artistiche/bando-vene.re-residenze-venete-in-rete/bando-vene-re-2027/",
+      "countryCode": "IT",
+      "cityZh": null,
+      "cityEn": null,
+      "publicationStatus": "published",
+      "residencyPrograms": [
+        {
+          "slug": "venere-performing-arts-residency",
+          "nameZh": "Vene.Re 表演艺术驻留",
+          "nameEn": "Vene.Re Performing Arts Residency",
+          "summaryZh": "在威尼托多个场地开展的表演艺术研究。",
+          "summaryEn": "Performing-arts research across venues in Veneto.",
+          "descriptionZh": "在威尼托多个场地开展的表演艺术研究。",
+          "descriptionEn": "Performing-arts research across venues in Veneto.",
+          "categoryCode": "research",
+          "regionCode": "europe",
+          "countryCode": "IT",
+          "cityZh": null,
+          "cityEn": null,
+          "mapLocation": null,
+          "disciplineCodes": [
+            "performance",
+            "dance",
+            "music"
+          ],
+          "mediumCodes": [],
+          "themeCodes": [],
+          "publicationStatus": "published",
+          "opportunities": [
+            {
+              "slug": "veneto-residency-centre-residency-2027",
+              "titleZh": "Vene.Re 2027 表演艺术研究驻留",
+              "titleEn": "Vene.Re 2027 Performing Arts Research Residency",
+              "applicationOpenAt": null,
+              "deadline": {
+                "type": "fixed",
+                "precision": "date_only",
+                "rawText": "entro e non oltre il 15 dicembre 2026",
+                "sourceLanguage": "it",
+                "date": "2026-12-15",
+                "at": null,
+                "timezone": null,
+                "notesZh": "2027 届正式文件；未给出关闭时间或时区。",
+                "notesEn": "The 2027 official call does not state a time or timezone."
+              },
+              "residencyStartOn": null,
+              "residencyEndOn": null,
+              "durationZh": "15 天；2027 年内完成",
+              "durationEn": "15 days, completed during 2027",
+              "applicationUrl": "https://forms.gle/a3HprC1X4XLVk5a37",
+              "sourceName": "Vene.Re 2027 Performing Arts Research Residency",
+              "sourceUrl": "https://www.tcvi.it/en/projects/residenze-artistiche/bando-vene.re-residenze-venete-in-rete/bando-vene-re-2027/",
+              "sourceCheckedAt": "2026-12-06",
+              "verificationStatus": "verified",
+              "verifiedAt": "2026-12-05T18:37:33Z",
+              "publicationStatus": "published",
+              "featuredRank": 10,
+              "fundingType": "partially_funded",
+              "applicationFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "programFee": {
+                "status": "unknown",
+                "amount": null,
+                "currency": null
+              },
+              "accommodationStatus": "provided",
+              "studioStatus": "shared",
+              "stipendStatus": "provided",
+              "travelSupportStatus": "not_provided",
+              "costDetailsZh": "旅行、餐食及其他支出包含在约定酬金中，不另外报销。",
+              "costDetailsEn": "Travel, meals and other costs come from the agreed fee.",
+              "supportDetailsZh": "税前支持 2,000 欧元（单人或双人）或 3,000 欧元（3–5 人），另付住宿。",
+              "supportDetailsEn": "EUR 2,000 gross for one/two people or EUR 3,000 for three–five, plus accommodation.",
+              "requirementsZh": [
+                "至少两年专业经验；每人限一个项目，至少两次公开分享。"
+              ],
+              "requirementsEn": [
+                "At least two professional years, one proposal and two public sharings."
+              ],
+              "eligibilityZh": [
+                "按地区、国家、欧洲类别申请；至少一席面向 35 岁以下创作者。"
+              ],
+              "eligibilityEn": [
+                "Regional, national and European tracks; at least one place supports under-35 artists."
+              ],
+              "riskNotesZh": [
+                "须核对居住地对应类别；多个城市，不虚构唯一地球坐标。"
+              ],
+              "riskNotesEn": [
+                "Check residence-based track eligibility; multiple cities, without a single map point."
+              ],
+              "applicationLanguages": [],
+              "acceptsInternational": null,
+              "acceptsStudents": null,
+              "suitableForEmergingArtists": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

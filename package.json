@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "catalog:validate": "tsx scripts/catalog.ts validate",
     "catalog:collect": "tsx scripts/collect.ts",
+    "catalog:sync": "tsx scripts/sync.ts",
     "catalog:launch-check": "tsx scripts/catalog.ts launch-check",
     "catalog:stage": "tsx scripts/catalog.ts stage",
     "catalog:publish": "tsx scripts/catalog.ts publish",

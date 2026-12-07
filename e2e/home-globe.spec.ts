@@ -116,7 +116,7 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   await expect(page.locator("#community")).toHaveCount(0);
   const stats = intro.locator(".home-globe-stats-item");
   await expect(stats).toHaveCount(4);
-  await expect(stats.nth(0)).toContainText("Verified open opportunities");
+  await expect(stats.nth(0)).toContainText("Open opportunities");
   await expect(stats.nth(1)).toContainText("Organizations with open opportunities");
   await expect(stats.nth(2)).toContainText("Countries and regions covered");
   await expect(stats.nth(3)).toContainText("New opportunities this month");

@@ -94,7 +94,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
     : null;
   const copy = locale === "en" ? {
     heroTitle: "Find artist residencies that genuinely fit.",
-    heroDescription: "Residency Lab combines structured data with editorial review to clarify fees, accommodation, languages, eligibility and deadlines—then matches each opportunity against your practice, career stage, budget and application readiness.",
+    heroDescription: "Residency Lab brings together artist residencies with clear source and verification labels, alongside known fees, accommodation, languages, eligibility and deadlines. Explore opportunities in relation to your practice, career stage, budget and application readiness.",
     start: "Start matching",
     prepare: "Prepare materials",
     featuredTitle: "Curated residencies",
@@ -123,7 +123,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
     betaDescription: "Tell us about your practice and application needs to test residency matching, material reminders and application tracking first.",
   } : {
     heroTitle: "为青年艺术家匹配可信驻留机会。",
-    heroDescription: "通过机器整理与人工复核双重机制，校对国内外驻留项目的费用、住宿、语言、资格与截止日期；再结合艺术家的作品集媒介、创作阶段、预算和申请条件，给出更精准、个性化的驻留匹配建议。",
+    heroDescription: "汇集国内外驻留机会，清楚标注来源、核实等级以及已知的费用、住宿、语言、资格与截止日期；结合自己的创作媒介、阶段、预算和申请条件，找到值得进一步了解的项目。",
     start: "开始匹配",
     prepare: "准备申请材料",
     featuredTitle: "精选驻留机会",
@@ -179,12 +179,12 @@ export async function HomePageView({ locale }: { locale: Locale }) {
   const displayDimensions = locale === "en" ? homeMatchDimensionsEn : matchDimensions;
   const displayActiveOpportunity = activeOpportunity ? getLocalizedOpportunity(activeOpportunity, locale) : null;
   const globeStats = locale === "en" ? [
-    { value: stats.opportunityCount, label: "Verified open opportunities" },
+    { value: stats.opportunityCount, label: "Open opportunities" },
     { value: stats.organizationCount, label: "Organizations with open opportunities" },
     { value: stats.countryCount, label: "Countries and regions covered" },
     { value: stats.newThisMonthCount, label: "New opportunities this month" },
   ] : [
-    { value: stats.opportunityCount, label: "个已核实开放机会" },
+    { value: stats.opportunityCount, label: "个开放机会" },
     { value: stats.organizationCount, label: "家有开放机会的机构" },
     { value: stats.countryCount, label: "个覆盖国家与地区" },
     { value: stats.newThisMonthCount, label: "个本月新增项目" },

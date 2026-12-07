@@ -37,12 +37,17 @@ export function getOpportunityStatus(row: OpportunityCatalogRow, now: Date): Opp
   return closesAt.getTime() - now.getTime() <= CLOSING_WINDOW_MS ? "closing" : "open";
 }
 
-function localize(locale: Locale, zh: string, en: string) {
-  return locale === "en" ? en : zh;
+function localize(locale: Locale, zh: string | null, en: string | null, fallback = "") {
+  return (locale === "en" ? en || zh : zh || en) || fallback;
 }
 
 function label(group: Parameters<typeof getOpportunityCodeLabel>[0], code: string, locale: Locale) {
   return { code, label: getOpportunityCodeLabel(group, code, locale) };
+}
+
+function sourceAwareLabel(group: Parameters<typeof getOpportunityCodeLabel>[0], code: string, locale: Locale, sourceListed: boolean) {
+  return sourceListed && code === "unknown"
+    ? { code, label: getOpportunityUiCopy(locale).notVerified } : label(group, code, locale);
 }
 
 function feeLabel(
@@ -51,13 +56,17 @@ function feeLabel(
   amount: number | null,
   currency: string | null,
   locale: Locale,
+  sourceListed = false,
 ) {
-  return { ...label(group, code, locale), amount, currency };
+  const result = sourceAwareLabel(group, code, locale, sourceListed);
+  if (sourceListed && code === "unknown") result.label = group === "applicationFee"
+    ? getOpportunityUiCopy(locale).applicationFeeNotVerified : getOpportunityUiCopy(locale).programFeeNotVerified;
+  return { ...result, amount, currency };
 }
 
 function deadlineUncertainty(row: OpportunityCatalogRow, locale: Locale) {
   const copy = getOpportunityUiCopy(locale);
-  if (row.deadline_precision === "date_only") return copy.deadlineDateOnly;
+  if (row.deadline_precision === "date_only") return row.verification_status === "source_listed" ? copy.sourceDateOnly : copy.deadlineDateOnly;
   if (row.deadline_precision === "ambiguous") return copy.deadlineAmbiguous;
   return null;
 }
@@ -74,14 +83,21 @@ export function mapOpportunityListItem(
 ): OpportunityListItem {
   const program = row.residency_programs;
   const organization = program.organizations;
-  const country = label("country", program.country_code, locale);
+  const copy = getOpportunityUiCopy(locale);
+  const sourceListed = row.verification_status === "source_listed";
+  const unknown = sourceListed ? copy.notVerified : copy.notStated;
+  const countries = (row.destination_country_codes?.length
+    ? row.destination_country_codes : program.country_code ? [program.country_code] : [])
+    .map((code) => label("country", code, locale));
+  const country = countries.length === 1 ? countries[0] : label("country", countries.length ? "multiple" : "unknown", locale);
   const city = localize(locale, program.city_zh ?? "", program.city_en ?? "");
   const status = getOpportunityStatus(row, now);
   const conservativeCloseAt = getConservativeCloseAt(row);
   const title = localize(locale, row.title_zh, row.title_en);
   const organizationName = localize(locale, organization.name_zh, organization.name_en);
   const programName = localize(locale, program.name_zh, program.name_en);
-  const summary = localize(locale, program.summary_zh, program.summary_en);
+  const summary = sourceListed && row.source_summary_en
+    ? row.source_summary_en : localize(locale, program.summary_zh, program.summary_en);
   const disciplineLabels = program.discipline_codes.map((code) => label("discipline", code, locale));
 
   return {
@@ -93,13 +109,14 @@ export function mapOpportunityListItem(
     programName,
     summary,
     category: label("category", program.category_code, locale),
-    region: label("region", program.region_code, locale),
+    region: label("region", program.region_code ?? "unknown", locale),
     country,
+    countries,
     city,
     mapLocation: typeof program.map_latitude === "number" && typeof program.map_longitude === "number"
       ? { latitude: program.map_latitude, longitude: program.map_longitude }
       : null,
-    location: city ? `${country.label} / ${city}` : country.label,
+    location: city ? `${country.label} / ${city}` : countries.map((item) => item.label).join(" / ") || unknown,
     disciplines: disciplineLabels,
     status,
     statusLabel: statusLabel(status, locale),
@@ -108,17 +125,18 @@ export function mapOpportunityListItem(
     deadlinePrecision: row.deadline_precision,
     deadlineUncertaintyNote: deadlineUncertainty(row, locale),
     conservativeCloseAt: conservativeCloseAt?.toISOString() ?? null,
-    duration: localize(locale, row.duration_zh, row.duration_en),
-    funding: label("funding", row.funding_type, locale),
+    duration: localize(locale, row.duration_zh, row.duration_en, unknown),
+    funding: sourceAwareLabel("funding", row.funding_type, locale, sourceListed),
     applicationFee: feeLabel(
       "applicationFee",
       row.application_fee_status,
       row.application_fee_amount,
       row.application_fee_currency,
       locale,
+      sourceListed,
     ),
-    accommodation: label("accommodation", row.accommodation_status, locale),
-    stipend: label("stipend", row.stipend_status, locale),
+    accommodation: sourceAwareLabel("accommodation", row.accommodation_status, locale, sourceListed),
+    stipend: sourceAwareLabel("stipend", row.stipend_status, locale, sourceListed),
     applicationLanguages: row.application_languages.map((code) => label("language", code, locale)),
     acceptsInternational: row.accepts_international,
     acceptsStudents: row.accepts_students,
@@ -126,7 +144,10 @@ export function mapOpportunityListItem(
     featuredRank: row.featured_rank,
     applicationUrl: row.application_url,
     sourceUrl: row.source_url,
+    sourceName: row.source_name,
     sourceCheckedAt: row.source_checked_at,
+    sourceCollectedAt: row.source_collected_at,
+    verificationStatus: sourceListed ? "source_listed" : "verified",
     searchText: [
       row.title_zh,
       row.title_en,
@@ -140,6 +161,7 @@ export function mapOpportunityListItem(
       program.city_zh,
       program.city_en,
       country.label,
+      ...countries.map((item) => item.label),
       ...program.discipline_codes,
       ...disciplineLabels.map((item) => item.label),
     ].filter(Boolean).join(" ").toLowerCase(),
@@ -154,29 +176,33 @@ export function mapOpportunityDetail(
   const item = mapOpportunityListItem(row, locale, now);
   const program = row.residency_programs;
   const organization = program.organizations;
+  const copy = getOpportunityUiCopy(locale);
+  const unknown = item.verificationStatus === "source_listed" ? copy.notVerified : copy.notStated;
 
   return {
     ...item,
-    description: localize(locale, program.description_zh, program.description_en),
-    organizationDescription: localize(locale, organization.description_zh, organization.description_en),
+    description: item.verificationStatus === "source_listed" && row.source_description_en
+      ? row.source_description_en : localize(locale, program.description_zh, program.description_en),
+    organizationDescription: localize(locale, organization.description_zh, organization.description_en, unknown),
     organizationWebsiteUrl: organization.website_url,
     officialOrganizationName: organization.official_name,
-    costDetails: localize(locale, row.cost_details_zh, row.cost_details_en),
-    supportDetails: localize(locale, row.support_details_zh, row.support_details_en),
+    costDetails: localize(locale, row.cost_details_zh, row.cost_details_en, unknown),
+    supportDetails: localize(locale, row.support_details_zh, row.support_details_en, unknown),
     requirements: locale === "en" ? row.requirements_en : row.requirements_zh,
     eligibility: locale === "en" ? row.eligibility_en : row.eligibility_zh,
     riskNotes: locale === "en" ? row.risk_notes_en : row.risk_notes_zh,
     deadlineNotes: locale === "en" ? row.deadline_notes_en : row.deadline_notes_zh,
     residencyStartOn: row.residency_start_on,
     residencyEndOn: row.residency_end_on,
-    studio: label("studio", row.studio_status, locale),
-    travelSupport: label("travelSupport", row.travel_support_status, locale),
+    studio: sourceAwareLabel("studio", row.studio_status, locale, item.verificationStatus === "source_listed"),
+    travelSupport: sourceAwareLabel("travelSupport", row.travel_support_status, locale, item.verificationStatus === "source_listed"),
     programFee: feeLabel(
       "programFee",
       row.program_fee_status,
       row.program_fee_amount,
       row.program_fee_currency,
       locale,
+      item.verificationStatus === "source_listed",
     ),
   };
 }

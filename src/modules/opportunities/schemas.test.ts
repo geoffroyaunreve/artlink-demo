@@ -18,6 +18,9 @@ describe("residency dataset schema", () => {
     ))).toBe(true);
     expect(deadline.rawText).toBe("September 30, 2026 (11:59 PM Central Mexico Time)");
     expect(deadline.precision).toBe("exact_timestamp");
+    const englishOnly = parseResidencyDataset(datasetJson);
+    englishOnly.organizations[0].residencyPrograms[0].opportunities[0].titleZh = null;
+    expect(() => parseResidencyDataset(englishOnly)).not.toThrow();
   });
 
   it("rejects a date-only deadline that asserts an exact timestamp", () => {
