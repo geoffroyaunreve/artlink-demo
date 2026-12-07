@@ -43,7 +43,7 @@ export function OpportunityCard({
           <span
             className={cn(
               "inline-flex h-6 min-w-32 items-center px-2.5 text-[11px] font-bold text-white",
-              opportunity.status === "closing" ? "bg-[#75483A]" : "bg-[#365563]",
+              opportunity.status === "closing" ? "bg-[#D43B3B]" : "bg-[#365563]",
             )}
           >
             {opportunity.statusLabel}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { applicationItems, getOpportunityBySlug } from "@/data/mockData";
+import { MaterialPreparationProgress, PreparationProgress } from "@/components/PreparationProgress";
 import type { Locale } from "@/i18n/config";
 import { localizeHref } from "@/i18n/config";
 import { getLocalizedOpportunity } from "@/legacy/opportunities/mockAdapter";
@@ -72,8 +73,6 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
     progress: "Application progress",
     next: "Next step:",
     deadline: "Deadline",
-    match: "Match",
-    notStarted: "Not started",
     detail: "View residency details",
   } : {
     title: "从发现驻留，到完成申请",
@@ -81,8 +80,6 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
     progress: "申请进度",
     next: "下一步：",
     deadline: "截止",
-    match: "匹配度",
-    notStarted: "未准备",
     detail: "查看驻留详情",
   };
   const localizedFlow = locale === "en" ? flowEn : flow;
@@ -128,34 +125,27 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
 
               return (
                 <article key={item.opportunitySlug} className="border-t border-black/25 py-10">
-                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-                    <div>
-                      <span className="inline-flex bg-[var(--color-charcoal)] px-3 py-1 text-xs font-bold text-[var(--color-paper)]">
-                        {translatedItem?.status ?? item.status}
-                      </span>
-                      <h3 className="mt-5 text-3xl font-bold tracking-tight">{displayOpportunity.title}</h3>
-                      <p className="mt-3 text-sm text-zinc-600">
-                        {displayOpportunity.location} · {copy.deadline} {opportunity.deadline} · {displayOpportunity.costLevel}
-                      </p>
-                      <p className="mt-4 text-sm leading-6 text-zinc-700">{copy.next} {translatedItem?.nextAction ?? item.nextAction}</p>
-                    </div>
-                    <div className="text-left lg:text-right">
-                      <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500">{copy.match}</p>
-                      <p className="mt-1 text-5xl font-bold tracking-tight">{opportunity.matchScore}%</p>
-                    </div>
+                  <div>
+                    <span className="inline-flex bg-[var(--color-charcoal)] px-3 py-1 text-xs font-bold text-[var(--color-paper)]">
+                      {translatedItem?.status ?? item.status}
+                    </span>
+                    <h3 className="mt-5 text-3xl font-bold tracking-tight">{displayOpportunity.title}</h3>
+                    <p className="mt-3 text-sm text-zinc-600">
+                      {displayOpportunity.location} · {copy.deadline} {opportunity.deadline} · {displayOpportunity.costLevel}
+                    </p>
+                    <PreparationProgress steps={item.materialProgress.flatMap((material) => material.steps)} locale={locale} prominent />
+                    <p className="mt-4 text-sm leading-6 text-zinc-700">{copy.next} {translatedItem?.nextAction ?? item.nextAction}</p>
                   </div>
 
                   <div className="mt-8 grid border-t border-black/20 md:grid-cols-2 xl:grid-cols-5">
                     {item.materialProgress.map((material, materialIndex) => (
-                      <div key={material.name} className="border-b border-black/15 py-5 pr-5 xl:border-r xl:px-5 xl:first:pl-0 xl:last:border-r-0">
-                        <div className="flex justify-between gap-3 text-xs text-zinc-600">
-                          <span className="font-bold">{translatedItem?.materials[materialIndex]?.name ?? material.name}</span>
-                          <span>{material.progress ? `${material.progress}%` : copy.notStarted}</span>
-                        </div>
-                        <div className="mt-4 h-1 bg-black/10">
-                          <div className="h-1 bg-[var(--color-ink)]" style={{ width: `${material.progress}%` }} />
-                        </div>
-                        <p className="mt-4 text-xs leading-5 text-zinc-600">{translatedItem?.materials[materialIndex]?.note ?? material.note}</p>
+                      <div key={material.name} className="border-b border-black/15 py-5 pr-5 xl:border-r xl:px-5 xl:first:pl-0 xl:last:border-r-0 xl:[&>div:first-child]:min-h-15 xl:[&>div:first-child]:flex-col xl:[&>div:first-child]:justify-start xl:[&>div:first-child]:gap-1">
+                        <MaterialPreparationProgress
+                          name={translatedItem?.materials[materialIndex]?.name ?? material.name}
+                          note={translatedItem?.materials[materialIndex]?.note ?? material.note}
+                          steps={material.steps}
+                          locale={locale}
+                        />
                       </div>
                     ))}
                   </div>

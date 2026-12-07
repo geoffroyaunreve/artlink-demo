@@ -263,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       onClick={() => setMenuOpen(false)}
                       tabIndex={menuOpen ? 0 : -1}
                       className={cn(
-                        "flex h-12 w-full items-center border-b border-current/10 text-lg font-medium leading-none transition last:border-b-0 sm:text-xl",
+                        "group/menu-item flex h-12 w-full items-center gap-3 border-b border-current/10 text-lg font-medium leading-none transition last:border-b-0 sm:text-xl",
                         index < topNav.length ? "xl:hidden" : "",
                         menuOpen ? "menu-panel-item" : "opacity-0",
                         active
@@ -271,11 +271,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                             ? "text-[var(--color-paper)]"
                             : "text-[var(--color-ink)]"
                           : shellTheme.dark
-                            ? "text-white/65 hover:text-[var(--color-paper)]"
-                            : "text-black/55 hover:text-[var(--color-ink)]",
+                            ? "text-white/65 hover:text-[var(--color-paper)] focus-visible:text-[var(--color-paper)]"
+                            : "text-black/55 hover:text-[var(--color-ink)] focus-visible:text-[var(--color-ink)]",
                       )}
                       style={{ "--menu-index": index } as CSSProperties}
                     >
+                      <span
+                        className="relative flex size-[1.375rem] shrink-0 items-center justify-center opacity-0 transition-opacity duration-150 group-hover/menu-item:opacity-100 group-focus-visible/menu-item:opacity-100 sm:size-6"
+                        aria-hidden="true"
+                      >
+                        <span className="absolute h-[1em] w-[1.1547em] bg-current [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
+                      </span>
                       {item.label[locale]}
                     </Link>
                   );

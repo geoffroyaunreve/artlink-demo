@@ -11,6 +11,7 @@ import {
   projectMatches,
 } from "@/data/mockData";
 import { OpportunityCard } from "@/components/OpportunityCard";
+import { MaterialPreparationProgress, PreparationProgress } from "@/components/PreparationProgress";
 import { HomeGlobeHero } from "@/components/home/HomeGlobeHero";
 import { HomeScrollCue } from "@/components/home/HomeScrollCue";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -105,9 +106,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
     applications: "View applications",
     currentApplication: "Current application example",
     deadline: "deadline",
-    inPreparation: "In preparation",
     next: "Next step: Complete the English project proposal and confirm the insurance budget.",
-    notStarted: "Not started",
     materialNames: ["Portfolio", "Artist Statement", "CV", "Project Proposal", "Reference"],
     materialNotes: ["Complete; prepare a compressed English version", "English edit required", "Add 2025 project experience", "Strengthen the local context", "Not started"],
     matchesTitle: "My matches",
@@ -134,9 +133,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
     applications: "查看申请清单",
     currentApplication: "当前申请示例",
     deadline: "截止",
-    inPreparation: activeApplication?.status ?? "准备中",
     next: activeApplication ? `下一步：${activeApplication.nextAction}` : "",
-    notStarted: "未准备",
     materialNames: activeApplication?.materialProgress.map((material) => material.name) ?? [],
     materialNotes: activeApplication?.materialProgress.map((material) => material.note) ?? [],
     matchesTitle: "我的匹配",
@@ -301,9 +298,7 @@ export async function HomePageView({ locale }: { locale: Locale }) {
                 <p className="mt-3 text-sm leading-6 text-zinc-700">
                   {displayActiveOpportunity?.location} · {copy.deadline} {activeOpportunity.deadline} · {displayActiveOpportunity?.costLevel}
                 </p>
-                <p className="mt-7 text-5xl font-bold tracking-tight">
-                  {copy.inPreparation}
-                </p>
+                <PreparationProgress steps={activeApplication.materialProgress.flatMap((material) => material.steps)} locale={locale} prominent />
                 <p className="mt-5 text-sm leading-7 text-zinc-700">
                   {copy.next}
                 </p>
@@ -312,14 +307,12 @@ export async function HomePageView({ locale }: { locale: Locale }) {
               <div className="grid gap-x-6 md:grid-cols-2">
                 {activeApplication.materialProgress.map((material, index) => (
                   <div key={material.name} className="border-t border-black/20 py-5">
-                    <div className="flex justify-between gap-3 text-sm font-semibold">
-                      <span>{copy.materialNames[index]}</span>
-                      <span>{material.progress ? `${material.progress}%` : copy.notStarted}</span>
-                    </div>
-                    <div className="mt-4 h-1 bg-black/10">
-                      <div className="h-1 bg-[var(--color-ink)]" style={{ width: `${material.progress}%` }} />
-                    </div>
-                    <p className="mt-3 text-xs leading-5 text-zinc-700">{copy.materialNotes[index]}</p>
+                    <MaterialPreparationProgress
+                      name={copy.materialNames[index]}
+                      note={copy.materialNotes[index]}
+                      steps={material.steps}
+                      locale={locale}
+                    />
                   </div>
                 ))}
               </div>

@@ -1,3 +1,5 @@
+import type { PreparationStep } from "@/legacy/applications/preparation";
+
 export type OpportunityStatus = "open" | "closing" | "reviewing";
 export type CostLevel = "低成本" | "中等成本" | "高成本" | "需进一步确认";
 export type ApplicationStatus =
@@ -119,8 +121,8 @@ export type ProjectMatch = {
 
 export type ApplicationMaterial = {
   name: string;
-  progress: number;
   note: string;
+  steps: PreparationStep[];
 };
 
 export type ApplicationItem = {
@@ -2416,11 +2418,50 @@ export const applicationItems: ApplicationItem[] = [
     status: "准备中",
     nextAction: "补齐英文 Project Proposal，并确认保险预算。",
     materialProgress: [
-      { name: "作品集 Portfolio", progress: 100, note: "已完成，可压缩英文版" },
-      { name: "Artist Statement", progress: 60, note: "需英文润色" },
-      { name: "CV", progress: 80, note: "补充 2025 项目经历" },
-      { name: "项目计划 Project Proposal", progress: 40, note: "需强化当地语境" },
-      { name: "推荐信", progress: 0, note: "未准备" },
+      {
+        name: "作品集 Portfolio", note: "已完成，可压缩英文版",
+        steps: [
+          { nameZh: "筛选作品", nameEn: "Select works", completed: true },
+          { nameZh: "整理作品说明", nameEn: "Prepare work descriptions", completed: true },
+          { nameZh: "完成排版与导出", nameEn: "Complete layout and export", completed: true },
+        ],
+      },
+      {
+        name: "Artist Statement", note: "需英文润色",
+        steps: [
+          { nameZh: "梳理创作主线", nameEn: "Define the artistic focus", completed: true },
+          { nameZh: "完成初稿", nameEn: "Write the first draft", completed: true },
+          { nameZh: "润色英文", nameEn: "Edit the English version", completed: false },
+          { nameZh: "核对定稿", nameEn: "Review the final version", completed: false },
+        ],
+      },
+      {
+        name: "CV", note: "补充 2025 项目经历",
+        steps: [
+          { nameZh: "整理履历", nameEn: "Compile experience", completed: true },
+          { nameZh: "完成英文版", nameEn: "Prepare the English version", completed: true },
+          { nameZh: "核对格式与联系方式", nameEn: "Check formatting and contact details", completed: true },
+          { nameZh: "补充最新项目", nameEn: "Add recent projects", completed: false },
+        ],
+      },
+      {
+        name: "项目计划 Project Proposal", note: "需强化当地语境",
+        steps: [
+          { nameZh: "研读驻留背景", nameEn: "Research the residency context", completed: true },
+          { nameZh: "确定主题与方法", nameEn: "Define the theme and method", completed: true },
+          { nameZh: "补充当地语境", nameEn: "Develop the local context", completed: false },
+          { nameZh: "核对计划与预算", nameEn: "Review the plan and budget", completed: false },
+          { nameZh: "完成英文定稿", nameEn: "Finalize the English proposal", completed: false },
+        ],
+      },
+      {
+        name: "推荐信", note: "未准备",
+        steps: [
+          { nameZh: "联系推荐人", nameEn: "Contact the referee", completed: false },
+          { nameZh: "提供申请资料", nameEn: "Share application materials", completed: false },
+          { nameZh: "收取并核对推荐信", nameEn: "Receive and review the reference", completed: false },
+        ],
+      },
     ],
   },
   {
@@ -2428,11 +2469,49 @@ export const applicationItems: ApplicationItem[] = [
     status: "想申请",
     nextAction: "整理城市研究相关作品，并写 800 字中文研究计划。",
     materialProgress: [
-      { name: "作品集 Portfolio", progress: 70, note: "筛选城市主题作品" },
-      { name: "Artist Statement", progress: 80, note: "中文版本可用" },
-      { name: "CV", progress: 80, note: "基本完成" },
-      { name: "项目计划 Project Proposal", progress: 30, note: "需要明确研究方法" },
-      { name: "预算说明 Budget", progress: 20, note: "估算住宿差额" },
+      {
+        name: "作品集 Portfolio", note: "筛选城市主题作品",
+        steps: [
+          { nameZh: "收集城市研究作品", nameEn: "Collect urban-research work", completed: true },
+          { nameZh: "筛选相关作品", nameEn: "Select relevant works", completed: false },
+          { nameZh: "整理作品说明", nameEn: "Prepare work descriptions", completed: false },
+          { nameZh: "完成排版与导出", nameEn: "Complete layout and export", completed: false },
+        ],
+      },
+      {
+        name: "Artist Statement", note: "中文版本可用",
+        steps: [
+          { nameZh: "梳理创作主线", nameEn: "Define the artistic focus", completed: true },
+          { nameZh: "完成中文初稿", nameEn: "Write the Chinese draft", completed: true },
+          { nameZh: "核对中文定稿", nameEn: "Review the Chinese version", completed: true },
+        ],
+      },
+      {
+        name: "CV", note: "基本完成",
+        steps: [
+          { nameZh: "整理履历", nameEn: "Compile experience", completed: true },
+          { nameZh: "核对格式", nameEn: "Check formatting", completed: true },
+          { nameZh: "完成最终校对", nameEn: "Complete the final review", completed: false },
+        ],
+      },
+      {
+        name: "项目计划 Project Proposal", note: "需要明确研究方法",
+        steps: [
+          { nameZh: "研读驻留背景", nameEn: "Research the residency context", completed: true },
+          { nameZh: "明确研究方法", nameEn: "Define the research method", completed: false },
+          { nameZh: "补充当地语境", nameEn: "Develop the local context", completed: false },
+          { nameZh: "完成定稿", nameEn: "Finalize the proposal", completed: false },
+        ],
+      },
+      {
+        name: "预算说明 Budget", note: "估算住宿差额",
+        steps: [
+          { nameZh: "列出费用项目", nameEn: "List expected expenses", completed: true },
+          { nameZh: "估算住宿差额", nameEn: "Estimate the accommodation gap", completed: false },
+          { nameZh: "核对交通与制作费用", nameEn: "Review travel and production costs", completed: false },
+          { nameZh: "确认总预算", nameEn: "Confirm the total budget", completed: false },
+        ],
+      },
     ],
   },
   {
@@ -2440,11 +2519,48 @@ export const applicationItems: ApplicationItem[] = [
     status: "等待结果",
     nextAction: "等待技术面谈通知，同时准备申根签证材料清单。",
     materialProgress: [
-      { name: "英文 Portfolio", progress: 100, note: "已提交" },
-      { name: "英文 Project Proposal", progress: 100, note: "已提交" },
-      { name: "技术需求说明", progress: 100, note: "已提交" },
-      { name: "CV", progress: 100, note: "已提交" },
-      { name: "签证材料", progress: 35, note: "待邀请函" },
+      {
+        name: "英文 Portfolio", note: "已提交",
+        steps: [
+          { nameZh: "筛选作品", nameEn: "Select works", completed: true },
+          { nameZh: "核对英文说明", nameEn: "Review English descriptions", completed: true },
+          { nameZh: "导出并提交", nameEn: "Export and submit", completed: true },
+        ],
+      },
+      {
+        name: "英文 Project Proposal", note: "已提交",
+        steps: [
+          { nameZh: "明确主题与方法", nameEn: "Define the theme and method", completed: true },
+          { nameZh: "完成研究计划", nameEn: "Complete the research plan", completed: true },
+          { nameZh: "核对英文定稿", nameEn: "Review the English version", completed: true },
+          { nameZh: "提交项目计划", nameEn: "Submit the proposal", completed: true },
+        ],
+      },
+      {
+        name: "技术需求说明", note: "已提交",
+        steps: [
+          { nameZh: "列出设备需求", nameEn: "List equipment requirements", completed: true },
+          { nameZh: "核对场地条件", nameEn: "Review venue requirements", completed: true },
+          { nameZh: "提交需求说明", nameEn: "Submit technical requirements", completed: true },
+        ],
+      },
+      {
+        name: "CV", note: "已提交",
+        steps: [
+          { nameZh: "更新履历", nameEn: "Update experience", completed: true },
+          { nameZh: "核对英文版", nameEn: "Review the English version", completed: true },
+          { nameZh: "提交简历", nameEn: "Submit the CV", completed: true },
+        ],
+      },
+      {
+        name: "签证材料", note: "待邀请函",
+        steps: [
+          { nameZh: "确认材料清单", nameEn: "Review the document checklist", completed: true },
+          { nameZh: "取得邀请函", nameEn: "Receive the invitation letter", completed: false },
+          { nameZh: "整理证明材料", nameEn: "Prepare supporting documents", completed: false },
+          { nameZh: "提交签证申请", nameEn: "Submit the visa application", completed: false },
+        ],
+      },
     ],
   },
 ];
