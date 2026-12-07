@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { buildCatalogImportDrafts, type CatalogImportDraft } from "@/modules/opportunities/import";
 import { residencyDatasetSchema } from "@/modules/opportunities/schemas";
 import { getConservativeCloseAt } from "@/modules/opportunities/mapper";
-import type { CollectionItem } from "@/modules/collection/schemas";
+import { sourceDateOnly, type CollectionItem } from "@/modules/collection/schemas";
 import { collectionSourceForUrl, collectionSources } from "@/modules/collection/sources";
 
 const countries: Record<string, [string, string]> = {
@@ -95,9 +95,15 @@ export function prepareSourceListings(
     if (item.reviewFlags.includes("source_deadline_conflict") && !override.deadline) {
       hold("source_deadline_conflict_needs_review"); continue;
     }
+    const openingDates = new Set([
+      ...(item.applicationStartDate ? [item.applicationStartDate] : []),
+      ...[...item.bodyText.matchAll(/\bapplications? (?:will )?opens?(?: on)?\s*:?\s*([A-Za-z]+\.?\s+\d{1,2},\s+\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})/giu)]
+        .flatMap((match) => { const date = sourceDateOnly(match[1]); return date ? [date] : []; }),
+    ]);
+    if (openingDates.size > 1) { hold("source_opening_date_conflict_needs_review"); continue; }
     // Do not announce an open application while a date-only opening may still be
     // in the future in UTC-12. This does not assert an official opening timestamp.
-    if (item.applicationStartDate && now < new Date(`${item.applicationStartDate}T12:00:00Z`)) {
+    if ([...openingDates].some((date) => now < new Date(`${date}T12:00:00Z`))) {
       hold("application_not_started"); continue;
     }
     const deadline = override.deadline ?? item.deadline;

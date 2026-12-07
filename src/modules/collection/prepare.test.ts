@@ -129,6 +129,20 @@ describe("source-listed preparation", () => {
     expect(prepareSourceListings([http], { [http.item.sourceUrl]: { applicationUrl: "https://host.example/call" } }, [], now).drafts).toHaveLength(1);
   });
 
+  it("holds explicit future opening dates in source text and preserves the conservative opening boundary", () => {
+    const call = { ...observation, item: { ...observation.item,
+      bodyText: "Applications open: January 6, 2027Applications close: February 10, 2027",
+      deadline: { date: "2027-02-10", rawText: "February 10, 2027", precision: "date_only" as const },
+    } };
+    expect(prepareSourceListings([call], {}, [], new Date("2026-12-07T11:00:00Z")).held[0].reason)
+      .toBe("application_not_started");
+    expect(prepareSourceListings([call], {}, [], new Date("2027-01-06T11:59:59Z")).drafts).toHaveLength(0);
+    expect(prepareSourceListings([call], {}, [], new Date("2027-01-06T12:00:00Z")).drafts).toHaveLength(1);
+    const conflict = { ...call, item: { ...call.item, applicationStartDate: "2027-01-07" } };
+    expect(prepareSourceListings([conflict], {}, [], new Date("2027-01-08T12:00:00Z")).held[0].reason)
+      .toBe("source_opening_date_conflict_needs_review");
+  });
+
   it("holds ambiguous cross-platform host ownership instead of creating duplicate organizations", () => {
     const other = { ...observation, item: { ...observation.item,
       sourceUrl: "https://artistcommunities.org/directory/open-calls/another-residency", title: "Another Residency",
