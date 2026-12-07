@@ -165,7 +165,7 @@ export function OpportunityExplorer({
           </div>
 
           {filtered.length ? (
-            <div className="mt-6 grid gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((opportunity) => (
                 <OpportunityCard
                   key={opportunity.slug}

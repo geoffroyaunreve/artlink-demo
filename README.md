@@ -49,7 +49,7 @@ pnpm db:push:dry-run
 
 驻留机会的核实、草稿、发布、归档和故障恢复流程见 [`docs/DATA_MAINTENANCE.md`](docs/DATA_MAINTENANCE.md)。
 当前架构、非 AI 自动采集目标及暂缓的 AI 辅助采集方向见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
-On the Move RSS／目录的采集命令、生产私有收件区与分类边界见 [`docs/COLLECTION.md`](docs/COLLECTION.md)。
+多来源采集命令、生产私有收件区与分类边界见 [`docs/COLLECTION.md`](docs/COLLECTION.md)，实际覆盖与访问限制见 [`docs/COLLECTION_SOURCES.md`](docs/COLLECTION_SOURCES.md)。
 
 ## 构建检查
 

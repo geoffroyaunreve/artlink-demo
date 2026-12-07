@@ -31,6 +31,7 @@ export function OpportunityCard({
   return (
     <article
       className={cn(
+        "min-w-0",
         editorial
           ? "border-t border-black/25"
           : "border border-zinc-200 transition hover:-translate-y-0.5 hover:border-zinc-300",

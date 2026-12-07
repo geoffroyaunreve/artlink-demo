@@ -29,7 +29,7 @@ pnpm catalog:sync -- --local --from-inbox --publish-source-listed
 
 相同来源与整理规则没有变化时，不再生成新草稿。程序不会覆盖已有编辑草稿；自动发布会在数据库同一事务内比对整份草稿，草稿被人工修改就暂缓。归档记录不会自动恢复，官网已核实记录不会被来源导入降级。
 
-2026-12-07 新增来源先在本地验收：`artist_communities`、`transartists`、`nyfa`。随后扩大到下述来源；四条生产允许列表迁移已获批准并应用，远程历史九条且没有待迁移项。本次仅更新结构，未运行新增来源的生产采集、导入或发布；云端候选仍为 24 条。验收见 [生产迁移记录](data-reviews/2026-12-07-expanded-sources.md)。TransArtists 需要本机普通 Google Chrome；NYFA 当前访问受阻，不能将其视为已正常采集。各来源的覆盖范围和失败结果见 [采集说明](COLLECTION.md)。
+2026-12-07 新增来源先在本地验收：`artist_communities`、`transartists`、`nyfa`。随后扩大到下述来源；四条生产允许列表迁移已获批准并应用，远程历史九条。之后已完成首次生产采集、草稿复核和 190 条来源级发布，候选总数 685；完整结果及仍需暂缓的情况见 [生产采集验收](data-reviews/2026-12-07-production-source-expansion.md)。TransArtists 需要本机普通 Google Chrome；NYFA 当前访问受阻，不能将其视为已正常采集。各来源的覆盖范围和失败结果见 [采集说明](COLLECTION.md)。
 
 同日继续扩大到 Res Artis、ArtConnect、ArtRabbit、Artquest、AIR_J、China Residencies、Creative West / CaFÉ、Residency Unlimited、e-flux、ASEF culture360，并补充 ACA 滚动征集入口。命令名称与哪些项目会暂缓见 [来源清单](COLLECTION_SOURCES.md)。Creative West、e-flux、culture360 也使用现有本机 Chrome，公开页面可读不代表已经官网核实。长期目录、明确 PAST、SAMPLE、申请尚未开始、截止冲突或详情未读取的记录不会自动上架。
 
