@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { InfoDisclosure } from "@/components/InfoDisclosure";
 import { useEffect, useState } from "react";
 import {
   type AboutPageContent as AboutPageContentData,
@@ -85,9 +86,9 @@ export function AboutPageContent({ initialContent, contentEndpoint, locale = "zh
         </div>
       </section>
 
-      <section className="bg-[var(--color-charcoal)] text-[var(--color-paper)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-700">
             {content.subscription.eyebrow}
           </p>
           <div className="mt-5 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
@@ -95,45 +96,46 @@ export function AboutPageContent({ initialContent, contentEndpoint, locale = "zh
               {content.subscription.title}
             </h2>
             <div>
-              <p className="text-base leading-8 text-white/75">{content.subscription.summary}</p>
-              <p className="mt-4 border-l border-white/35 pl-4 text-sm leading-7 text-white/55">
+              <p className="text-base leading-8 text-zinc-700">{content.subscription.summary}</p>
+              <p className="mt-4 border-l border-black/35 pl-4 text-sm leading-7 text-zinc-700">
                 {content.subscription.note}
               </p>
             </div>
           </div>
 
-          <div className="mt-14 grid border-t border-white/30 md:grid-cols-3">
+          <div className="mt-14 grid border-t border-black/30 md:grid-cols-3">
             {content.subscription.services.map((service) => (
               <article
                 key={service.title}
-                className="border-b border-white/20 py-7 md:border-r md:px-7 md:first:pl-0 md:last:border-r-0"
+                className="border-b border-black/20 py-7 md:border-r md:px-7 md:first:pl-0 md:last:border-r-0"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/55">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-700">
                   {service.eyebrow}
                 </p>
                 <h3 className="mt-5 text-2xl font-bold">{service.title}</h3>
-                <p className="mt-4 text-sm leading-7 text-white/70">{service.description}</p>
+                <p className="mt-4 text-sm leading-7 text-zinc-700">{service.description}</p>
               </article>
             ))}
           </div>
 
-          <Link href={localizeHref(content.subscription.action.href, locale)} className="text-arrow-action mt-10 text-[var(--color-paper)]">
+          <Link href={localizeHref(content.subscription.action.href, locale)} className="text-arrow-action mt-10 text-zinc-950">
             {content.subscription.action.label}
             <ArrowRight className="size-4" />
           </Link>
         </div>
       </section>
 
-      <section className="bg-[var(--color-mist)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-zinc-600">
             {content.roadmap.eyebrow}
           </p>
-          <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:items-end">
-            <h2 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-              {content.roadmap.title}
-            </h2>
-            <p className="max-w-xl text-base leading-8 text-zinc-700">{content.roadmap.summary}</p>
+          <div className="mt-5">
+            <InfoDisclosure description={content.roadmap.summary} label={locale === "en" ? "About the development roadmap" : "开发与内测说明"}>
+              <h2 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+                {content.roadmap.title}
+              </h2>
+            </InfoDisclosure>
           </div>
 
           <div className="mt-14 grid border-t border-black/25 md:grid-cols-2">

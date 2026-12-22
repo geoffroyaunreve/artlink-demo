@@ -59,7 +59,7 @@ export const defaultAboutContentZh: AboutPageContent = {
     title: "一项围绕驻留申请持续更新的订阅服务。",
     summary:
       "订阅服务将把机会更新、个人提醒和申请准备整合在一起，帮助创作者减少重复搜索，把时间留给真正值得投入的项目。",
-    note: "订阅方案仍在设计与内测阶段，目前不会收取费用。正式开放前会清楚说明服务范围、价格和取消方式。",
+    note: "订阅方案仍在设计中。开放后会清楚说明服务范围、价格和取消方式。",
     services: [
       {
         eyebrow: "Opportunity updates",
@@ -78,7 +78,7 @@ export const defaultAboutContentZh: AboutPageContent = {
       },
     ],
     action: {
-      label: "订阅内测更新",
+      label: "了解开发中的功能",
       href: "/artist-entry",
     },
   },
@@ -130,7 +130,7 @@ export const defaultAboutContentEn: AboutPageContent = {
     title: "An evolving subscription built around the residency application process.",
     summary:
       "Opportunity updates, personal reminders and application preparation will work together so artists can spend less time repeating searches and more time on projects worth pursuing.",
-    note: "The subscription is still in private testing and is currently free. Pricing, scope and cancellation terms will be published clearly before launch.",
+    note: "The subscription is still in development. Pricing, scope and cancellation terms will be published before launch.",
     services: [
       {
         eyebrow: "Opportunity updates",
@@ -149,7 +149,7 @@ export const defaultAboutContentEn: AboutPageContent = {
       },
     ],
     action: {
-      label: "Join subscription testing",
+      label: "Explore planned features",
       href: "/artist-entry",
     },
   },

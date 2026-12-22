@@ -1,6 +1,6 @@
 import { load } from "cheerio";
 import { sourceCandidate } from "@/modules/collection/directories";
-import { cleanText, dateEvidence, externalLinks, tableValue } from "@/modules/collection/parsing";
+import { blockText, cleanText, dateEvidence, externalLinks, tableValue } from "@/modules/collection/parsing";
 import { sourceDateOnly, type SourceEntry } from "@/modules/collection/schemas";
 import { canonicalCollectionUrl, sourceNextPage } from "@/modules/collection/sources";
 
@@ -44,7 +44,7 @@ export function parseResArtisArticle(html: string, entry: SourceEntry) {
   ));
   return sourceCandidate(entry, { title, kind: "open_call", ...(names.length === 1 ? { hostName: names[0], programName: names[0] } : {}),
     destinationCountries: country && !/^(?:global|online)$/iu.test(country) ? [country] : entry.destinationCountries ?? [],
-    bodyText: cleanText(content.text()).slice(0, 20000), deadline,
+    bodyText: blockText($, content).slice(0, 20000), deadline,
     officialLinkCandidates: externalLinks($, "article.open_call a[href]", entry.sourceUrl),
     reviewFlags: conflict ? ["source_deadline_conflict"] : [] });
 }

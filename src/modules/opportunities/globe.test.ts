@@ -60,13 +60,20 @@ describe("home globe data", () => {
     expect(facesGlobeCamera([0, 0, -1])).toBe(false);
   });
 
-  it("requires official verification even when a source listing has reliable city coordinates", () => {
+  it("shows both public tiers with reviewed city coordinates without guessing unknown or multiple locations", () => {
     expect(selectGlobeOpportunities([
       opportunities[0],
       { ...opportunities[0], slug: "source-only", verificationStatus: "source_listed" },
       { ...opportunities[0], slug: "prototype", verificationStatus: null },
       { ...opportunities[0], slug: "no-coordinates", mapLocation: null },
       { ...opportunities[0], slug: "no-city", city: "" },
-    ], "zh").map((item) => item.slug)).toEqual(["rome"]);
+      { ...opportunities[0], slug: "multiple-countries", country: { code: "multiple", label: "多国" } },
+    ], "zh").map((item) => item.slug)).toEqual(["rome", "source-only"]);
+  });
+
+  it("does not cap the number of located opportunities", () => {
+    const located = Array.from({ length: 80 }, (_, index) => ({ ...opportunities[0], slug: `located-${index}`,
+      verificationStatus: "source_listed" as const }));
+    expect(selectGlobeOpportunities(located, "en")).toHaveLength(80);
   });
 });

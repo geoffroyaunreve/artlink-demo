@@ -3,7 +3,7 @@ import { ApplicationsPageView } from "@/app/applications/page";
 
 export const metadata: Metadata = {
   title: "Applications | Residency Lab",
-  description: "Track residency materials, deadlines, submissions and outcomes in one application workflow.",
+  description: "Preview illustrative application and materials tracking records.",
 };
 
 export default function EnglishApplicationsPage() {

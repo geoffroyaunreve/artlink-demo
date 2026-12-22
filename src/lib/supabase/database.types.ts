@@ -107,7 +107,8 @@ export type Database = {
           summary_en: string;
           description_zh: string | null;
           description_en: string;
-          category_code: string;
+          category_code: string | null;
+          classification_evidence: Json | null;
           region_code: string | null;
           country_code: string | null;
           city_zh: string | null;
@@ -122,7 +123,8 @@ export type Database = {
           created_at: string;
           updated_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["residency_programs"]["Row"], "id" | "created_at" | "updated_at" | "map_latitude" | "map_longitude" | "map_coordinate_source_url"> & {
+        Insert: Omit<Database["public"]["Tables"]["residency_programs"]["Row"], "id" | "created_at" | "updated_at" | "map_latitude" | "map_longitude" | "map_coordinate_source_url" | "classification_evidence"> & {
+          classification_evidence?: Json | null;
           map_latitude?: number | null;
           map_longitude?: number | null;
           map_coordinate_source_url?: string | null;
@@ -241,6 +243,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      publish_program_classification_draft: {
+        Args: { target_slug: string; expected_payload: Json };
+        Returns: boolean;
+      };
       publish_source_listing_draft: {
         Args: { target_slug: string; expected_payload: Json };
         Returns: boolean;

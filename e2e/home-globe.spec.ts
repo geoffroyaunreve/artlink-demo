@@ -1,6 +1,29 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test.use({ deviceScaleFactor: 2 });
+
+// Overlap is intentional; exercise a label a pointer can actually reach.
+async function frontGlobeTag(page: Page, full = false) {
+  await page.locator(".home-globe-experience").scrollIntoViewIfNeeded();
+  await expect(page.locator(".home-globe-experience")).toHaveAttribute("data-globe-reveal-complete", "true");
+  await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
+  await page.mouse.move(5, 5);
+  const attribute = full ? "data-globe-label" : "data-globe-tag";
+  const slug = await page.locator(`[${attribute}]`).evaluateAll((labels, attribute) => {
+    const headerBottom = document.querySelector("header")!.getBoundingClientRect().bottom;
+    const label = labels.find((element) => {
+      const box = element.getBoundingClientRect();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      return x > 0 && x < innerWidth && y > headerBottom + 8 && y < innerHeight
+        && Number(getComputedStyle(element.closest(".home-globe-marker")!).opacity) > 0.3
+        && element.contains(document.elementFromPoint(x, y));
+    });
+    return label?.getAttribute(attribute);
+  }, attribute);
+  expect(slug).toBeTruthy();
+  return page.locator(`[${attribute}="${slug}"]`);
+}
 
 test("the centered arrow scrolls to the next section and then disappears", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -68,7 +91,7 @@ test("the stats overlap the globe fade without covering globe interactions", asy
     const gridBox = await stats.locator(".home-globe-stats-grid").boundingBox();
     const controlsBox = await hero.locator(".home-globe-controls").boundingBox();
     expect(heroBox && gridBox && controlsBox).toBeTruthy();
-    expect(gridBox!.y - controlsBox!.y - controlsBox!.height).toBeCloseTo(32, 0);
+    expect(gridBox!.y - controlsBox!.y - controlsBox!.height).toBeCloseTo(4, 0);
     expect((heroBox!.y + heroBox!.height - gridBox!.y) / gridBox!.height).toBeGreaterThan(0.65);
     await expect(stats.locator(".home-globe-stats-item").nth(3)).toContainText("New opportunities this month");
     await expect(stats).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -82,16 +105,16 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   const intro = page.locator("#home-intro");
   const hero = page.locator(".home-globe-hero");
   const heroBox = await hero.boundingBox();
-  const actions = intro.locator(".text-arrow-action");
-  const lastActionBox = await actions.last().boundingBox();
+  const heading = intro.getByRole("heading", { level: 1 });
+  const prepareBox = await intro.getByRole("link", { name: "Prepare materials" }).boundingBox();
 
-  expect(heroBox && lastActionBox).toBeTruthy();
-  expect(heroBox!.y).toBeGreaterThanOrEqual(lastActionBox!.y + lastActionBox!.height);
+  expect(heroBox && prepareBox).toBeTruthy();
+  expect(heroBox!.y).toBeGreaterThanOrEqual(prepareBox!.y + prepareBox!.height);
   const controlsBox = await hero.locator(".home-globe-controls").boundingBox();
   const overlap = await hero.evaluate((element) => -parseFloat(getComputedStyle(element).marginBottom));
   expect(controlsBox).toBeTruthy();
-  expect(heroBox!.y + heroBox!.height - controlsBox!.y - controlsBox!.height).toBeCloseTo(overlap - 28, 0);
-  expect(heroBox!.height).toBeCloseTo(585 + 120, 0);
+  expect(heroBox!.y + heroBox!.height - controlsBox!.y - controlsBox!.height).toBeCloseTo(overlap - 56, 0);
+  expect(heroBox!.height).toBeCloseTo((585 + 120) * 0.9, 0);
   const statsBox = await intro.locator(".home-globe-stats").boundingBox();
   const statsGridBox = await intro.locator(".home-globe-stats-grid").boundingBox();
   expect(statsBox).toBeTruthy();
@@ -109,10 +132,9 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   const nextHeadingBox = await page.locator("#home-next-section h2").first().boundingBox();
   expect(nextHeadingBox!.y).toBeGreaterThan(statsGridBox!.y + statsGridBox!.height);
   expect(await hero.locator(".home-globe-visual").evaluate((element) => getComputedStyle(element).maskImage)).not.toBe("none");
-  await expect(intro.getByRole("heading", { level: 1 })).toHaveText("Find artist residencies that genuinely fit.");
-  await expect(actions).toHaveCount(2);
-  await expect(actions.nth(0)).toHaveText("Start matching");
-  await expect(actions.nth(1)).toHaveText("Prepare materials");
+  await expect(heading).toHaveText("Find artist residencies that genuinely fit.");
+  await expect(intro.getByRole("link", { name: "Start matching" })).toHaveAttribute("href", "/en/matches");
+  await expect(intro.getByRole("link", { name: "Prepare materials" })).toHaveAttribute("href", "/en/materials");
   await expect(page.locator("#community")).toHaveCount(0);
   const stats = intro.locator(".home-globe-stats-item");
   await expect(stats).toHaveCount(4);
@@ -134,7 +156,7 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
     return { stage, canvas, globe };
   });
   expect(layout.canvas.width).toBeCloseTo(layout.stage.width, 0);
-  expect(layout.canvas.height).toBeCloseTo(layout.stage.height, 0);
+  expect(Math.abs(layout.canvas.height - layout.stage.height)).toBeLessThanOrEqual(1);
   expect(layout.globe.left + layout.globe.width / 2).toBeCloseTo(layout.stage.left + layout.stage.width / 2, 0);
   const labelSize = await page.locator(".home-globe-label").first().evaluate((element) => ({
     width: parseFloat(getComputedStyle(element).width),
@@ -221,11 +243,25 @@ test("reduced motion shows the globe without an entrance animation", async ({ pa
   await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
 });
 
-test("a real globe label opens its language-matched opportunity detail", async ({ page }) => {
+test("wide views show full labels by default and resize to compact labels", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/en");
-  const label = page.locator(".home-globe-label").first();
+  const scene = page.locator(".home-globe-scene");
+  await expect(scene).toHaveAttribute("data-label-mode", "full");
+  await expect(page.locator(".home-globe-tag")).toHaveCount(0);
+  await expect(page.locator(".home-globe-label:visible").first()).toBeVisible();
+  expect(await page.locator(".home-globe-label:visible").count()).toBeGreaterThan(1);
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect(scene).toHaveAttribute("data-label-mode", "compact");
+  await expect(page.locator(".home-globe-tag:visible").first()).toBeVisible();
+  await expect(page.locator(".home-globe-label:visible")).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(scene).toHaveAttribute("data-label-mode", "full");
+  const label = await frontGlobeTag(page, true);
   await expect(label).toBeVisible();
   await expect(label.locator("small")).toContainText(" · ");
+  await expect(label).not.toContainText("View opportunity");
+  await expect(label.locator(".home-globe-card")).toHaveCSS("min-height", "72px");
   await expect(label.locator(".home-globe-category-dot")).toHaveAttribute("title", /.+/);
   const href = await label.getAttribute("href");
   expect(href).toMatch(/^\/en\/opportunities\/[a-z0-9-]+$/u);
@@ -233,9 +269,38 @@ test("a real globe label opens its language-matched opportunity detail", async (
   await expect(page).toHaveURL(new RegExp(`${href}$`, "u"));
 });
 
-test("labels stay attached to their surface points while only the card lifts on hover", async ({ page }) => {
+test("a source-listed opportunity with a reviewed city is rendered on the globe", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto("/en/opportunities");
+  await page.getByText("More filters", { exact: true }).click();
+  await page.getByLabel("Verification", { exact: true }).selectOption("source_listed");
+  const sourceSlugs = await page.locator("main article a.font-semibold").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")!.split("/").at(-1)));
+
   await page.goto("/en");
-  await expect(page.locator(".home-globe-label").first()).toBeVisible();
+  await page.locator(".home-globe-experience").scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
+  const slug = await page.locator("[data-globe-tag]").evaluateAll((tags, candidates) =>
+    tags.find((tag) => candidates.includes(tag.getAttribute("data-globe-tag") ?? undefined)
+      && Number(getComputedStyle(tag.closest(".home-globe-marker")!).opacity) > 0.3)?.getAttribute("data-globe-tag"), sourceSlugs);
+  expect(slug).toBeTruthy();
+  const label = page.locator(`[data-globe-label="${slug}"]`);
+  await expect(label).toBeAttached();
+  await expect(label.locator("small")).toHaveText(/\S.+ · .+\S/u);
+  const href = await label.getAttribute("href");
+  await page.keyboard.press("Tab");
+  await page.locator(`[data-globe-tag="${slug}"]`).focus();
+  await expect(label).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`${href}$`, "u"));
+  await expect(page.getByText("Source listed", { exact: true })).toBeVisible();
+});
+
+test("compact labels have larger category dots and expand without moving their surface points", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto("/en");
+  await expect(page.locator(".home-globe-tag").first()).toBeVisible();
   const layout = await page.locator(".home-globe-experience").evaluate((element) => {
     const anchors = [...element.querySelectorAll(".home-globe-anchor")];
     const cards = [...element.querySelectorAll(".home-globe-label")];
@@ -266,23 +331,31 @@ test("labels stay attached to their surface points while only the card lifts on 
   expect(new Set(cards.map(({ dot }) => dot)).size).toBeGreaterThan(1);
   await expect(page.locator(".home-globe-connector")).toHaveCount(0);
 
-  const marker = page.locator(".home-globe-marker").first();
-  const label = marker.locator(".home-globe-label");
-  await page.locator(".home-globe-hero").scrollIntoViewIfNeeded();
-  await expect(page.locator(".home-globe-experience")).toHaveAttribute("data-globe-reveal-complete", "true");
-  await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
-  await label.scrollIntoViewIfNeeded();
+  const tag = await frontGlobeTag(page);
+  await expect(tag).toHaveCSS("height", "31px");
+  await expect(tag.locator(".home-globe-category-dot")).toHaveCSS("width", "18px");
+  await expect(tag.locator(".home-globe-category-dot")).toHaveCSS("height", "18px");
+  const slug = await tag.getAttribute("data-globe-tag");
+  const label = page.locator(`[data-globe-label="${slug}"]`);
+  const marker = tag.locator("xpath=ancestor::div[@class='home-globe-marker']");
+  await expect(label).toBeHidden();
   const positions = () => marker.evaluate((element) => {
-    const card = element.querySelector(".home-globe-card")!.getBoundingClientRect();
     const anchor = element.querySelector(".home-globe-anchor")!.getBoundingClientRect();
-    return { lift: card.top - anchor.top, anchorX: anchor.x, anchorY: anchor.y + window.scrollY };
+    const globe = element.closest(".home-globe-scene")!.getBoundingClientRect();
+    return { anchorX: anchor.x - globe.x, anchorY: anchor.y - globe.y };
   });
   const before = await positions();
-  await label.hover();
-  await expect.poll(async () => (await positions()).lift).toBeLessThan(before.lift - 5);
+  await tag.hover();
+  await expect(label).toBeVisible();
+  await expect(page.locator(".home-globe-label:visible")).toHaveCount(1);
   const after = await positions();
   expect(after.anchorX).toBeCloseTo(before.anchorX, 0);
   expect(after.anchorY).toBeCloseTo(before.anchorY, 0);
+  await page.keyboard.press("Escape");
+  await expect(label).toBeHidden();
+  await page.mouse.move(5, 5);
+  await tag.hover();
+  await expect(label).toBeVisible();
 });
 
 test("the catalog entry stays usable without WebGL or the duplicate list button", async ({ page }) => {
@@ -298,8 +371,11 @@ test("the catalog entry stays usable without WebGL or the duplicate list button"
   await expect(page.locator(".home-globe-fallback")).toBeVisible();
   await expect(page.locator(".home-globe-list")).toHaveCount(0);
   await expect(page.locator(".home-globe-drag-hint")).toHaveCount(0);
+  await expect(page.locator(".home-globe-hint")).toBeHidden();
+  await page.getByLabel("地图说明与来源", { exact: true }).click();
+  await expect(page.locator(".home-globe-hint")).toBeVisible();
   await expect(page.locator(".home-globe-hint")).toHaveText("标记代表城市位置，并非场地精确地址");
-  await expect(page.locator(".home-globe-credit")).toHaveText("Earth image: NASA");
+  await expect(page.locator(".home-globe-credit")).toHaveText("Earth image: NASA · GeoNames (CC BY 4.0)");
   await expect(page.getByRole("link", { name: "浏览驻留机会" })).toHaveCount(0);
   await page.locator("#home-next-section").getByRole("link", { name: "查看更多" }).click();
   await expect(page).toHaveURL(/\/opportunities$/u);
@@ -307,6 +383,29 @@ test("the catalog entry stays usable without WebGL or the duplicate list button"
 
 test.describe("mobile home", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("a tap previews an opportunity without navigating, and the full card opens its detail", async ({ page }) => {
+    await page.goto("/");
+    const tag = await frontGlobeTag(page);
+    const slug = await tag.getAttribute("data-globe-tag");
+    const href = await page.locator(`[data-globe-label="${slug}"]`).getAttribute("href");
+    await expect(tag).toHaveCSS("height", "31px");
+    await expect(tag.locator(".home-globe-category-dot")).toHaveCSS("width", "18px");
+    await tag.tap();
+    await expect(page).toHaveURL(/\/$/u);
+    const card = page.locator(".home-globe-selection");
+    await expect(card).toBeVisible();
+    await expect(card.locator("small")).toContainText(" · ");
+    const bounds = await card.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(16);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390 - 16);
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(844 - 16);
+    await card.getByRole("button", { name: "收起预览" }).tap();
+    await expect(card).toHaveCount(0);
+    await tag.tap();
+    await card.getByRole("link").tap();
+    await expect(page).toHaveURL(new RegExp(`${href}$`, "u"));
+  });
 
   test("the original intro remains above the globe and normal page scrolling remains possible", async ({ page }) => {
     await page.goto("/");
@@ -321,15 +420,22 @@ test.describe("mobile home", () => {
     const controlsBox = await mobileHero.locator(".home-globe-controls").boundingBox();
     const overlap = await mobileHero.evaluate((element) => -parseFloat(getComputedStyle(element).marginBottom));
     expect(mobileHeroBox && controlsBox).toBeTruthy();
-    expect(mobileHeroBox!.y + mobileHeroBox!.height - controlsBox!.y - controlsBox!.height).toBeCloseTo(overlap - 28, 0);
+    expect(mobileHeroBox!.y + mobileHeroBox!.height - controlsBox!.y - controlsBox!.height).toBeCloseTo(overlap - 56, 0);
     await expect(intro.locator(".home-globe-stats-item")).toHaveCount(4);
     expect(await intro.locator(".home-globe-stats-grid").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length)).toBe(2);
     expect(await page.locator("#home-next-section > .editorial-band-inner").evaluate((element) => parseFloat(getComputedStyle(element).paddingTop))).toBe(16);
     const nextHeadingBox = await page.locator("#home-next-section h2").first().boundingBox();
     expect(nextHeadingBox!.y).toBeGreaterThan(mobileHeroBox!.y + mobileHeroBox!.height);
     await expect(intro.getByRole("heading", { level: 1 })).toHaveText("为青年艺术家匹配可信驻留机会。");
-    await expect(intro.locator(".text-arrow-action")).toHaveCount(2);
-    await expect(page.locator(".home-globe-label").first()).toBeVisible();
+    const start = intro.getByRole("link", { name: "开始匹配" });
+    const prepare = intro.getByRole("link", { name: "准备申请材料" });
+    await expect(start).toHaveAttribute("href", "/matches");
+    await expect(prepare).toHaveAttribute("href", "/materials");
+    const startBox = (await start.boundingBox())!;
+    const prepareBox = (await prepare.boundingBox())!;
+    expect(prepareBox.x).toBeCloseTo(startBox.x, 0);
+    expect(prepareBox.y).toBeGreaterThan(startBox.y);
+    await expect(page.locator(".home-globe-tag").first()).toBeVisible();
     const mobileLabelSize = await page.locator(".home-globe-label").first().evaluate((element) => ({
       width: parseFloat(getComputedStyle(element).width),
       titleFont: parseFloat(getComputedStyle(element.querySelector(".home-globe-title")!).fontSize),

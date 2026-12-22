@@ -35,7 +35,8 @@ export async function listPublishedOpportunities(locale: Locale, now = new Date(
 
 export async function getPublishedOpportunityBySlug(slug: string, locale: Locale, now = new Date()) {
   const row = await findPublishedOpportunityRowBySlug(slug);
-  return row ? mapOpportunityDetail(row, locale, now) : null;
+  return row && (!row.application_open_at || new Date(row.application_open_at) <= now)
+    ? mapOpportunityDetail(row, locale, now) : null;
 }
 
 export async function getFeaturedOpportunities(locale: Locale, limit = 4, now = new Date()) {
@@ -57,7 +58,8 @@ export function selectGlobeOpportunities(
   opportunities: Pick<OpportunityListItem, "slug" | "title" | "city" | "country" | "category" | "mapLocation" | "verificationStatus">[],
   locale: Locale,
 ): GlobeOpportunity[] {
-  return opportunities.flatMap((item) => item.verificationStatus === "verified" && item.mapLocation && item.city
+  return opportunities.flatMap((item) => ["verified", "source_listed"].includes(item.verificationStatus ?? "")
+    && item.mapLocation && item.city && item.country.code !== "multiple" && item.country.code !== "unknown"
     ? [{
       slug: item.slug,
       title: item.title,

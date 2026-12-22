@@ -10,17 +10,17 @@ const catalogSelection = `
 `;
 
 export async function findPublishedOpportunityRows() {
-  const { data, error } = await getServerSupabaseClient()
-    .from("opportunities")
-    .select(catalogSelection)
-    .eq("publication_status", "published")
-    .in("verification_status", ["verified", "source_listed"]);
-
-  if (error) {
-    throw new Error(`Unable to load residency opportunities: ${error.message}`, { cause: error });
+  const client = getServerSupabaseClient();
+  const rows: OpportunityCatalogRow[] = [];
+  const pageSize = 250;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client.from("opportunities").select(catalogSelection)
+      .eq("publication_status", "published").in("verification_status", ["verified", "source_listed"])
+      .order("slug").range(offset, offset + pageSize - 1);
+    if (error) throw new Error(`Unable to load residency opportunities: ${error.message}`, { cause: error });
+    rows.push(...data as unknown as OpportunityCatalogRow[]);
+    if (data.length < pageSize) return rows;
   }
-
-  return data as unknown as OpportunityCatalogRow[];
 }
 
 export async function findPublishedOpportunityRowBySlug(slug: string) {

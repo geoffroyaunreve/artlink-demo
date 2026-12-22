@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   WalletCards,
 } from "lucide-react";
+import { InfoDisclosure } from "@/components/InfoDisclosure";
+import { ExpandableDetailText } from "@/components/ExpandableDetailText";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OpportunityVerification } from "@/components/OpportunityVerification";
@@ -52,8 +54,8 @@ export function OpportunityDetailPageView({
   const copy = getOpportunityUiCopy(locale);
   const unknown = opportunity.verificationStatus === "source_listed" ? copy.notVerified : copy.notStated;
   const HostIcon = opportunity.verificationStatus === "verified" ? ShieldCheck : Building2;
-  const yesNoUnknown = (value: boolean | null) => (
-    value === null ? unknown : value ? copy.yes : copy.no
+  const yesNoUnknown = (value: boolean | null, restricted?: boolean) => (
+    value === null ? restricted ? (locale === "zh" ? "有条件限制，见申请资格" : "Restricted, see eligibility") : unknown : value ? copy.yes : copy.no
   );
   const formatFee = (fee: OpportunityDetail["applicationFee"]) => (
     fee.amount === null || !fee.currency
@@ -65,8 +67,8 @@ export function OpportunityDetailPageView({
     { label: copy.duration, value: opportunity.duration, icon: CalendarDays },
     { label: copy.funding, value: opportunity.funding.label, icon: WalletCards },
     {
-      label: copy.applicationLanguages,
-      value: opportunity.applicationLanguages.map((item) => item.label).join(" / ") || unknown,
+      label: opportunity.applicationLanguages.length ? copy.applicationLanguages : opportunity.requiredSpokenLanguages?.length ? copy.requiredSpokenLanguages : opportunity.programmeLanguages?.length ? copy.programmeLanguages : copy.applicationLanguages,
+      value: (opportunity.applicationLanguages.length ? opportunity.applicationLanguages : opportunity.requiredSpokenLanguages?.length ? opportunity.requiredSpokenLanguages : opportunity.programmeLanguages ?? []).map((item) => item.label).join(" / ") || unknown,
       icon: Globe2,
     },
   ];
@@ -110,14 +112,19 @@ export function OpportunityDetailPageView({
               <h1 className="mt-7 max-w-4xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl xl:text-7xl">
                 {opportunity.title}
               </h1>
-              <OpportunityVerification opportunity={opportunity} locale={locale} />
-              {opportunity.verificationStatus === "source_listed" ? (
-                <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-700">{copy.sourceListingNote}</p>
-              ) : null}
+              <OpportunityVerification opportunity={opportunity} locale={locale} showExplanation />
               <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
                 {opportunity.summary}
               </p>
-              <a
+              {opportunity.disciplines.length ? (
+                <p className="mt-4 text-sm leading-7 text-zinc-700">
+                  <span className="font-semibold">{copy.discipline}: </span>
+                  {opportunity.disciplines.map((item) => item.label).join(" · ")}
+                </p>
+              ) : null}
+              {opportunity.status === "closed" ? (
+                <p className="mt-8 text-sm font-semibold text-zinc-700">{copy.closed}</p>
+              ) : <a
                 href={opportunity.applicationUrl}
                 target="_blank"
                 rel="noreferrer"
@@ -125,7 +132,7 @@ export function OpportunityDetailPageView({
               >
                 {opportunity.verificationStatus === "source_listed" ? copy.sourceApplication : copy.apply}
                 <ArrowUpRight className="size-4" />
-              </a>
+              </a>}
             </div>
 
             <div className="relative min-h-[360px] overflow-hidden lg:min-h-[560px]">
@@ -139,7 +146,7 @@ export function OpportunityDetailPageView({
         </div>
       </section>
 
-      <section className="bg-[var(--tone-paper-soft)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <div className="grid grid-cols-2 border-t border-black/25 lg:grid-cols-4">
             {facts.map((fact) => {
@@ -155,7 +162,7 @@ export function OpportunityDetailPageView({
                     </p>
                     <Icon className="size-4 text-zinc-600" />
                   </div>
-                  <p className="mt-4 text-base font-bold">{fact.value}</p>
+                  <p className="mt-4 text-base font-bold [overflow-wrap:anywhere]">{fact.value}</p>
                 </div>
               );
             })}
@@ -164,27 +171,18 @@ export function OpportunityDetailPageView({
           <div className="mt-16 grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
             <article>
               <h2 className="text-4xl font-bold tracking-tight">{copy.overview}</h2>
-              <p className="mt-6 whitespace-pre-line text-base leading-8 text-zinc-700">
-                {opportunity.description}
-              </p>
+              <ExpandableDetailText text={opportunity.description} locale={locale} sourceUrl={opportunity.sourceUrl} className="mt-6 text-base leading-8 text-zinc-700" />
             </article>
 
             <aside className="border-t border-black/25 py-6">
-              <h2 className="text-2xl font-bold">{opportunity.verificationStatus === "source_listed" ? copy.sourceDeadline : copy.deadline}</h2>
+              <InfoDisclosure description={opportunity.deadlineUncertaintyNote} label={copy.deadlineExplanation}>
+                <h2 className="text-2xl font-bold">{opportunity.verificationStatus === "source_listed" ? copy.sourceDeadline : copy.deadline}</h2>
+              </InfoDisclosure>
               <p className="mt-5 text-lg font-semibold">{opportunity.deadlineRawText}</p>
-              {opportunity.deadlineUncertaintyNote ? (
-                <p className="mt-3 text-sm leading-7 text-amber-900">
-                  {opportunity.deadlineUncertaintyNote}
-                </p>
-              ) : null}
               {opportunity.deadlineNotes ? (
-                <p className="mt-3 text-sm leading-7 text-zinc-700">{opportunity.deadlineNotes}</p>
+                <ExpandableDetailText text={opportunity.deadlineNotes} locale={locale} sourceUrl={opportunity.sourceUrl} className="mt-3 text-sm leading-7 text-zinc-700" />
               ) : null}
-              <p className="mt-6 text-xs text-zinc-600">
-                {opportunity.verificationStatus === "source_listed"
-                  ? `${copy.collectedAt}: ${opportunity.sourceCollectedAt?.slice(0, 10) ?? copy.unknown}`
-                  : `${copy.latestCheck}: ${opportunity.sourceCheckedAt}`}
-              </p>
+
               <a
                 href={opportunity.sourceUrl}
                 target="_blank"
@@ -199,7 +197,7 @@ export function OpportunityDetailPageView({
         </div>
       </section>
 
-      <section className="bg-[var(--color-lilac)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.costAndSupport}</h2>
           <div className="mt-12 grid gap-x-8 md:grid-cols-2 lg:grid-cols-3">
@@ -219,32 +217,32 @@ export function OpportunityDetailPageView({
           <div className="mt-10 grid gap-10 lg:grid-cols-2">
             <div>
               <h3 className="text-2xl font-bold">{copy.costDetails}</h3>
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-700">{opportunity.costDetails}</p>
+              <ExpandableDetailText text={opportunity.costDetails} locale={locale} sourceUrl={opportunity.sourceUrl} className="mt-4 text-sm leading-7 text-zinc-700" />
             </div>
             <div>
               <h3 className="text-2xl font-bold">{copy.programmeSupport}</h3>
-              <p className="mt-4 whitespace-pre-line text-sm leading-7 text-zinc-700">{opportunity.supportDetails}</p>
+              <ExpandableDetailText text={opportunity.supportDetails} locale={locale} sourceUrl={opportunity.sourceUrl} className="mt-4 text-sm leading-7 text-zinc-700" />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-[var(--color-mist)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.preparation}</h2>
           <div className="mt-12 grid gap-10 md:grid-cols-2">
-            <TextList title={copy.requirements} items={opportunity.requirements} empty={unknown} />
-            <TextList title={copy.eligibility} items={opportunity.eligibility} empty={unknown} />
+            <TextList title={copy.requirements} items={opportunity.requirements} locale={locale} sourceUrl={opportunity.sourceUrl} empty={unknown} />
+            <TextList title={copy.eligibility} items={opportunity.eligibility} locale={locale} sourceUrl={opportunity.sourceUrl} empty={unknown} />
           </div>
           <div className="mt-10 grid gap-4 border-t border-black/20 pt-6 text-sm sm:grid-cols-3">
-            <p>{copy.international}: <strong>{yesNoUnknown(opportunity.acceptsInternational)}</strong></p>
-            <p>{copy.students}: <strong>{yesNoUnknown(opportunity.acceptsStudents)}</strong></p>
-            <p>{copy.suitableEmerging}: <strong>{yesNoUnknown(opportunity.suitableForEmergingArtists)}</strong></p>
+            <p>{copy.international}: <strong>{yesNoUnknown(opportunity.acceptsInternational, opportunity.internationalRestricted)}</strong></p>
+            <p>{copy.students}: <strong>{yesNoUnknown(opportunity.acceptsStudents, opportunity.studentRestricted)}</strong></p>
+            <p>{copy.suitableEmerging}: <strong>{yesNoUnknown(opportunity.suitableForEmergingArtists, opportunity.emergingRestricted)}</strong></p>
           </div>
         </div>
       </section>
 
-      <section className="bg-[var(--color-paper)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <article>
             <div className="flex items-center gap-3">
@@ -252,7 +250,7 @@ export function OpportunityDetailPageView({
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">{copy.organization}</p>
             </div>
             <h2 className="mt-5 text-4xl font-bold tracking-tight">{opportunity.organizationName}</h2>
-            <p className="mt-6 text-sm leading-7 text-zinc-700">{opportunity.organizationDescription}</p>
+            <ExpandableDetailText text={opportunity.organizationDescription} locale={locale} sourceUrl={opportunity.organizationWebsiteUrl ?? opportunity.sourceUrl} className="mt-6 text-sm leading-7 text-zinc-700" />
             {opportunity.organizationWebsiteUrl ? <a
               href={opportunity.organizationWebsiteUrl}
               target="_blank"
@@ -264,24 +262,32 @@ export function OpportunityDetailPageView({
             </a> : null}
           </article>
 
-          <TextList title={copy.risks} items={opportunity.riskNotes} empty={copy.notStated} />
+          <TextList title={copy.risks} items={opportunity.riskNotes} locale={locale} sourceUrl={opportunity.sourceUrl} empty={copy.notStated} />
         </div>
       </section>
     </div>
   );
 }
 
-function TextList({ title, items, empty }: { title: string; items: string[]; empty: string }) {
+function TextList({ title, items, empty, locale, sourceUrl }: { title: string; items: string[]; empty: string; locale: Locale; sourceUrl: string }) {
   return (
     <article className="border-t border-black/25 py-6">
       <h3 className="text-2xl font-bold">{title}</h3>
       {items.length ? (
         <ul className="mt-5">
-          {items.map((item) => (
-            <li key={item} className="border-t border-black/15 py-3 text-sm leading-7 text-zinc-700">
-              {item}
-            </li>
-          ))}
+          {items.map((item) => {
+            const detailSource = item.match(/^Additional detail source \(not independently verified\): (https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?)$/u)?.[1];
+            return (
+              <li key={item} className="border-t border-black/15 py-3 text-sm leading-7 text-zinc-700">
+                {detailSource ? (
+                  <a href={detailSource} target="_blank" rel="noreferrer" className="inline-flex flex-wrap items-center gap-1 underline underline-offset-4 [overflow-wrap:anywhere]">
+                    {locale === "zh" ? "补充信息来源" : "Supplementary information source"} · {new URL(detailSource).hostname}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                ) : <ExpandableDetailText text={item} locale={locale} sourceUrl={sourceUrl} />}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-5 text-sm text-zinc-600">{empty}</p>

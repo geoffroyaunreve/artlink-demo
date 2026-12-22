@@ -1,10 +1,8 @@
-import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
+import { CheckCircle2 } from "lucide-react";
 import { getOpportunityBySlug, projectMatches } from "@/data/mockData";
-import { FavoriteButton } from "@/components/FavoriteButton";
 import { PortfolioMatchFlow } from "@/components/PortfolioMatchFlow";
 import type { Locale } from "@/i18n/config";
-import { localizeHref } from "@/i18n/config";
 import { getLocalizedOpportunity, translateOpportunityTerm } from "@/legacy/opportunities/mockAdapter";
 
 export const metadata = {
@@ -21,24 +19,25 @@ const matchReasonsEn: Record<string, string[]> = {
 export function MatchesPageView({ locale }: { locale: Locale }) {
   const copy = locale === "en" ? {
     title: "My residency matches",
-    description: "A match is more than visual style. We consider medium, themes, career stage, budget, language, accommodation, deadlines and whether the application is realistically achievable.",
-    recommendations: "Recommended matches",
-    basedOn: "Based on your residency profile",
-    match: "Match",
-    detail: "Review this match",
+    description: "Explore the planned matching workflow. The example projects and scores on this page illustrate how recommendations could look.",
+    recommendations: "Example recommendations",
+    basedOn: "Illustrative project",
+    match: "Example score",
   } : {
     title: "我的驻留匹配",
-    description: "匹配分不是只看作品风格，而是同时评估媒介、主题、艺术家阶段、预算、语言、住宿、截止日期和申请材料可行性。",
-    recommendations: "匹配推荐",
-    basedOn: "基于你的匹配资料",
-    match: "匹配度",
-    detail: "查看匹配详情",
+    description: "了解计划中的匹配流程。下方项目和评分均为示例，用于展示未来的推荐形式。",
+    recommendations: "示例匹配推荐",
+    basedOn: "演示项目",
+    match: "示例评分",
   };
   return (
     <div>
       <section className="bg-[var(--color-clay)]">
         <div className="editorial-band-inner">
-          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+            {copy.title}
+            <DevelopmentStatus locale={locale} className="ml-3" />
+          </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
@@ -47,7 +46,7 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
 
       <PortfolioMatchFlow locale={locale} />
 
-      <section id="match-recommendations" className="scroll-mt-28 bg-[var(--tone-clay-soft)]">
+      <section id="match-recommendations" className="border-t border-black/15 scroll-mt-28 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.recommendations}</h2>
           <div className="mt-12 grid gap-x-10 gap-y-12 xl:grid-cols-2">
@@ -62,7 +61,7 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
 
               return (
                 <article key={match.opportunitySlug} className="relative border-t border-black/25 py-7">
-                  <div className="grid gap-5 pr-14 sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500">{copy.basedOn}</p>
                       <h3 className="mt-3 text-2xl font-bold">{displayOpportunity.title}</h3>
@@ -73,7 +72,6 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
                       <p className="mt-1 text-5xl font-bold tracking-tight">{match.score}%</p>
                     </div>
                   </div>
-                  <FavoriteButton slug={opportunity.slug} title={displayOpportunity.title} className="absolute right-0 top-5" locale={locale} />
 
                   <div className="mt-7 grid md:grid-cols-2">
                     {displayReasons.map((reason) => (
@@ -86,14 +84,10 @@ export function MatchesPageView({ locale }: { locale: Locale }) {
 
                   <div className="mt-5 flex flex-wrap gap-y-1">
                     {opportunity.trustTags.slice(0, 4).map((tag) => (
-                      <span key={tag} className="bg-[var(--color-sage)] px-3 py-1 text-xs font-bold text-zinc-800">{translateOpportunityTerm(tag, locale, "Information reviewed")}</span>
+                      <span key={tag} className="border border-black/15 px-3 py-1 text-xs font-bold text-zinc-800">{translateOpportunityTerm(tag, locale, "Information reviewed")}</span>
                     ))}
                   </div>
 
-                  <Link href={localizeHref(`/opportunities/${opportunity.slug}`, locale)} className="text-arrow-action mt-6 text-zinc-950">
-                    {copy.detail}
-                    <ArrowRight className="size-4" />
-                  </Link>
                 </article>
               );
             })}

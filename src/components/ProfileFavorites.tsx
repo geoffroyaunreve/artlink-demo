@@ -38,7 +38,7 @@ export function ProfileFavorites({ locale = "zh" }: { locale?: Locale }) {
   );
 
   return (
-    <section className="bg-[var(--color-paper)]">
+    <section className="border-t border-black/15 bg-white">
       <div className="editorial-band-inner">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

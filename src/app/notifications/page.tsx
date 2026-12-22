@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import {
   ArrowRight,
   CalendarClock,
@@ -55,16 +56,16 @@ export function NotificationsPageView({ locale }: { locale: Locale }) {
   const displayNotifications = locale === "en" ? notificationsEn : notifications;
   const copy = locale === "en" ? {
     title: "Notifications",
-    description: "Keep deadlines, material tasks, application progress and listing updates visible so important decisions do not disappear in the noise.",
+    description: "These sample messages illustrate future notifications about deadlines, materials, application progress and opportunity updates.",
     next: "What to do next",
-    nextDescription: "Based on your current reminders, prioritise English materials, the project proposal and applications with approaching deadlines.",
+    nextDescription: "In this example, the next tasks are English materials, the project proposal and applications with approaching deadlines.",
     materials: "Open materials assistant",
     applications: "View applications",
   } : {
     title: "消息通知",
-    description: "集中查看截止日期、材料准备、申请进度和驻留项目更新，避免重要申请节点被淹没。",
+    description: "以下为通知示例，展示未来如何整理截止日期、材料准备、申请进度和项目更新。",
     next: "下一步行动",
-    nextDescription: "根据当前提醒，优先处理英文材料、项目计划和即将截止的驻留申请。",
+    nextDescription: "在本示例中，下一步是准备英文材料、项目计划和即将截止的申请。",
     materials: "打开材料助手",
     applications: "查看申请清单",
   };
@@ -72,14 +73,17 @@ export function NotificationsPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-mist)]">
         <div className="editorial-band-inner">
-          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
+            {copy.title}
+            <DevelopmentStatus locale={locale} className="ml-3" />
+          </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
         </div>
       </section>
 
-      <section className="bg-[var(--tone-mist-soft)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <div className="border-t border-black/25">
             {displayNotifications.map((notification) => {
@@ -101,7 +105,7 @@ export function NotificationsPageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--tone-mist-deep)] text-[var(--color-ink)]">
+      <section className="border-t border-black/15 bg-white text-[var(--color-ink)]">
         <div className="editorial-band-inner">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.next}</h2>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-zinc-700">

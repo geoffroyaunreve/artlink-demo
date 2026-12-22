@@ -201,6 +201,7 @@ export function mockOpportunityToListItem(opportunity: Opportunity, locale: Loca
     status: opportunity.status === "reviewing" ? "closed" : opportunity.status,
     statusLabel: localized.statusLabel,
     deadlineDisplay: opportunity.deadline,
+    deadlineCompactDisplay: opportunity.deadline,
     deadlineRawText: opportunity.deadline,
     deadlinePrecision: "ambiguous",
     deadlineUncertaintyNote: locale === "en" ? "Prototype deadline" : "原型截止日期",

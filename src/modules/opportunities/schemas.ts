@@ -138,7 +138,7 @@ export const residencyProgramImportSchema = z.object({
   summaryEn: nonEmptyText,
   descriptionZh: nonEmptyText.nullable().default(null),
   descriptionEn: nonEmptyText,
-  categoryCode: z.enum(categoryCodes),
+  categoryCode: z.enum(categoryCodes).nullable(),
   regionCode: z.enum(regionCodes).nullable(),
   countryCode: countryCodeSchema.nullable(),
   cityZh: nonEmptyText.nullable(),

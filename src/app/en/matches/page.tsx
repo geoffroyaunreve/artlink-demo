@@ -3,7 +3,7 @@ import { MatchesPageView } from "@/app/matches/page";
 
 export const metadata: Metadata = {
   title: "My Matches | Residency Lab",
-  description: "Review artist residency matches based on your practice, career stage, budget, language and application readiness.",
+  description: "Explore illustrative residency recommendations while personal matching is in development.",
 };
 
 export default function EnglishMatchesPage() {

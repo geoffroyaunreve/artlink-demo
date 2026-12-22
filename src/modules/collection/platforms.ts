@@ -6,6 +6,21 @@ import { canonicalCollectionUrl, sourceNextPage } from "@/modules/collection/sou
 
 const usStates = new Set(("Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|District of Columbia").split("|"));
 
+// A supported, explicit CaFÉ deadline format. Other prose stays date-only;
+// neither the directory date nor a missing time is silently promoted to 23:59.
+export function creativeWestExactDeadline(body: string) {
+  const match = body.match(/\b(?:application deadline is|application deadline:)\s*(\d{1,2})\/(\d{1,2})\/(20\d{2}),?\s*11:59\s*pm\s+Pacific Time\b/iu);
+  if (!match) return null;
+  const date = `${match[3]}-${match[1].padStart(2, "0")}-${match[2].padStart(2, "0")}`;
+  if (!sourceDateOnly(date)) return null;
+  const timezone = "America/Los_Angeles";
+  const offset = new Intl.DateTimeFormat("en-US", { timeZone: timezone, timeZoneName: "longOffset" })
+    .formatToParts(new Date(`${date}T12:00:00Z`)).find((part) => part.type === "timeZoneName")?.value.replace("GMT", "");
+  if (!offset || !/^[+-]\d{2}:\d{2}$/u.test(offset)) return null;
+  return { rawText: match[0], date, precision: "exact_timestamp" as const,
+    at: new Date(`${date}T23:59:00${offset}`).toISOString(), timezone };
+}
+
 export function parseCreativeWestDirectory(html: string, pageUrl: string) {
   const $ = load(html);
   const links = $('main a[href^="/opportunity/"]');
@@ -51,13 +66,17 @@ export function parseCreativeWestArticle(html: string, entry: SourceEntry) {
   const preferred = apply.toArray().map((element) => $(element).attr("href")!).filter((url) => url.startsWith("https://"));
   const contactLinks = contact.find('a[href^="https://"]').toArray().map((element) => $(element).attr("href")!);
   main.find("script,style,iframe,form,svg,nav,header,footer").remove();
+  // Keep section boundaries when React renders adjacent headings and blocks.
+  main.find("h2,h3,p,li").each((_, element) => { $(element).before(" ").after(" "); });
+  const bodyText = cleanText(main.text()).slice(0, 20000);
+  const exactDeadline = creativeWestExactDeadline(bodyText);
   return sourceCandidate(entry, { title, kind: "open_call", ...(hostName ? { hostName } : {}),
     sourceLocationLabels: location ? [location] : [], destinationCountries: country ? [country] : [],
     // The public list renders dates before the detail's client-only date widget.
     // Preserve that evidence and its discovery URL instead of discarding it.
-    deadline: rawDeadline ? { rawText: rawDeadline, date: detailDate, precision: "date_only" } : entry.deadline ?? null,
+    deadline: exactDeadline ?? (rawDeadline ? { rawText: rawDeadline, date: detailDate, precision: "date_only" } : entry.deadline ?? null),
     officialLinkCandidates: [...new Set([...preferred, ...contactLinks])],
-    bodyText: cleanText(main.text()).slice(0, 20000),
+    bodyText,
     reviewFlags: detailDate && entry.deadline?.date && detailDate !== entry.deadline.date ? ["source_deadline_conflict"] : [] });
 }
 

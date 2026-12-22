@@ -1,0 +1,33 @@
+{
+  "kind": "checklist",
+  "zh": {
+    "title": "首次驻留如何控制成本",
+    "summary": "用一张清单估算出发前要付的钱，以及驻留期间还要自付的费用。",
+    "paragraphs": [
+      "从申请费和项目费开始，再算住宿、交通、保险和制作费用。把已确认的补贴与尚未确认的支持分开记。报销类支持也要看何时到账，以及是否需要自己先垫付。"
+    ],
+    "checklist": [
+      "申请费和项目费",
+      "住宿与工作室是否包含",
+      "交通、签证和保险",
+      "生活补贴与报销时间",
+      "设备、材料及作品运输",
+      "公共分享或最终展示的额外开支"
+    ]
+  },
+  "en": {
+    "title": "How to budget for a first residency",
+    "summary": "Estimate what you’ll pay upfront and what you’ll need to cover during the residency.",
+    "paragraphs": [
+      "Start with application and programme fees, then add housing, travel, insurance and production costs. Separate confirmed funding from support that is still unclear. Check when reimbursements arrive and what you’ll have to pay upfront."
+    ],
+    "checklist": [
+      "Application and programme fees",
+      "Accommodation and studio access",
+      "Travel, visas and insurance",
+      "Living stipend and reimbursement timing",
+      "Equipment, materials and shipping",
+      "Public presentation or exhibition costs"
+    ]
+  }
+}

@@ -25,6 +25,7 @@ const baseOpportunity: OpportunityListItem = {
   status: "open",
   statusLabel: "Open",
   deadlineDisplay: "September 30, 2026",
+  deadlineCompactDisplay: "30 Sept 2026",
   deadlineRawText: "September 30, 2026",
   deadlinePrecision: "date_only",
   deadlineUncertaintyNote: "Date only",
@@ -49,6 +50,13 @@ const baseOpportunity: OpportunityListItem = {
 };
 
 describe("opportunity filters", () => {
+  it("combines the independent discipline and programme-type dimensions", () => {
+    const multi = { ...baseOpportunity, disciplines: [{ code: "painting", label: "Painting" }, { code: "photography", label: "Photography" }] };
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "ecology", discipline: "photography" })).toHaveLength(1);
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "research", discipline: "photography" })).toHaveLength(0);
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, discipline: "dance" })).toHaveLength(0);
+    expect(buildOpportunityFacets([multi, multi]).disciplines.map((item) => item.code).sort()).toEqual(["painting", "photography"]);
+  });
   it("combines search, region and practical-condition filters", () => {
     const filters = {
       ...defaultOpportunityFilters,

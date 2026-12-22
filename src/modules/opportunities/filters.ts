@@ -3,6 +3,7 @@ import type { OpportunityFacets, OpportunityFilters, OpportunityListItem } from 
 export const defaultOpportunityFilters: OpportunityFilters = {
   query: "",
   category: "all",
+  discipline: "all",
   region: "all",
   country: "all",
   funding: "all",
@@ -23,6 +24,7 @@ export function filterOpportunities(items: OpportunityListItem[], filters: Oppor
   return items.filter((item) => (
     (!query || normalize(item.searchText).includes(query))
     && (filters.category === "all" || item.category.code === filters.category)
+    && (filters.discipline === "all" || item.disciplines.some((discipline) => discipline.code === filters.discipline))
     && (filters.region === "all" || item.region.code === filters.region)
     && (filters.country === "all" || item.countries.some((country) => country.code === filters.country))
     && (filters.funding === "all" || item.funding.code === filters.funding)
@@ -37,12 +39,14 @@ export function filterOpportunities(items: OpportunityListItem[], filters: Oppor
 
 function uniqueLabels(items: Array<{ code: string; label: string }>) {
   return Array.from(new Map(items.map((item) => [item.code, item])).values())
-    .sort((first, second) => first.label.localeCompare(second.label));
+    // Stable identifiers avoid server/browser ICU differences in Chinese collation.
+    .sort((first, second) => first.code < second.code ? -1 : first.code > second.code ? 1 : 0);
 }
 
 export function buildOpportunityFacets(items: OpportunityListItem[]): OpportunityFacets {
   return {
     categories: uniqueLabels(items.map((item) => item.category)),
+    disciplines: uniqueLabels(items.flatMap((item) => item.disciplines)),
     regions: uniqueLabels(items.map((item) => item.region)),
     countries: uniqueLabels(items.flatMap((item) => item.countries)),
     fundingTypes: uniqueLabels(items.map((item) => item.funding)),

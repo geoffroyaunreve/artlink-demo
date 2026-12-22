@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import { ArrowRight, WandSparkles } from "lucide-react";
 import { getOpportunityBySlug, materialGuides } from "@/data/mockData";
 import type { Locale } from "@/i18n/config";
@@ -25,7 +26,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
   const copy = locale === "en" ? {
     title: "Residency application materials",
     description: "Prepare your portfolio, artist statement, CV, project proposal, budget and references around the requirements of each residency.",
-    generated: "Preparation notes generated from the programme type and material requirements",
+    generated: "Illustrative preparation notes for a sample programme",
     advice: [
       "This is an ecology and research-led residency. Use the proposal to articulate your question, method and relationship to the local context.",
       "The programme includes a public sharing. Add relevant workshops, public projects or collaborative experience.",
@@ -36,7 +37,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
   } : {
     title: "驻留申请材料助手",
     description: "根据不同驻留项目的要求，提示你如何准备作品集、艺术家陈述、CV、项目计划、预算和推荐信。",
-    generated: "系统根据项目类型和材料要求生成准备建议",
+    generated: "演示项目的材料准备建议示例",
     advice: [
       "该项目偏生态与研究型驻留，请在 project proposal 中强调研究问题、方法和当地语境。",
       "该项目要求公共分享，请补充过往公共项目、工作坊或社区协作经验。",
@@ -50,7 +51,10 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
     <div>
       <section className="bg-[var(--color-sage)]">
         <div className="editorial-band-inner">
-          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+            {copy.title}
+            <DevelopmentStatus locale={locale} className="ml-3" />
+          </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
           </p>
@@ -58,7 +62,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
       </section>
 
       {exampleOpportunity ? (
-        <section className="border-t border-black/25 bg-[var(--color-sage)] text-[var(--color-ink)]">
+        <section className="border-t border-black/25 bg-white text-[var(--color-ink)]">
           <div className="editorial-band-inner">
             <div className="flex items-start gap-4">
               <WandSparkles className="mt-1 size-6 shrink-0" />
@@ -79,7 +83,7 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
         </section>
       ) : null}
 
-      <section className="bg-[var(--color-paper)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.library}</h2>
           <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">

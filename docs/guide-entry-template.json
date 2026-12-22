@@ -1,0 +1,13 @@
+{
+  "kind": "article",
+  "zh": {
+    "title": "中文标题",
+    "summary": "一两句话说明文章内容。",
+    "paragraphs": ["第一段。", "第二段。"]
+  },
+  "en": {
+    "title": "English title",
+    "summary": "Summarise the article in one or two sentences.",
+    "paragraphs": ["First paragraph.", "Second paragraph."]
+  }
+}

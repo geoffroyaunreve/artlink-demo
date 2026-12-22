@@ -1,5 +1,6 @@
 import { load } from "cheerio";
 import { collectionReviewFlags, suggestDimensions } from "@/modules/collection/classify";
+import { extractSourceDetails } from "@/modules/collection/details";
 import {
   canonicalSourceUrl,
   collectionItemSchema,
@@ -93,11 +94,15 @@ export function parseArticle(html: string, entry: SourceEntry): CollectionItem {
     // Aggregator datetime attributes often use a synthetic noon. Preserve only
     // the human-readable date; never assert that it is an official timestamp.
     deadline: rawDeadline ? { rawText: rawDeadline, date: sourceDateOnly(rawDeadline), precision: "date_only" as const } : null,
-    suggestions: suggestDimensions(title, sourceDisciplines),
+    suggestions: suggestDimensions(title, sourceDisciplines, text(content.html() ?? "").slice(0, 20000), sourceCategories, entry.sourceUrl),
     fundingType: "unknown" as const,
     applicationFeeStatus: "unknown" as const,
     accommodationStatus: "unknown" as const,
     acceptsInternational: null,
   };
-  return collectionItemSchema.parse({ ...item, reviewFlags: collectionReviewFlags(item) });
+  const closed = /The deadline for this call has now passed\./u.test($("main").text());
+  return collectionItemSchema.parse({ ...item,
+    details: extractSourceDetails(item.bodyText, item.sourceUrl),
+    reviewFlags: [...collectionReviewFlags(item), ...(closed ? ["source_call_closed"] : [])],
+  });
 }

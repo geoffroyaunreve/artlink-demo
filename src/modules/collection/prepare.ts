@@ -5,6 +5,8 @@ import { residencyDatasetSchema } from "@/modules/opportunities/schemas";
 import { getConservativeCloseAt } from "@/modules/opportunities/mapper";
 import { sourceDateOnly, type CollectionItem } from "@/modules/collection/schemas";
 import { collectionSourceForUrl, collectionSources } from "@/modules/collection/sources";
+import { sourceDetailValues } from "@/modules/collection/details";
+import { selectSuggestedCategory, suggestDimensions } from "@/modules/collection/classify";
 
 const countries: Record<string, [string, string]> = {
   Argentina: ["AR", "south_america"], Australia: ["AU", "oceania"], Austria: ["AT", "europe"], Belgium: ["BE", "europe"], Brazil: ["BR", "south_america"],
@@ -35,6 +37,13 @@ export const collectionOverridesSchema = z.record(z.string(), z.object({
   }).refine((value) => Boolean(value.at) === Boolean(value.timezone), "Exact deadline requires a timezone").optional(),
   noteZh: z.string().optional(),
   noteEn: z.string().optional(),
+  location: z.object({
+    cityZh: z.string().min(1), cityEn: z.string().min(1), countryCode: z.string().regex(/^[A-Z]{2}$/u),
+    latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
+    coordinateSourceUrl: z.url().refine((value) => value.startsWith("https://")),
+    sourceUrl: z.url().refine((value) => value.startsWith("https://")),
+    evidence: z.string().min(8), checkedOn: z.iso.date(),
+  }).optional(),
 }));
 export type CollectionOverrides = z.infer<typeof collectionOverridesSchema>;
 export type CollectionObservation = { item: CollectionItem; fetchedAt: string; contentHash: string };
@@ -44,7 +53,19 @@ export type ExistingCollectedOpportunity = {
   preparation_fingerprint: string | null;
   title_en?: string | null; application_url?: string | null; source_url?: string | null;
   deadline_date?: string | null; deadline_at?: string | null;
+  updated_at?: string;
+  risk_notes_en?: string[];
+  residency_programs?: { city_zh: string | null; city_en: string | null };
 };
+
+export function planSourceClosures(observations: CollectionObservation[], existing: ExistingCollectedOpportunity[]) {
+  return observations.filter(({ item }) => item.reviewFlags.includes("source_call_closed"))
+    .flatMap(({ item }) => {
+      const prior = existing.find((row) => row.collection_source_url === item.sourceUrl);
+      return prior?.publication_status === "published" && prior.verification_status === "source_listed" && prior.updated_at
+        ? [{ slug: prior.slug, sourceUrl: item.sourceUrl, updatedAt: prior.updated_at }] : [];
+    });
+}
 
 function comparableUrl(value: string) {
   const url = new URL(value);
@@ -70,7 +91,7 @@ export function prepareSourceListings(
   for (const observation of [...observations].sort((a, b) => a.item.sourceUrl.localeCompare(b.item.sourceUrl))) {
     const { item, fetchedAt, contentHash } = observation;
     const override = overrides[item.sourceUrl] ?? {};
-    const fingerprint = createHash("md5").update(JSON.stringify({ version: 1, contentHash, override })).digest("hex");
+    const fingerprint = createHash("md5").update(JSON.stringify({ version: 14, contentHash, override })).digest("hex");
     const title = override.titleEn ?? item.title;
     const source = collectionSourceForUrl(item.sourceUrl);
     const { name: sourceName, prefix } = collectionSources[source];
@@ -78,9 +99,14 @@ export function prepareSourceListings(
     if (item.kind === "program_profile") { hold("program_profile_not_open_call"); continue; }
     if (item.reviewFlags.includes("example_listing_not_a_real_call")) { hold("example_listing_not_a_real_call"); continue; }
     if (item.reviewFlags.includes("source_call_closed")) { hold("source_call_closed"); continue; }
+    if (item.reviewFlags.includes("new_institution_requires_review")) { hold("new_institution_requires_review"); continue; }
     if (item.reviewFlags.includes("source_detail_unavailable")) { hold("source_detail_unavailable"); continue; }
     if (override.editorialOpportunitySlug) { hold("editorial_managed"); continue; }
     const prior = existing.find((row) => row.collection_source_url === item.sourceUrl);
+    if (prior?.risk_notes_en?.some((note) => note.startsWith("Additional detail source (not independently verified): ")
+      && !(item.details ?? []).some(section => note === `Additional detail source (not independently verified): ${section.sourceUrl}`))) {
+      hold("linked_detail_refresh_incomplete"); continue;
+    }
     if (prior?.publication_status === "archived") { hold("archived_requires_explicit_reactivation"); continue; }
     if (prior?.verification_status === "verified") { hold("officially_checked_requires_editorial_update"); continue; }
     if (prior?.preparation_fingerprint === fingerprint) { hold("unchanged"); continue; }
@@ -92,24 +118,27 @@ export function prepareSourceListings(
       || /\b(?:technician|employment|staff vacancy)\b/iu.test(item.title)) {
       hold("not_a_direct_artist_residency"); continue;
     }
-    if (item.reviewFlags.includes("source_deadline_conflict") && !override.deadline) {
+    if ((item.reviewFlags.includes("source_deadline_conflict") || item.reviewFlags.includes("linked_deadline_conflict")) && !override.deadline) {
       hold("source_deadline_conflict_needs_review"); continue;
     }
     const openingDates = new Set([
       ...(item.applicationStartDate ? [item.applicationStartDate] : []),
       ...[...item.bodyText.matchAll(/\bapplications? (?:will )?opens?(?: on)?\s*:?\s*([A-Za-z]+\.?\s+\d{1,2},\s+\d{4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})/giu)]
         .flatMap((match) => { const date = sourceDateOnly(match[1]); return date ? [date] : []; }),
+      ...[...item.bodyText.matchAll(/\bapplication window for the (20\d{2}) [^.]{0,100}?will open on ([A-Za-z]+ \d{1,2}) and close\b/giu)]
+        .flatMap((match) => { const date = sourceDateOnly(`${match[2]}, ${match[1]}`); return date ? [date] : []; }),
     ]);
     if (openingDates.size > 1) { hold("source_opening_date_conflict_needs_review"); continue; }
     // Do not announce an open application while a date-only opening may still be
     // in the future in UTC-12. This does not assert an official opening timestamp.
-    if ([...openingDates].some((date) => now < new Date(`${date}T12:00:00Z`))) {
+    const applicationOpenAt = [...openingDates][0] ? `${[...openingDates][0]}T12:00:00Z` : null;
+    if (applicationOpenAt && now < new Date(applicationOpenAt) && !prior) {
       hold("application_not_started"); continue;
     }
     const deadline = override.deadline ?? item.deadline;
     if (!deadline?.date) { hold("deadline_needs_review"); continue; }
-    // Reuse the catalog's conservative UTC-12 date-only boundary.
-    const exact = override.deadline?.at;
+    // Use the same Beijing calendar boundary as the public catalog.
+    const exact = override.deadline ? override.deadline.at : item.deadline?.at;
     const closesAt = getConservativeCloseAt({ deadline_precision: exact ? "exact_timestamp" : "date_only",
       deadline_date: exact ? null : deadline.date, deadline_at: exact ?? null });
     if (!closesAt || now >= closesAt) {
@@ -145,6 +174,10 @@ export function prepareSourceListings(
     const organizationSlug = `${prefix}-${hostSlug || createHash("sha256").update(hostName).digest("hex").slice(0, 12)}`;
     const hostKey = comparableName(hostName);
     const countryCodes = destinations.map((name) => countries[name][0]);
+    const location = override.location;
+    if (location && (countryCodes.length !== 1 || countryCodes[0] !== location.countryCode)) {
+      hold("city_country_conflict_needs_review"); continue;
+    }
     const regions = [...new Set(destinations.map((name) => countries[name][1]))];
     const hosts = organizations.filter((row) => row.name_en && comparableName(row.name_en) === comparableName(hostName));
     if ((!prior && hosts.length) || hosts.length > 1 || hosts.some((row) => row.publication_status !== "published")
@@ -155,11 +188,12 @@ export function prepareSourceListings(
     for (const url of applicationKeys) batchCalls.add(`${url}|${deadline.date}`);
     // Publish factual source fields, not a copied article or invented translation.
     const summary = `Artist residency listed by ${sourceName}. Destination: ${destinations.join(", ")}.`;
-    const description = [summary, `Creative fields: ${item.sourceDisciplines.join(", ")}.`,
-      `Applicant types reported by source: ${item.applicantTypes.join(", ")}.`,
-      `Participation: ${item.mobility.join(", ")}.`,
+    const details = sourceDetailValues(item);
+    const suggestions = suggestDimensions(title, item.sourceDisciplines, item.bodyText, item.sourceCategories, item.sourceUrl);
+    const description = [details.overview ?? summary,
+      ...(item.sourceDisciplines.length ? [`Creative fields: ${item.sourceDisciplines.join(", ")}.`] : []),
       `Deadline reported by source: ${deadline.rawText}.`,
-      "Use the linked call for the full programme, financial support and eligibility conditions."].join("\n\n");
+      "The details below report application-related information from the source. Read the linked call for complete conditions."].join("\n\n");
     const dataset = residencyDatasetSchema.parse({ schemaVersion: 1, organizations: [{
       slug: organizationSlug, officialName: null, nameZh: null, nameEn: hostName,
       descriptionZh: null, descriptionEn: null, websiteUrl: null, countryCode: null,
@@ -169,32 +203,39 @@ export function prepareSourceListings(
         nameZh: null, nameEn: item.programName ?? title.replace(/\b20\d\d(?:[–-]20\d\d)?\b/gu, "").replace(/\s+/gu, " ").trim(),
         summaryZh: null, summaryEn: `Artist residency programme listed by ${sourceName}.`,
         descriptionZh: null, descriptionEn: "Programme details and application conditions are available in each linked call.",
-        categoryCode: item.suggestions.categories[0]?.code ?? "interdisciplinary",
+        categoryCode: selectSuggestedCategory(suggestions.categories),
         regionCode: regions.length === 1 ? regions[0] : null,
         countryCode: countryCodes.length === 1 ? countryCodes[0] : null,
-        cityZh: null, cityEn: null,
-        disciplineCodes: item.suggestions.disciplines.map((entry) => entry.code),
+        cityZh: location?.cityZh ?? prior?.residency_programs?.city_zh ?? null,
+        cityEn: location?.cityEn ?? prior?.residency_programs?.city_en ?? null,
+        ...(location ? { mapLocation: { latitude: location.latitude, longitude: location.longitude,
+          sourceUrl: location.coordinateSourceUrl } } : {}),
+        disciplineCodes: suggestions.disciplines.map((entry) => entry.code),
         mediumCodes: [], themeCodes: [], publicationStatus: "published",
         opportunities: [{
           slug, titleZh: null, titleEn: title,
+          applicationOpenAt,
           sourceSummaryEn: summary, sourceDescriptionEn: description,
           deadline: { type: "fixed", precision: exact ? "exact_timestamp" : "date_only",
-            date: exact ? null : deadline.date, at: exact ?? null, timezone: override.deadline?.timezone ?? null,
+            date: exact ? null : deadline.date, at: exact ?? null, timezone: (override.deadline ? override.deadline.timezone : item.deadline?.timezone) ?? null,
             rawText: deadline.rawText, sourceLanguage: "en",
             notesEn: override.deadline ? `Deadline evidence: ${override.deadline.evidenceUrl}` : null },
-          durationZh: null, durationEn: null, applicationUrl,
+          durationZh: null, durationEn: details.duration, applicationUrl,
           sourceName, sourceUrl: item.sourceUrl, sourceCheckedAt: null,
           verificationStatus: "source_listed", verifiedAt: null, publicationStatus: "published",
           sourceCollectedAt: fetchedAt, collectionSourceUrl: item.sourceUrl,
           collectionContentHash: contentHash, destinationCountryCodes: countryCodes,
           preparationFingerprint: fingerprint,
-          fundingType: "unknown", applicationFee: { status: "unknown" }, programFee: { status: "unknown" },
-          accommodationStatus: "unknown", studioStatus: "unknown", stipendStatus: "unknown", travelSupportStatus: "unknown",
-          costDetailsZh: null, costDetailsEn: null, supportDetailsZh: null, supportDetailsEn: null,
-          requirementsZh: [], requirementsEn: [], eligibilityZh: [], eligibilityEn: [],
+          fundingType: details.fundingType, applicationFee: details.applicationFee, programFee: details.programFee,
+          accommodationStatus: details.accommodationStatus, studioStatus: details.studioStatus,
+          stipendStatus: details.stipendStatus, travelSupportStatus: details.travelSupportStatus,
+          costDetailsZh: null, costDetailsEn: details.cost, supportDetailsZh: null, supportDetailsEn: details.support,
+          requirementsZh: [], requirementsEn: details.requirements, eligibilityZh: [], eligibilityEn: details.eligibility,
           riskNotesZh: override.noteZh ? [override.noteZh] : [],
-          riskNotesEn: override.noteEn ? [override.noteEn] : [],
-          applicationLanguages: [], acceptsInternational: null, acceptsStudents: null, suitableForEmergingArtists: null,
+          riskNotesEn: [...(override.noteEn ? [override.noteEn] : []),
+            ...details.evidenceUrls.filter((url) => url !== item.sourceUrl).map((url) => `Additional detail source (not independently verified): ${url}`)],
+          applicationLanguages: details.applicationLanguages, acceptsInternational: details.acceptsInternational,
+          acceptsStudents: details.acceptsStudents, suitableForEmergingArtists: details.suitableForEmergingArtists,
         }],
       }],
     }] });

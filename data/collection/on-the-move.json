@@ -58,5 +58,993 @@
       "timezone": "Europe/Rome",
       "evidenceUrl": "https://www.eccom.it/wonder-open-call-for-artists/"
     }
+  },
+  "https://on-the-move.org/news/mophradat-residency-buda-premiere-next-festival-2027-belgium": {
+    "location": {
+      "cityZh": "科特赖克",
+      "cityEn": "Kortrijk",
+      "countryCode": "BE",
+      "latitude": 50.82803,
+      "longitude": 3.26487,
+      "coordinateSourceUrl": "https://www.geonames.org/2794055/",
+      "sourceUrl": "https://on-the-move.org/news/mophradat-residency-buda-premiere-next-festival-2027-belgium",
+      "evidence": "t the conclusion of the residency. Kunstencentrum BUDA in Kortrijk is a space for performing arts, an art house cinema, and one of the largest wor",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/transforming-trash-artist-residence-open-call": {
+    "location": {
+      "cityZh": "罗切斯特",
+      "cityEn": "Rochester",
+      "countryCode": "US",
+      "latitude": 44.02163,
+      "longitude": -92.4699,
+      "coordinateSourceUrl": "https://www.geonames.org/5043473/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/transforming-trash-artist-residence-open-call",
+      "evidence": "rash Artist-in-Residence Program | Rochester, Minnesota The Transforming Trash Artist-in-Residence Program provides paid opportunities ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/open-art-studio-residency-carabanchel-accommodation-central-madrid": {
+    "location": {
+      "cityZh": "马德里",
+      "cityEn": "Madrid",
+      "countryCode": "ES",
+      "latitude": 40.4165,
+      "longitude": -3.70256,
+      "coordinateSourceUrl": "https://www.geonames.org/3117735/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/open-art-studio-residency-carabanchel-accommodation-central-madrid",
+      "evidence": " apply for our intensive one-month residency in Madrid, Spain. This self-funded opportunity is designed for independent creators or those sec",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/naples-botanical-garden-creative-residency": {
+    "location": {
+      "cityZh": "那不勒斯",
+      "cityEn": "Naples",
+      "countryCode": "US",
+      "latitude": 26.14234,
+      "longitude": -81.79596,
+      "coordinateSourceUrl": "https://www.geonames.org/4165565/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/naples-botanical-garden-creative-residency",
+      "evidence": "ram Creative Residency OrganizationNaples Botanical Garden Creative Residency Description: The Creative Residency at Naples Botanical Gard",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/2027-residency": {
+    "location": {
+      "cityZh": "雷德温",
+      "cityEn": "Red Wing",
+      "countryCode": "US",
+      "latitude": 44.56247,
+      "longitude": -92.5338,
+      "coordinateSourceUrl": "https://www.geonames.org/5042773/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/2027-residency",
+      "evidence": " The Anderson Center at Tower View in Red Wing, Minnesota invites emerging, mid-career, and established visual artists, writers, composer",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/sculpture-space-international-artist-residency-2028": {
+    "location": {
+      "cityZh": "尤蒂卡",
+      "cityEn": "Utica",
+      "countryCode": "US",
+      "latitude": 43.1009,
+      "longitude": -75.23266,
+      "coordinateSourceUrl": "https://www.geonames.org/5142056/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/sculpture-space-international-artist-residency-2028",
+      "evidence": "e Space is an international artist residency in Utica, New York, dedicated to contemporary sculpture and expanded artistic practices. One of th",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/fall-2027": {
+    "location": {
+      "cityZh": "阿默斯特",
+      "cityEn": "Amherst",
+      "countryCode": "US",
+      "latitude": 37.58514,
+      "longitude": -79.05141,
+      "coordinateSourceUrl": "https://www.geonames.org/4744326/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/fall-2027",
+      "evidence": "esidency program at Mt. San Angelo in Amherst, Virginia, hosts up to 360 writers, visual artists, and composers each year in residencie",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/residencies-painters-british-school-rome": {
+    "location": {
+      "cityZh": "罗马",
+      "cityEn": "Rome",
+      "countryCode": "IT",
+      "latitude": 41.89193,
+      "longitude": 12.51133,
+      "coordinateSourceUrl": "https://www.geonames.org/3169070/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/residencies-painters-british-school-rome",
+      "evidence": "rs residencies for painters at the British School at Rome, selected from an annual submission, open to UK and US citizens and residents. ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/2028-2029-spaces-open-call": {
+    "location": {
+      "cityZh": "克利夫兰",
+      "cityEn": "Cleveland",
+      "countryCode": "US",
+      "latitude": 41.4995,
+      "longitude": -81.69541,
+      "coordinateSourceUrl": "https://www.geonames.org/5150529/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/2028-2029-spaces-open-call",
+      "evidence": "projects for our galleries and the greater Cleveland community. Each season, SPACES selects one local artist from Northeast Ohio—defined as Cu",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/call-submissions-onview-artist-residency-program-june-sept-2027": {
+    "location": {
+      "cityZh": "萨凡纳",
+      "cityEn": "Savannah",
+      "countryCode": "US",
+      "latitude": 32.08354,
+      "longitude": -81.09983,
+      "coordinateSourceUrl": "https://www.geonames.org/4221552/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/call-submissions-onview-artist-residency-program-june-sept-2027",
+      "evidence": "ationArts Southeast Located in the heart of Savannah’s Starland District at ARTS Southeast, the fully-funded ON::View Artist Residen",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/prairie-ronde-artist-residency-summer-session-2027": {
+    "location": {
+      "cityZh": "维克斯堡",
+      "cityEn": "Vicksburg",
+      "countryCode": "US",
+      "latitude": 42.12005,
+      "longitude": -85.53278,
+      "coordinateSourceUrl": "https://www.geonames.org/5013252/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/prairie-ronde-artist-residency-summer-session-2027",
+      "evidence": " – 6week residency in the historic village of Vicksburg, Michigan. We offer a unique environment for our artists to develop their craft: the 420,",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/writers-artists-residency-san-miguel-de-allende-2027": {
+    "location": {
+      "cityZh": "圣米格尔德阿连德",
+      "cityEn": "San Miguel de Allende",
+      "countryCode": "MX",
+      "latitude": 20.91528,
+      "longitude": -100.74389,
+      "coordinateSourceUrl": "https://www.geonames.org/3985344/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/writers-artists-residency-san-miguel-de-allende-2027",
+      "evidence": "ram Writers & Artists Residency in San Miguel de Allende OrganizationComunidad Creativa Camino Al Arte A.C. Camino Al Arte is located in",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/end-year-your-time-dorland-mountain-arts-0": {
+    "location": {
+      "cityZh": "蒂梅丘拉",
+      "cityEn": "Temecula",
+      "countryCode": "US",
+      "latitude": 33.49364,
+      "longitude": -117.14836,
+      "coordinateSourceUrl": "https://www.geonames.org/5401395/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/end-year-your-time-dorland-mountain-arts-0",
+      "evidence": "atural setting. Dorland is located near Temecula Valley Wine Country, about 100 miles south of Los Angeles and sixty miles north of San",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/raro-barcelona-spring-residency-2027": {
+    "location": {
+      "cityZh": "巴塞罗那",
+      "cityEn": "Barcelona",
+      "countryCode": "ES",
+      "latitude": 41.38879,
+      "longitude": 2.15899,
+      "coordinateSourceUrl": "https://www.geonames.org/3128760/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/raro-barcelona-spring-residency-2027",
+      "evidence": "Associated Residency Program R.A.R.O. BARCELONA OrganizationR.A.R.O. Barcelona 🐝🌱 SPRING RESIDENCY PROGRAM 2027 - R.A.R.O. Barc",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/raro-barcelona-spring-2027-multi-residency-program": {
+    "location": {
+      "cityZh": "巴塞罗那",
+      "cityEn": "Barcelona",
+      "countryCode": "ES",
+      "latitude": 41.38879,
+      "longitude": 2.15899,
+      "coordinateSourceUrl": "https://www.geonames.org/3128760/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/raro-barcelona-spring-2027-multi-residency-program",
+      "evidence": "Associated Residency Program R.A.R.O. BARCELONA OrganizationR.A.R.O. Barcelona The key element in the Multi-Residency program i",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/patagonia-argentina-2027-1": {
+    "location": {
+      "cityZh": "圣卡洛斯德巴里洛切",
+      "cityEn": "San Carlos de Bariloche",
+      "countryCode": "AR",
+      "latitude": -41.14557,
+      "longitude": -71.30822,
+      "coordinateSourceUrl": "https://www.geonames.org/7647007/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/patagonia-argentina-2027-1",
+      "evidence": "the natural and human environment. Located in San Carlos de Bariloche, within the Parque Nacional Nahuel Huapi, the residency offers a base on the sh",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/international-program-expanded-photography-art-residency-china": {
+    "location": {
+      "cityZh": "重庆",
+      "cityEn": "Chongqing",
+      "countryCode": "CN",
+      "latitude": 29.56026,
+      "longitude": 106.55771,
+      "coordinateSourceUrl": "https://www.geonames.org/1814906/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/international-program-expanded-photography-art-residency-china",
+      "evidence": "t practices. In collaboration with OrganHaus (Chongqing, China), we present this specialized 6-month international program combining an online ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/special-air-program-book-project-trevelin-chubut-argentina": {
+    "location": {
+      "cityZh": "特雷韦林",
+      "cityEn": "Trevelin",
+      "countryCode": "AR",
+      "latitude": -43.0858,
+      "longitude": -71.46386,
+      "coordinateSourceUrl": "https://www.geonames.org/3833675/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/special-air-program-book-project-trevelin-chubut-argentina",
+      "evidence": "rees on the 259 Road. close to the historic village of Trevelin founded by Welsh immigrants and 15km from Futaleufú and the Chilean border. A n",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/expanded-photography-research-residency-japan-2027-2028": {
+    "location": {
+      "cityZh": "仓敷",
+      "cityEn": "Kurashiki",
+      "countryCode": "JP",
+      "latitude": 34.58333,
+      "longitude": 133.76667,
+      "coordinateSourceUrl": "https://www.geonames.org/1858311/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/expanded-photography-research-residency-japan-2027-2028",
+      "evidence": "oratory with a one-month immersive on-site research residency in Kurashiki, Japan. Phase 1 consists of a 12-month online laboratory featuring monthly theo",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/prairie-ronde-artist-residency-fall-session-2027": {
+    "location": {
+      "cityZh": "维克斯堡",
+      "cityEn": "Vicksburg",
+      "countryCode": "US",
+      "latitude": 42.12005,
+      "longitude": -85.53278,
+      "coordinateSourceUrl": "https://www.geonames.org/5013252/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/prairie-ronde-artist-residency-fall-session-2027",
+      "evidence": "– 6 week residency in the historic village of Vicksburg, Michigan. We offer a unique environment for our artists to develop their craft: the 420,",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/pigprints-assisted-and-intensive-printmaking-residencies-in-milan/": {
+    "location": {
+      "cityZh": "米兰",
+      "cityEn": "Milan",
+      "countryCode": "IT",
+      "latitude": 45.46427,
+      "longitude": 9.18951,
+      "coordinateSourceUrl": "https://www.geonames.org/3173435/",
+      "sourceUrl": "https://resartis.org/open-call/pigprints-assisted-and-intensive-printmaking-residencies-in-milan/",
+      "evidence": "nced printmakers an opportunity to live and work in Milan for a period of time that can go from a minimum of one week to a maximum of one",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/in-the-heart-of-venice-upstairs-a-cool-studio-apartment-downstairs-a-space-to-exhibit-and-sell-32/": {
+    "location": {
+      "cityZh": "威尼斯",
+      "cityEn": "Venice",
+      "countryCode": "IT",
+      "latitude": 45.43713,
+      "longitude": 12.33265,
+      "coordinateSourceUrl": "https://www.geonames.org/3164603/",
+      "sourceUrl": "https://resartis.org/open-call/in-the-heart-of-venice-upstairs-a-cool-studio-apartment-downstairs-a-space-to-exhibit-and-sell-32/",
+      "evidence": " prominent exhibition space in the historic Ghetto of Venice, a district rich in cultural heritage and authentic atmosphere as well as vibra",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-for-summer-residency-italy/": {
+    "location": {
+      "cityZh": "拉特拉",
+      "cityEn": "Latera",
+      "countryCode": "IT",
+      "latitude": 42.62922,
+      "longitude": 11.82922,
+      "coordinateSourceUrl": "https://www.geonames.org/3175068/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-for-summer-residency-italy/",
+      "evidence": "n a self-directed residency in the medieval village of Latera (Italy), in the beautiful and intriguing region of ‘La Tuscia Viterbese’, a reg",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-6th-residency-edition-r-a-r-o-bogota/": {
+    "location": {
+      "cityZh": "波哥大",
+      "cityEn": "Bogotá",
+      "countryCode": "CO",
+      "latitude": 4.60971,
+      "longitude": -74.08175,
+      "coordinateSourceUrl": "https://www.geonames.org/3688689/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-6th-residency-edition-r-a-r-o-bogota/",
+      "evidence": ", the program has also operated in Bogotá (Colombia), where it has received over 100 artists, curators, and researchers. ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/december-offer-special-artist-residencies-in-athens/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/december-offer-special-artist-residencies-in-athens/",
+      "evidence": "CELEBRATE THE WINTER HOLIDAYS IN ATHENS AND RECHARGE YOUR CREATIVE BATTERIES FOR A PROLIFIC 2027! CHOOSE YOUR DATES BET",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/march-2027-arraiolos-portugal/": {
+    "location": {
+      "cityZh": "阿拉约卢什",
+      "cityEn": "Arraiolos",
+      "countryCode": "PT",
+      "latitude": 38.72363,
+      "longitude": -7.98478,
+      "coordinateSourceUrl": "https://www.geonames.org/2271488/",
+      "sourceUrl": "https://resartis.org/open-call/march-2027-arraiolos-portugal/",
+      "evidence": "ABOUT Córtex Frontal is an artist residency in Arraiolos, in the Alentejo region of Portugal, running since 2016. We are now accepting a",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/music-residency-arraiolos-portugal-march-2027/": {
+    "location": {
+      "cityZh": "阿拉约卢什",
+      "cityEn": "Arraiolos",
+      "countryCode": "PT",
+      "latitude": 38.72363,
+      "longitude": -7.98478,
+      "coordinateSourceUrl": "https://www.geonames.org/2271488/",
+      "sourceUrl": "https://resartis.org/open-call/music-residency-arraiolos-portugal-march-2027/",
+      "evidence": "ogramme, running since 2016 in the town of Arraiolos, gives artists time and space to focus on their work, make new connections and ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/application-round-for-peripeteia-artist-residency-2/": {
+    "location": {
+      "cityZh": "塞伊奈约基",
+      "cityEn": "Seinäjoki",
+      "countryCode": "FI",
+      "latitude": 62.79446,
+      "longitude": 22.82822,
+      "coordinateSourceUrl": "https://www.geonames.org/637219/",
+      "sourceUrl": "https://resartis.org/open-call/application-round-for-peripeteia-artist-residency-2/",
+      "evidence": " former Piiri mental hospital area in Seinäjoki, Western Finland. Surrounded by parks and conservation areas, the residency pro",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-redsapata-artist-residencies-2027/": {
+    "location": {
+      "cityZh": "林茨",
+      "cityEn": "Linz",
+      "countryCode": "AT",
+      "latitude": 48.30639,
+      "longitude": 14.28611,
+      "coordinateSourceUrl": "https://www.geonames.org/2772400/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-redsapata-artist-residencies-2027/",
+      "evidence": " initiative and residency platform based in Linz, Austria, dedicated to contemporary dance, choreography and interdisciplinary performing",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/winter-weaving-residency/": {
+    "location": {
+      "cityZh": "霍耶",
+      "cityEn": "Højer",
+      "countryCode": "DK",
+      "latitude": 54.96344,
+      "longitude": 8.69853,
+      "coordinateSourceUrl": "https://www.geonames.org/2619951/",
+      "sourceUrl": "https://resartis.org/open-call/winter-weaving-residency/",
+      "evidence": "d weaving, located in the historic town of Højer in Southern Denmark, close to the Wadden Sea. We welcome self directed textile ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/zk-u-berlin-residency-open-call-deadline-dec-18-2026/": {
+    "location": {
+      "cityZh": "柏林",
+      "cityEn": "Berlin",
+      "countryCode": "DE",
+      "latitude": 52.52437,
+      "longitude": 13.41053,
+      "coordinateSourceUrl": "https://www.geonames.org/2950159/",
+      "sourceUrl": "https://resartis.org/open-call/zk-u-berlin-residency-open-call-deadline-dec-18-2026/",
+      "evidence": "starting from March 2027 onwards.  ZK/U Berlin Residency Open Call – Deadline: Dec 18, 2026 ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/express-print-residency-summer-barcelona-2026/": {
+    "location": {
+      "cityZh": "巴塞罗那",
+      "cityEn": "Barcelona",
+      "countryCode": "ES",
+      "latitude": 41.38879,
+      "longitude": 2.15899,
+      "coordinateSourceUrl": "https://www.geonames.org/3128760/",
+      "sourceUrl": "https://resartis.org/open-call/express-print-residency-summer-barcelona-2026/",
+      "evidence": "tunity and the right conditions to host international artists in Barcelona (Spain) with its Artists in Residence programme, offering its space formed by a",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/4-day-intensive-embroidery-residency-workshop-in-athens-2/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/4-day-intensive-embroidery-residency-workshop-in-athens-2/",
+      "evidence": "ek Embroidery Residency program in Athens with textile artist Loukia Richards addresses artists, designers, crafters, art",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/summer-2027-artist-residency-in-morocco-with-green-olive-art/": {
+    "location": {
+      "cityZh": "得土安",
+      "cityEn": "Tétouan",
+      "countryCode": "MA",
+      "latitude": 35.57845,
+      "longitude": -5.36837,
+      "coordinateSourceUrl": "https://www.geonames.org/2528910/",
+      "sourceUrl": "https://resartis.org/open-call/summer-2027-artist-residency-in-morocco-with-green-olive-art/",
+      "evidence": " is an international art studio in Tetouan, Morocco. We connect the creatives of the world with the rich culture and beauty of Moro",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/argo-self-directed-residency-22-march-16-april-2027/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/argo-self-directed-residency-22-march-16-april-2027/",
+      "evidence": "Argo is an artist residency in Athens that gives artists time and space to develop their practice in a social, suppor",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/air_mcube-international-artists-residency-2027-nepal/": {
+    "location": {
+      "cityZh": "勒利德布尔",
+      "cityEn": "Lalitpur",
+      "countryCode": "NP",
+      "latitude": 27.67658,
+      "longitude": 85.31417,
+      "coordinateSourceUrl": "https://www.geonames.org/1282931/",
+      "sourceUrl": "https://resartis.org/open-call/air_mcube-international-artists-residency-2027-nepal/",
+      "evidence": "tists Residency Program, hosted by Gallery Mcube in Lalitpur, Nepal, is one of the country’s pioneering international artist residency initi",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/hyogu-residency-learn-traditional-kakejiku-scroll-mounting-paper-framing-in-nara-japan-2027/": {
+    "location": {
+      "cityZh": "奈良",
+      "cityEn": "Nara",
+      "countryCode": "JP",
+      "latitude": 34.68505,
+      "longitude": 135.80485,
+      "coordinateSourceUrl": "https://www.geonames.org/1855612/",
+      "sourceUrl": "https://resartis.org/open-call/hyogu-residency-learn-traditional-kakejiku-scroll-mounting-paper-framing-in-nara-japan-2027/",
+      "evidence": "rips to immerse in local craft and Nara paper and ink making traditions. ＊Personal worktable in a fully equipped shared",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/kintsugi-residency-learn-urushi-based-traditional-kintsugi-maki-e-in-nara-japan-2027/": {
+    "location": {
+      "cityZh": "奈良",
+      "cityEn": "Nara",
+      "countryCode": "JP",
+      "latitude": 34.68505,
+      "longitude": 135.80485,
+      "coordinateSourceUrl": "https://www.geonames.org/1855612/",
+      "sourceUrl": "https://resartis.org/open-call/kintsugi-residency-learn-urushi-based-traditional-kintsugi-maki-e-in-nara-japan-2027/",
+      "evidence": "h-century cultural property in the heart of Nara City – the attractive ancient capital of Japan with rich history and craft heritage.",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-theatre-performance-residency-in-mexico-city/": {
+    "location": {
+      "cityZh": "墨西哥城",
+      "cityEn": "Mexico City",
+      "countryCode": "MX",
+      "latitude": 19.42847,
+      "longitude": -99.12766,
+      "coordinateSourceUrl": "https://www.geonames.org/3530597/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-theatre-performance-residency-in-mexico-city/",
+      "evidence": " theatre-makers to develop work in Mexico City. The residency offers time to write, rehearse and experiment, whether you are b",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/artist-in-residence-open-call-2026-prisma-estudio/": {
+    "location": {
+      "cityZh": "里斯本",
+      "cityEn": "Lisbon",
+      "countryCode": "PT",
+      "latitude": 38.72509,
+      "longitude": -9.1498,
+      "coordinateSourceUrl": "https://www.geonames.org/2267057/",
+      "sourceUrl": "https://resartis.org/open-call/artist-in-residence-open-call-2026-prisma-estudio/",
+      "evidence": "ion in the most diverse quarter of central Lisbon (Martim Moniz). Dedicated to the research, creation, and dissemination of the a",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/funchal-between-the-atlantic-and-the-mountains-an-artist-run-residency-for-creation-and-exchange/": {
+    "location": {
+      "cityZh": "丰沙尔",
+      "cityEn": "Funchal",
+      "countryCode": "PT",
+      "latitude": 32.66568,
+      "longitude": -16.92547,
+      "coordinateSourceUrl": "https://www.geonames.org/2267827/",
+      "sourceUrl": "https://resartis.org/open-call/funchal-between-the-atlantic-and-the-mountains-an-artist-run-residency-for-creation-and-exchange/",
+      "evidence": "even-bedroom house overlooking the Bay of Funchal, Escola Normal Madeira is a place to live, create and spend time with other art",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana-2/": {
+    "location": {
+      "cityZh": "瓦城",
+      "cityEn": "Wa",
+      "countryCode": "GH",
+      "latitude": 10.06069,
+      "longitude": -2.50192,
+      "coordinateSourceUrl": "https://www.geonames.org/2294206/",
+      "sourceUrl": "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana-2/",
+      "evidence": "idency is a 7-day artist residency based in Wa, Ghana, designed to foster artistic development, cultural exchange, and meaningful eng",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/2027-sankofa-cohort-1-hybrid-art-residency-denver-co-usa/": {
+    "location": {
+      "cityZh": "丹佛",
+      "cityEn": "Denver",
+      "countryCode": "US",
+      "latitude": 39.73915,
+      "longitude": -104.9847,
+      "coordinateSourceUrl": "https://www.geonames.org/5419384/",
+      "sourceUrl": "https://resartis.org/open-call/2027-sankofa-cohort-1-hybrid-art-residency-denver-co-usa/",
+      "evidence": "ation ceremony February 13-14,2027 in Denver, Colorado, USA, where artists gather to honor their growth, share work, and participate in com",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/invisible-cartographies-air-belgrade-serbia-2-funded-residencies-for-neurodivergent-artists-2027/": {
+    "location": {
+      "cityZh": "贝尔格莱德",
+      "cityEn": "Belgrade",
+      "countryCode": "RS",
+      "latitude": 44.80401,
+      "longitude": 20.46513,
+      "coordinateSourceUrl": "https://www.geonames.org/792680/",
+      "sourceUrl": "https://resartis.org/open-call/invisible-cartographies-air-belgrade-serbia-2-funded-residencies-for-neurodivergent-artists-2027/",
+      "evidence": "Please note: this residency takes place in Belgrade, Serbia, as part of the artist-in-residence programme of Invisible Cartographies, a Cre",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/repair-program-1-package-residency-coordinator-guided-stay/": {
+    "location": {
+      "cityZh": "松户",
+      "cityEn": "Matsudo",
+      "countryCode": "JP",
+      "latitude": 35.77995,
+      "longitude": 139.90144,
+      "coordinateSourceUrl": "https://www.geonames.org/1857553/",
+      "sourceUrl": "https://resartis.org/open-call/repair-program-1-package-residency-coordinator-guided-stay/",
+      "evidence": "n at a location of their choice in Matsudo. As the project uses film photography, image data will be delivered around Apri",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/argo-self-directed-residency-19-april-1-may-2027/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/argo-self-directed-residency-19-april-1-may-2027/",
+      "evidence": "Argo is an artist residency in Athens that gives artists time and space to develop their practice in a social, suppor",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/art-residency-summer-2027-mexico-city/": {
+    "location": {
+      "cityZh": "墨西哥城",
+      "cityEn": "Mexico City",
+      "countryCode": "MX",
+      "latitude": 19.42847,
+      "longitude": -99.12766,
+      "coordinateSourceUrl": "https://www.geonames.org/3530597/",
+      "sourceUrl": "https://resartis.org/open-call/art-residency-summer-2027-mexico-city/",
+      "evidence": "ín is an artist residency based in Mexico City, created to provide visual artists with the time, space, and support to develop",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-sumi-ink-art-residency-spring-session-march-2027/": {
+    "location": {
+      "cityZh": "奈良",
+      "cityEn": "Nara",
+      "countryCode": "JP",
+      "latitude": 34.68505,
+      "longitude": 135.80485,
+      "coordinateSourceUrl": "https://www.geonames.org/1855612/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-sumi-ink-art-residency-spring-session-march-2027/",
+      "evidence": "pment of individual artistic work. Nara is Japan’s centre of traditional sumi ink production, with a long history of br",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/argo-self-directed-residency-10-may-4-june-2027/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/argo-self-directed-residency-10-may-4-june-2027/",
+      "evidence": "Argo is an artist residency in Athens that gives artists time and space to develop their practice in a social, suppor",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana/": {
+    "location": {
+      "cityZh": "瓦城",
+      "cityEn": "Wa",
+      "countryCode": "GH",
+      "latitude": 10.06069,
+      "longitude": -2.50192,
+      "coordinateSourceUrl": "https://www.geonames.org/2294206/",
+      "sourceUrl": "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana/",
+      "evidence": "idency is a 7-day artist residency based in Wa, Ghana, designed to foster artistic development, cultural exchange, and meaningful eng",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-sumi-ink-art-residency-autumn-session-november-2027/": {
+    "location": {
+      "cityZh": "奈良",
+      "cityEn": "Nara",
+      "countryCode": "JP",
+      "latitude": 34.68505,
+      "longitude": 135.80485,
+      "coordinateSourceUrl": "https://www.geonames.org/1855612/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-sumi-ink-art-residency-autumn-session-november-2027/",
+      "evidence": "pment of individual artistic work. Nara is Japan’s centre of traditional sumi ink production, with a long history of br",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-cowork-artists-residency-no-accommodation/": {
+    "location": {
+      "cityZh": "里斯本",
+      "cityEn": "Lisbon",
+      "countryCode": "PT",
+      "latitude": 38.72509,
+      "longitude": -9.1498,
+      "coordinateSourceUrl": "https://www.geonames.org/2267057/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-cowork-artists-residency-no-accommodation/",
+      "evidence": " of Graça, against the backdrop of Lisbon. It is an independent space run by artists and curators that contemplates the v",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/open-call-residency-at-hangar-for-writers/": {
+    "location": {
+      "cityZh": "里斯本",
+      "cityEn": "Lisbon",
+      "countryCode": "PT",
+      "latitude": 38.72509,
+      "longitude": -9.1498,
+      "coordinateSourceUrl": "https://www.geonames.org/2267057/",
+      "sourceUrl": "https://resartis.org/open-call/open-call-residency-at-hangar-for-writers/",
+      "evidence": "o conduct research benefiting from Lisbon’s resources. The Residencies Program is firmly established in the Lisbon arts s",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/casa-lu-sur-visual-arts-and-writing-residencies-in-mexico-city-2027/": {
+    "location": {
+      "cityZh": "墨西哥城",
+      "cityEn": "Mexico City",
+      "countryCode": "MX",
+      "latitude": 19.42847,
+      "longitude": -99.12766,
+      "coordinateSourceUrl": "https://www.geonames.org/3530597/",
+      "sourceUrl": "https://resartis.org/open-call/casa-lu-sur-visual-arts-and-writing-residencies-in-mexico-city-2027/",
+      "evidence": " historic neighborhood in southern Mexico City. The house and studios are set among gardens, where a small group of residents ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/fall-2027-artist-residency-in-morocco-with-green-olive-arts/": {
+    "location": {
+      "cityZh": "得土安",
+      "cityEn": "Tétouan",
+      "countryCode": "MA",
+      "latitude": 35.57845,
+      "longitude": -5.36837,
+      "coordinateSourceUrl": "https://www.geonames.org/2528910/",
+      "sourceUrl": "https://resartis.org/open-call/fall-2027-artist-residency-in-morocco-with-green-olive-arts/",
+      "evidence": " is an international art studio in Tetouan, Morocco. We connect the creatives of the world with the rich culture and beauty of Moro",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/argo-self-directed-residency-21-june-3-july-2027/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/argo-self-directed-residency-21-june-3-july-2027/",
+      "evidence": "Argo is an artist residency in Athens that gives artists time and space to develop their practice in a social, suppor",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/argo-themed-residency-dadasummer/": {
+    "location": {
+      "cityZh": "雅典",
+      "cityEn": "Athens",
+      "countryCode": "GR",
+      "latitude": 37.98376,
+      "longitude": 23.72784,
+      "coordinateSourceUrl": "https://www.geonames.org/264371/",
+      "sourceUrl": "https://resartis.org/open-call/argo-themed-residency-dadasummer/",
+      "evidence": "! is a themed residency at Argo in Athens. July at Argo has a certain kookoo energy, so in 2027 we want to harness our ch",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/sankofa-hybrid-art-residency-5-weeks-virtual-6th-week-in-person-graduation-in-atlanta-georgia-usa/": {
+    "location": {
+      "cityZh": "亚特兰大",
+      "cityEn": "Atlanta",
+      "countryCode": "US",
+      "latitude": 33.749,
+      "longitude": -84.38798,
+      "coordinateSourceUrl": "https://www.geonames.org/4180439/",
+      "sourceUrl": "https://resartis.org/open-call/sankofa-hybrid-art-residency-5-weeks-virtual-6th-week-in-person-graduation-in-atlanta-georgia-usa/",
+      "evidence": "n overnight graduation ceremony in Atlanta, Georgia, where artists gather to honor their growth, share work, and participa",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/repair-program-2-flexible-residency-self-guided-stay/": {
+    "location": {
+      "cityZh": "松户",
+      "cityEn": "Matsudo",
+      "countryCode": "JP",
+      "latitude": 35.77995,
+      "longitude": 139.90144,
+      "coordinateSourceUrl": "https://www.geonames.org/1857553/",
+      "sourceUrl": "https://resartis.org/open-call/repair-program-2-flexible-residency-self-guided-stay/",
+      "evidence": " and sharing what they discover in Matsudo. Requirements for Resident Artists: Active involvement in the arts, including a",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/casa-lu-parque-visual-arts-residency-in-mexico-city-2027/": {
+    "location": {
+      "cityZh": "墨西哥城",
+      "cityEn": "Mexico City",
+      "countryCode": "MX",
+      "latitude": 19.42847,
+      "longitude": -99.12766,
+      "coordinateSourceUrl": "https://www.geonames.org/3530597/",
+      "sourceUrl": "https://resartis.org/open-call/casa-lu-parque-visual-arts-residency-in-mexico-city-2027/",
+      "evidence": "d 33 days developing their work in Mexico City. Each session brings together five to six artists. Residents have time for inde",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://air-j.info/en/program/sado-island-international-artist-residency/": {
+    "location": {
+      "cityZh": "佐渡",
+      "cityEn": "Sado",
+      "countryCode": "JP",
+      "latitude": 38.02496,
+      "longitude": 138.35931,
+      "coordinateSourceUrl": "https://www.geonames.org/6825492/",
+      "sourceUrl": "https://air-j.info/en/program/sado-island-international-artist-residency/",
+      "evidence": "dency location 53-1, Ryotsu Ebisu, Sado-shi, Niigata, Japan Residency period *Target period July 1, 2026 (Wednesday) to March 31, 2027 (Fri",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://air-j.info/en/program/6okken-residency-2027-terms-open-call/": {
+    "location": {
+      "cityZh": "富士河口湖",
+      "cityEn": "Fujikawaguchiko",
+      "countryCode": "JP",
+      "latitude": 35.48933,
+      "longitude": 138.68832,
+      "coordinateSourceUrl": "https://www.geonames.org/7281819/",
+      "sourceUrl": "https://air-j.info/en/program/6okken-residency-2027-terms-open-call/",
+      "evidence": "dency location 6okken, 1073 Oishi, Fujikawaguchiko, Minamitsuru District, Yamanashi 401-0305, Japan Residency period One term (four weeks) to t",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18454/CAFE": {
+    "location": {
+      "cityZh": "布雷门",
+      "cityEn": "Bremen",
+      "countryCode": "US",
+      "latitude": 44.00147,
+      "longitude": -69.42866,
+      "coordinateSourceUrl": "https://www.geonames.org/4959223/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18454/CAFE",
+      "evidence": "rtist Residency at Hog Island 2027 Bremen, Maine Entry Fee: $45 Contact Information National Audubon Society - Hog Island Camp C",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18393/CAFE": {
+    "location": {
+      "cityZh": "威尔顿",
+      "cityEn": "Wilton",
+      "countryCode": "US",
+      "latitude": 41.19537,
+      "longitude": -73.4379,
+      "coordinateSourceUrl": "https://www.geonames.org/4845871/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18393/CAFE",
+      "evidence": "r Farm Artist-In-Residence Program Wilton, Connecticut Entry Fee: $35 Contact Information Weir Farm National Historical Park Contact E",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18334/CAFE": {
+    "location": {
+      "cityZh": "塞巴斯托波尔",
+      "cityEn": "Sebastopol",
+      "countryCode": "US",
+      "latitude": 38.40214,
+      "longitude": -122.82388,
+      "coordinateSourceUrl": "https://www.geonames.org/5394165/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18334/CAFE",
+      "evidence": "st Accelerator Program Spring 2027 Sebastopol, California Entry Fee: $0 Contact Information Sebastopol Center for the Arts Contact Email:",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18609/CAFE": {
+    "location": {
+      "cityZh": "牛顿",
+      "cityEn": "Newton",
+      "countryCode": "US",
+      "latitude": 38.04668,
+      "longitude": -97.34504,
+      "coordinateSourceUrl": "https://www.geonames.org/4276248/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18609/CAFE",
+      "evidence": "es2027 Mother's Milk Art Residency Newton, Kansas Entry Fee: $25 Contact Information Mother's Milk Contact Email: info@mothersmil",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18380/CAFE": {
+    "location": {
+      "cityZh": "莫拉加",
+      "cityEn": "Moraga",
+      "countryCode": "US",
+      "latitude": 37.83493,
+      "longitude": -122.12969,
+      "coordinateSourceUrl": "https://www.geonames.org/5374671/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18380/CAFE",
+      "evidence": "sidenciesStoryboard Residency 2027 Moraga , California Entry Fee: $15 Contact Information Storyboard Writers Residency Contact Email: ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/18306/CAFE": {
+    "location": {
+      "cityZh": "星期五港",
+      "cityEn": "Friday Harbor",
+      "countryCode": "US",
+      "latitude": 48.53427,
+      "longitude": -123.01712,
+      "coordinateSourceUrl": "https://www.geonames.org/5795104/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/18306/CAFE",
+      "evidence": " Residencies at Alchemy Art Center Friday Harbor, Washington Entry Fee: $15 Contact Information Alchemy Art Center Contact Email: alchemyart",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://on-the-move.org/news/espacio-mnwal-residency-palestinian-artists-living-palestine-chile": {
+    "location": {
+      "cityZh": "圣地亚哥",
+      "cityEn": "Santiago",
+      "countryCode": "CL",
+      "latitude": -33.45694,
+      "longitude": -70.64827,
+      "coordinateSourceUrl": "https://www.geonames.org/3871336/",
+      "sourceUrl": "https://on-the-move.org/news/espacio-mnwal-residency-palestinian-artists-living-palestine-chile",
+      "evidence": "y for an artistic residency in the Patronato neighbourhood of Santiago, Chile, from 15 March – 15 April 2027. Espacio MNWAL is a contemporary art and ",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/back-basics-thematic-residency-program-finland-summer-2027": {
+    "location": {
+      "cityZh": "海门屈勒",
+      "cityEn": "Hämeenkyrö",
+      "countryCode": "FI",
+      "latitude": 61.63913,
+      "longitude": 23.19531,
+      "coordinateSourceUrl": "https://www.geonames.org/659184/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/back-basics-thematic-residency-program-finland-summer-2027",
+      "evidence": "ly / August / September 2027Where: Arteles Creative Center, Hämeenkyrö, Finland Deadline for applications: 7th January 2027 Back to Basics residency p",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://artistcommunities.org/directory/open-calls/art-academy-cincinnatis-artist-residence-summer-residency-program-open-call": {
+    "location": {
+      "cityZh": "辛辛那提",
+      "cityEn": "Cincinnati",
+      "countryCode": "US",
+      "latitude": 39.12711,
+      "longitude": -84.51439,
+      "coordinateSourceUrl": "https://www.geonames.org/4508722/",
+      "sourceUrl": "https://artistcommunities.org/directory/open-calls/art-academy-cincinnatis-artist-residence-summer-residency-program-open-call",
+      "evidence": "Associated Residency Program Art Academy of Cincinnati’s Artist-in-Residence Summer Residency Program OrganizationArt Academy of Cinci",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/printmaking-residencies-at-the-apr/": {
+    "location": {
+      "cityZh": "阿雷尼斯德蒙特",
+      "cityEn": "Arenys de Munt",
+      "countryCode": "ES",
+      "latitude": 41.61424,
+      "longitude": 2.53972,
+      "coordinateSourceUrl": "https://www.geonames.org/3129660/",
+      "sourceUrl": "https://resartis.org/open-call/printmaking-residencies-at-the-apr/",
+      "evidence": "io space for local artists. We are located in Arenys de Munt, close to Barcelona (Catalonia, Spain). Artists will be free to create their ow",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/back-to-basics-intensive-residency-program-in-finland-summer-2027/": {
+    "location": {
+      "cityZh": "海门屈勒",
+      "cityEn": "Hämeenkyrö",
+      "countryCode": "FI",
+      "latitude": 61.63913,
+      "longitude": 23.19531,
+      "coordinateSourceUrl": "https://www.geonames.org/659184/",
+      "sourceUrl": "https://resartis.org/open-call/back-to-basics-intensive-residency-program-in-finland-summer-2027/",
+      "evidence": "y / August / September 2027 Where: Arteles Creative Center, Hämeenkyrö, Finland Application deadline: 7 January 2027 Back to Basics is a multidiscipli",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana-cohort-2/": {
+    "location": {
+      "cityZh": "瓦城",
+      "cityEn": "Wa",
+      "countryCode": "GH",
+      "latitude": 10.06069,
+      "longitude": -2.50192,
+      "coordinateSourceUrl": "https://www.geonames.org/2294206/",
+      "sourceUrl": "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana-cohort-2/",
+      "evidence": "idency is a 7-day artist residency based in Wa, Ghana, designed to foster artistic development, cultural exchange, and meaningful eng",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://air-j.info/en/program/arcus-research-summer-2027/": {
+    "location": {
+      "cityZh": "守谷",
+      "cityEn": "Moriya",
+      "countryCode": "JP",
+      "latitude": 35.93333,
+      "longitude": 140.0,
+      "coordinateSourceUrl": "https://www.geonames.org/2111831/",
+      "sourceUrl": "https://air-j.info/en/program/arcus-research-summer-2027/",
+      "evidence": "l Building C, 2nd Floor 1342 Koya, Moriya, Ibaraki 302-0125, Japan Residency period One-month residency: 1 to 3 participants on ea",
+      "checkedOn": "2026-12-07"
+    }
+  },
+  "https://opportunities.wearecreativewest.org/opportunity/17146/CAFE": {
+    "location": {
+      "cityZh": "约书亚树",
+      "cityEn": "Joshua Tree",
+      "countryCode": "US",
+      "latitude": 34.13473,
+      "longitude": -116.31307,
+      "coordinateSourceUrl": "https://www.geonames.org/5361298/",
+      "sourceUrl": "https://opportunities.wearecreativewest.org/opportunity/17146/CAFE",
+      "evidence": "ghlands Artist Residency 2027-2028 Joshua Tree, California Entry Fee: $45 Contact Information Joshua Tree Highlands Artist Residency Conta",
+      "checkedOn": "2026-12-07"
+    }
   }
 }

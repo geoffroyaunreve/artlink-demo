@@ -76,9 +76,11 @@ export type OpportunityListItem = {
   mapLocation: MapLocation | null;
   location: string;
   disciplines: LocalizedLabel[];
+  focusedDiscipline?: LocalizedLabel | null;
   status: OpportunityStatus;
   statusLabel: string;
   deadlineDisplay: string;
+  deadlineCompactDisplay: string;
   deadlineRawText: string;
   deadlinePrecision: DeadlinePrecision;
   deadlineUncertaintyNote: string | null;
@@ -89,6 +91,8 @@ export type OpportunityListItem = {
   accommodation: LocalizedLabel;
   stipend: LocalizedLabel;
   applicationLanguages: LocalizedLabel[];
+  programmeLanguages?: LocalizedLabel[];
+  requiredSpokenLanguages?: LocalizedLabel[];
   acceptsInternational: boolean | null;
   acceptsStudents: boolean | null;
   suitableForEmergingArtists: boolean | null;
@@ -111,6 +115,9 @@ export type OpportunityDetail = OpportunityListItem & {
   supportDetails: string;
   requirements: string[];
   eligibility: string[];
+  internationalRestricted?: boolean;
+  studentRestricted?: boolean;
+  emergingRestricted?: boolean;
   riskNotes: string[];
   deadlineNotes: string | null;
   residencyStartOn: string | null;
@@ -122,10 +129,11 @@ export type OpportunityDetail = OpportunityListItem & {
 
 export type OpportunityFilters = {
   query: string;
-  category: CategoryCode | "all";
+  category: CategoryCode | "unclassified" | "all";
+  discipline: string;
   region: RegionCode | "all";
   country: string | "all";
-  funding: FundingType | "all";
+  funding: FundingType | "scholarship_available" | "mixed" | "all";
   verification: PublicVerificationStatus | "all";
   noApplicationFee: boolean;
   accommodationProvided: boolean;
@@ -136,6 +144,7 @@ export type OpportunityFilters = {
 
 export type OpportunityFacets = {
   categories: LocalizedLabel[];
+  disciplines: LocalizedLabel[];
   regions: LocalizedLabel[];
   countries: LocalizedLabel[];
   fundingTypes: LocalizedLabel[];

@@ -39,6 +39,12 @@ describe("residency source coverage", () => {
     expect(item.reviewFlags).toContain("source_deadline_conflict");
   });
 
+  it("preserves paragraph and list boundaries for flattened source instructions", () => {
+    const item = parseResArtisArticle(`<h1 class="entry-title">Test Residency</h1><article class="open_call"><div class="entry-content"><h3>Application information</h3><p>Submit a <strong>portfolio</strong>.</p><p>Submit CV.</p><h3>Fees and support</h3><p>The residency fee is <strong>500 EUR</strong>.</p></div></article>`, entry);
+    expect(item.bodyText).toContain("Submit a portfolio.\nSubmit CV.");
+    expect(item.details?.find((detail) => detail.kind === "requirements")?.text).toBe("Submit a portfolio. Submit CV.");
+  });
+
   it("reads only public ArtConnect residency fields and keeps visible time wording as source evidence", () => {
     const page = parseArtConnectDirectory(`<h1>Artist Residencies</h1><a href="/opportunity/AbC_123">Research Call</a>
       <a href="/opportunity/AbC_123">See more -&gt;</a><a rel="next" href="?page=2">Next</a>`, "https://www.artconnect.com/opportunities/residencies");

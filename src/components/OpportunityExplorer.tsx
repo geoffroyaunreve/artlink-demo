@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { InfoDisclosure } from "@/components/InfoDisclosure";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import type { Locale } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
@@ -44,6 +45,40 @@ export function OpportunityExplorer({
     () => filterOpportunities(opportunities, filters),
     [filters, opportunities],
   );
+  const catalogRef = useRef<HTMLDivElement>(null);
+
+  // Keep result order and pack each card into the first available column.
+  // Re-measure when content or column widths change, including after filtering.
+  useLayoutEffect(() => {
+    const catalog = catalogRef.current;
+    if (!catalog) return;
+    const cards = Array.from(catalog.querySelectorAll<HTMLElement>(":scope > article"));
+    const layout = () => {
+      const style = getComputedStyle(catalog);
+      const widths = style.gridTemplateColumns.split(" ").map(Number.parseFloat);
+      const columnGap = Number.parseFloat(style.columnGap);
+      const rowGap = Number.parseFloat(style.getPropertyValue("--catalog-row-gap"));
+      const bottoms = widths.map(() => 0);
+      const lefts = widths.map((_, index) => widths.slice(0, index).reduce((sum, width) => sum + width + columnGap, 0));
+      catalog.dataset.masonry = "true";
+      // Equal grid tracks let all cards be measured before positioning them.
+      for (const card of cards) card.style.width = `${widths[0]}px`;
+      const heights = cards.map((card) => card.getBoundingClientRect().height);
+      cards.forEach((card, index) => {
+        const column = bottoms.indexOf(Math.min(...bottoms));
+        card.style.left = `${lefts[column]}px`;
+        card.style.top = `${bottoms[column]}px`;
+        bottoms[column] += heights[index] + rowGap;
+      });
+      catalog.style.height = `${Math.max(...bottoms) - rowGap}px`;
+    };
+    layout();
+    const observer = new ResizeObserver(layout);
+    observer.observe(catalog);
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [filtered]);
+
   const booleanFilters: BooleanFilter[] = [
     { key: "noApplicationFee", label: copy.noApplicationFee },
     { key: "accommodationProvided", label: copy.accommodationProvided },
@@ -67,15 +102,14 @@ export function OpportunityExplorer({
     <div>
       <section className="bg-[var(--color-paper)]">
         <div className="editorial-band-inner !pb-8 lg:!pb-10">
-          <h1 className="max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
-            {copy.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-700">
-            {copy.description}
-          </p>
+          <InfoDisclosure description={copy.description} label={copy.catalogExplanation}>
+            <h1 className="max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
+              {copy.title}
+            </h1>
+          </InfoDisclosure>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,1fr))] xl:items-end">
-            <label className="relative block w-full md:col-span-2 xl:col-span-1">
+          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] xl:items-end">
+            <label className="relative block w-full">
               <Search className="pointer-events-none absolute left-0 top-1/2 size-4 -translate-y-1/2 text-zinc-700" />
               <input
                 value={filters.query}
@@ -91,6 +125,13 @@ export function OpportunityExplorer({
               allLabel={copy.all}
               options={facets.categories}
               onChange={(value) => updateFilter("category", value as OpportunityFilters["category"])}
+            />
+            <FilterSelect
+              label={copy.discipline}
+              value={filters.discipline}
+              allLabel={copy.all}
+              options={facets.disciplines}
+              onChange={(value) => updateFilter("discipline", value)}
             />
             <FilterSelect
               label={copy.region}
@@ -165,14 +206,14 @@ export function OpportunityExplorer({
           </div>
 
           {filtered.length ? (
-            <div className="mt-6 grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+            <div ref={catalogRef} className="opportunity-catalog-grid mt-6 grid grid-cols-2 items-start gap-x-2.5 sm:gap-x-6 min-[960px]:grid-cols-3 xl:grid-cols-4">
               {filtered.map((opportunity) => (
                 <OpportunityCard
                   key={opportunity.slug}
                   opportunity={opportunity}
                   compact
+                  responsiveCatalog
                   appearance="editorial"
-                  className="h-full"
                   locale={locale}
                 />
               ))}

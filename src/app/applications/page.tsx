@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import { applicationItems, getOpportunityBySlug } from "@/data/mockData";
 import { MaterialPreparationProgress, PreparationProgress } from "@/components/PreparationProgress";
 import type { Locale } from "@/i18n/config";
-import { localizeHref } from "@/i18n/config";
 import { getLocalizedOpportunity } from "@/legacy/opportunities/mockAdapter";
 
 export const metadata = {
@@ -69,18 +67,16 @@ const applicationEn: Record<string, { status: string; nextAction: string; materi
 export function ApplicationsPageView({ locale }: { locale: Locale }) {
   const copy = locale === "en" ? {
     title: "From finding a residency to submitting a stronger application",
-    description: "Manage shortlisted opportunities, materials, submissions and results in one place—without losing track of deadlines or required documents.",
-    progress: "Application progress",
+    description: "Preview how shortlisted opportunities, materials, submissions and results could be managed together. The records below are illustrative.",
+    progress: "Example application progress",
     next: "Next step:",
     deadline: "Deadline",
-    detail: "View residency details",
   } : {
     title: "从发现驻留，到完成申请",
-    description: "把驻留项目从收藏、材料准备、提交到等待结果统一管理，避免错过截止日期和关键材料。",
-    progress: "申请进度",
+    description: "预览从收藏、材料准备、提交到等待结果的管理流程。下方均为演示申请记录。",
+    progress: "申请进度示例",
     next: "下一步：",
     deadline: "截止",
-    detail: "查看驻留详情",
   };
   const localizedFlow = locale === "en" ? flowEn : flow;
   return (
@@ -89,6 +85,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
         <div className="editorial-band-inner">
           <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             {copy.title}
+            <DevelopmentStatus locale={locale} className="ml-3" />
           </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
             {copy.description}
@@ -96,7 +93,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="border-t border-black/25 bg-[var(--color-mist)]">
+      <section className="border-t border-black/25 bg-white">
         <div className="editorial-band-inner">
           <div className="grid border-t border-black/25 sm:grid-cols-2 lg:grid-cols-7">
             {localizedFlow.map((step, index) => (
@@ -109,7 +106,7 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--tone-mist-pale)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.progress}</h2>
 
@@ -150,10 +147,6 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
                     ))}
                   </div>
 
-                  <Link href={localizeHref(`/opportunities/${opportunity.slug}`, locale)} className="text-arrow-action mt-6 text-zinc-950">
-                    {copy.detail}
-                    <ArrowRight className="size-4" />
-                  </Link>
                 </article>
               );
             })}

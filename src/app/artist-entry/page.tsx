@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { WaitlistForm } from "@/components/WaitlistForm";
 import type { Locale } from "@/i18n/config";
 import { localizeHref } from "@/i18n/config";
 
@@ -23,36 +23,41 @@ const benefitsEn = [
 export function ArtistEntryPageView({ locale }: { locale: Locale }) {
   const copy = locale === "en" ? {
     title: "A residency application companion for emerging artists",
-    description: "From finding an opportunity to submitting the application, Residency Lab helps you understand conditions, calculate true costs, prepare materials and keep every deadline visible.",
+    description: "Explore the planned application tools and browse the live residency catalogue while personal matching is in development.",
     audience: "For artists preparing a residency application",
     audienceDescription: "Designed for art students, recent graduates, emerging artists and anyone approaching an international residency for the first time. The goal is not more links—it is a clearer decision about which opportunities deserve your time.",
     browse: "Browse residencies",
     materials: "Prepare materials",
-    beta: "Join private matching tests",
-    betaDescription: "Tell us about your practice, budget and languages to test residency matching, cost signals and material reminders first.",
+    beta: "Matching preview",
+    betaDescription: "Explore the sample workflow while account registration and portfolio analysis are being developed.",
+    preview: "View matching example",
   } : {
     title: "中国青年艺术家的驻留申请助手",
-    description: "从发现驻留，到完成申请。Residency Lab 驻留实验室帮助你理解项目条件、判断真实成本、准备申请材料，并跟进每一个截止日期。",
+    description: "浏览真实驻留目录，了解正在开发的个人匹配与申请辅助功能。",
     audience: "适合正在准备驻留申请的创作者",
     audienceDescription: "包括艺术学生、刚毕业创作者、青年艺术家和第一次申请海外驻留的人。重点不是收集更多链接，而是判断哪些驻留真正适合自己。",
     browse: "浏览驻留机会",
     materials: "准备申请材料",
-    beta: "加入驻留匹配内测",
-    betaDescription: "留下你的媒介、预算和语言情况，优先体验驻留匹配评分、成本判断和材料提醒。",
+    beta: "匹配功能预览",
+    betaDescription: "账号注册与作品集分析仍在开发中，目前可以查看匹配流程示例。",
+    preview: "查看匹配示例",
   };
   const displayBenefits = locale === "en" ? benefitsEn : benefits;
   return (
     <div>
       <section className="bg-[var(--color-charcoal)] text-white">
         <div className="editorial-band-inner">
-          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">{copy.title}</h1>
+          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+            {copy.title}
+            <DevelopmentStatus locale={locale} dark className="ml-3" />
+          </h1>
           <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-300">
             {copy.description}
           </p>
         </div>
       </section>
 
-      <section className="bg-[var(--color-sage)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <div className="grid border-t border-black/25 md:grid-cols-3">
             {displayBenefits.map((benefit, index) => (
@@ -68,10 +73,10 @@ export function ArtistEntryPageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--color-charcoal)] text-white">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.audience}</h2>
-          <p className="mt-5 max-w-3xl text-sm leading-7 text-zinc-300">
+          <p className="mt-5 max-w-3xl text-sm leading-7 text-zinc-700">
             {copy.audienceDescription}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-10">
@@ -81,16 +86,18 @@ export function ArtistEntryPageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--tone-charcoal-raised)] text-white">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.beta}</h2>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-zinc-300">
+            <p className="mt-5 max-w-xl text-sm leading-7 text-zinc-700">
               {copy.betaDescription}
             </p>
           </div>
-          <div className="border-t border-white/25 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <WaitlistForm compact locale={locale} />
+          <div className="border-t border-black/25 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <Link href={localizeHref("/matches", locale)} className="text-arrow-action">
+              {copy.preview}<ArrowRight className="size-4" />
+            </Link>
           </div>
         </div>
       </section>

@@ -1,0 +1,27 @@
+{
+  "kind": "checklist",
+  "zh": {
+    "title": "申请提交前检查清单",
+    "summary": "提交前最后核对资格、文件、截止时间和申请入口。",
+    "paragraphs": ["打开本届官方征集说明，逐项核对。遇到不清楚的要求，先联系主办方。"],
+    "checklist": [
+      "确认申请资格、驻留日期和到场要求",
+      "确认官方申请入口、截止时间和时区",
+      "按要求检查文件语言、格式、页数、大小和命名",
+      "重新打开作品集，并测试作品链接和访问密码",
+      "确认申请费用，提交后保存回执或确认邮件"
+    ]
+  },
+  "en": {
+    "title": "Before you submit an application",
+    "summary": "Check your eligibility, files, deadline and application link before submitting.",
+    "paragraphs": ["Open the official call for the current edition and work through the list. Ask the organiser about any unclear requirements."],
+    "checklist": [
+      "Check eligibility, residency dates and in-person commitments",
+      "Confirm the official application link, deadline and time zone",
+      "Check file language, format, page count, size and naming",
+      "Reopen your portfolio and test work links and access passwords",
+      "Check application fees and save the confirmation after submitting"
+    ]
+  }
+}

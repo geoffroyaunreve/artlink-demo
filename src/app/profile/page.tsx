@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import { ArrowRight, Bell, ClipboardList, Languages, MapPin, UserRound } from "lucide-react";
 import { applicationItems, getOpportunityBySlug } from "@/data/mockData";
-import { ProfileFavorites } from "@/components/ProfileFavorites";
 import type { Locale } from "@/i18n/config";
 import { localizeHref } from "@/i18n/config";
 import { getLocalizedOpportunity } from "@/legacy/opportunities/mockAdapter";
@@ -28,10 +28,10 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
     stageLabel: "Career stage",
     languageLabel: "Application languages",
     materialsLabel: "Materials status",
-    reminder: "Today’s reminders",
+    reminder: "Example reminders",
     reminderText: "Two material tasks need updates, and one residency closes in under two weeks.",
     notifications: "View notifications",
-    progress: "Application progress",
+    progress: "Example application progress",
     applications: "View applications",
     match: "Match",
     deadline: "Deadline",
@@ -45,10 +45,10 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
     stageLabel: "创作阶段",
     languageLabel: "申请语言",
     materialsLabel: "材料状态",
-    reminder: "今日提醒",
+    reminder: "提醒示例",
     reminderText: "2 个材料任务需要更新，1 个驻留项目距离截止日期不足两周。",
     notifications: "查看通知",
-    progress: "申请进度",
+    progress: "申请进度示例",
     applications: "查看申请清单",
     match: "匹配度",
     deadline: "截止",
@@ -71,7 +71,10 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
                 A
               </div>
               <div>
-                <h1 className="text-5xl font-bold tracking-tight text-zinc-950 sm:text-6xl">{profile.name}</h1>
+                <h1 className="text-5xl font-bold tracking-tight text-zinc-950 sm:text-6xl">
+                  {locale === "en" ? `Sample profile · ${profile.name}` : `个人主页示例 · ${profile.name}`}
+                  <DevelopmentStatus locale={locale} className="ml-3" />
+                </h1>
                 <p className="mt-4 flex items-center gap-2 text-sm text-zinc-600">
                   <MapPin className="size-4" />
                   {copy.location} · {copy.stage}
@@ -107,7 +110,7 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--color-mist)] text-[var(--color-ink)]">
+      <section className="border-t border-black/15 bg-white text-[var(--color-ink)]">
         <div className="editorial-band-inner grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
             <Bell className="size-6 text-zinc-700" />
@@ -123,13 +126,11 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <section className="bg-[var(--tone-mist-soft)]">
+      <section className="border-t border-black/15 bg-white">
         <div className="editorial-band-inner">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">{copy.progress}</h2>
-            </div>
-            <Link href={localizeHref("/applications", locale)} className="text-arrow-action hidden text-zinc-950 sm:inline-flex">
+          <div className="flex flex-col items-start gap-6">
+            <h2 className="text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl">{copy.progress}</h2>
+            <Link href={localizeHref("/applications", locale)} className="text-arrow-action text-zinc-950">
               {copy.applications}
               <ArrowRight className="size-4" />
             </Link>
@@ -143,7 +144,7 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
               const displayOpportunity = getLocalizedOpportunity(entry.opportunity, locale);
 
               return (
-                <Link key={entry.opportunity.slug} href={localizeHref(`/opportunities/${entry.opportunity.slug}`, locale)} className="border-t border-black/25 py-6">
+                <article key={entry.opportunity.slug} className="border-t border-black/25 py-6">
                   <div className="flex items-start justify-between gap-4">
                     <span className="bg-[var(--color-charcoal)] px-2.5 py-1 text-xs font-bold text-[var(--color-paper)]">{copy.statuses[index]}</span>
                     <div className="text-right">
@@ -153,14 +154,13 @@ export function ProfilePageView({ locale }: { locale: Locale }) {
                   </div>
                   <p className="mt-5 line-clamp-2 font-bold text-zinc-950">{displayOpportunity.title}</p>
                   <p className="mt-3 text-sm text-zinc-600">{displayOpportunity.location} · {copy.deadline} {entry.opportunity.deadline}</p>
-                </Link>
+                </article>
               );
             })}
           </div>
         </div>
       </section>
 
-      <ProfileFavorites locale={locale} />
     </div>
   );
 }

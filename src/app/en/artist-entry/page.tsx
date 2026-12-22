@@ -3,7 +3,7 @@ import { ArtistEntryPageView } from "@/app/artist-entry/page";
 
 export const metadata: Metadata = {
   title: "Start Matching | Residency Lab",
-  description: "Join private testing for residency matching, cost signals and application reminders.",
+  description: "Explore a preview of planned residency matching and application tools.",
 };
 
 export default function EnglishArtistEntryPage() {

@@ -15,7 +15,7 @@ export function createSourceReader(source: CollectionSource) {
       const pause = 750 - (Date.now() - lastReadAt);
       if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
       lastReadAt = Date.now();
-      if (["transartists", "creative_west", "e_flux", "culture360"].includes(source)) {
+      if (["transartists", "creative_west", "e_flux", "culture360", "banff_centre", "artistcalls"].includes(source)) {
         if (!page) {
           const { chromium } = await import("@playwright/test");
           browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -34,7 +34,12 @@ export function createSourceReader(source: CollectionSource) {
         if (source === "creative_west") {
           await page.waitForSelector(new URL(url).pathname === "/search" ? 'main a[href^="/opportunity/"]' : "main h2", { state: "attached", timeout: 20000 });
         }
-        assertSourcePage(source, page.url());
+        // Banff's public numbered program link redirects to its named program page.
+        const finalUrl = new URL(page.url());
+        const banffAlias = source === "banff_centre" && /^\/node\/\d+$/u.test(new URL(url).pathname)
+          && finalUrl.origin === new URL(url).origin && /^\/programs\/visual-arts\/[a-z0-9-]+$/u.test(finalUrl.pathname)
+          && !finalUrl.search && !finalUrl.hash;
+        if (!banffAlias) assertSourcePage(source, page.url());
         const html = await page.content();
         if (Buffer.byteLength(html) > 2_000_000) throw new Error("Source document exceeds 2 MB");
         return html;

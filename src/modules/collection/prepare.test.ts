@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collectionItemSchema } from "@/modules/collection/schemas";
-import { prepareSourceListings, type CollectionObservation } from "@/modules/collection/prepare";
+import { planSourceClosures, prepareSourceListings, type CollectionObservation } from "@/modules/collection/prepare";
 import { mapOpportunityListItem, type OpportunityCatalogRow } from "@/modules/opportunities/mapper";
 
 const observation: CollectionObservation = {
@@ -20,6 +20,31 @@ const observation: CollectionObservation = {
 };
 
 describe("source-listed preparation", () => {
+  it("publishes reviewed city coordinates without upgrading source verification and rejects a country mismatch", () => {
+    const location = { cityZh: "雅典", cityEn: "Athens", countryCode: "GR", latitude: 37.98376, longitude: 23.72784,
+      coordinateSourceUrl: "https://www.geonames.org/264371/athens.html", sourceUrl: observation.item.sourceUrl,
+      evidence: "An artist residency in Athens, Greece.", checkedOn: "2026-12-07" };
+    const call = { ...observation, item: { ...observation.item, destinationCountries: ["Greece"] } };
+    const result = prepareSourceListings([call], { [call.item.sourceUrl]: { location } }, [], new Date("2026-12-06T12:00:00Z"));
+    expect(result.drafts[0].residencyProgram.cityEn).toBe("Athens");
+    expect(result.drafts[0].residencyProgram.mapLocation?.longitude).toBe(23.72784);
+    expect(result.drafts[0].opportunity.verificationStatus).toBe("source_listed");
+    expect(result.drafts[0].opportunity.verifiedAt).toBeNull();
+    expect(prepareSourceListings([call], { [call.item.sourceUrl]: { location: { ...location, countryCode: "IT" } } }, [], new Date("2026-12-06T12:00:00Z"))
+      .held[0].reason).toBe("city_country_conflict_needs_review");
+  });
+
+  it("only plans closure of unchanged published source listings, never verified or archived records", () => {
+    const closed = { ...observation, item: { ...observation.item, reviewFlags: ["source_call_closed"] } };
+    const prior = { slug: "source-call", publication_status: "published", verification_status: "source_listed",
+      collection_source_url: observation.item.sourceUrl, collection_content_hash: observation.contentHash,
+      preparation_fingerprint: null, updated_at: "2026-12-06T10:00:00Z" };
+    expect(planSourceClosures([closed], [prior])).toEqual([{ slug: "source-call", sourceUrl: observation.item.sourceUrl, updatedAt: prior.updated_at }]);
+    expect(planSourceClosures([closed], [{ ...prior, verification_status: "verified" }])).toEqual([]);
+    expect(planSourceClosures([closed], [{ ...prior, publication_status: "archived" }])).toEqual([]);
+    expect(planSourceClosures([observation], [prior])).toEqual([]);
+    expect(prepareSourceListings([closed], {}, [], new Date("2026-12-06T12:00:00Z")).drafts).toEqual([]);
+  });
   it("prepares typed source evidence without inventing translations, money or location", () => {
     const result = prepareSourceListings([observation], {}, [], new Date("2026-12-06T12:00:00Z"));
     const draft = result.drafts[0];
@@ -30,13 +55,41 @@ describe("source-listed preparation", () => {
     expect(draft.opportunity.destinationCountryCodes).toEqual(["IT", "FR"]);
     expect(draft.residencyProgram.countryCode).toBeNull();
     expect(draft.residencyProgram.mapLocation).toBeUndefined();
+    expect(draft.residencyProgram.categoryCode).toBeNull();
     expect(draft.opportunity.fundingType).toBe("unknown");
     expect(draft.opportunity.sourceDescriptionEn).not.toContain(observation.item.bodyText);
   });
 
+  it("writes exact source fees and explicit support into the publication draft", () => {
+    const call = { ...observation, item: { ...observation.item,
+      bodyText: "Residency Fees 3240 US Dollar (USD) Application Fee 0 US Dollar (USD) Artist Stipend 0 US Dollar (USD) Fee Details The fee covers full accommodation. Studios/Special Equipment Shared Studios",
+    } };
+    const [draft] = prepareSourceListings([call], {}, [], new Date("2026-12-06T12:00:00Z")).drafts;
+    expect(draft.opportunity.programFee).toEqual({ status: "paid", amount: 3240, currency: "USD" });
+    expect(draft.opportunity.applicationFee).toEqual({ status: "free", amount: 0, currency: "USD" });
+    expect(draft.opportunity.accommodationStatus).toBe("provided");
+    expect(draft.opportunity.stipendStatus).toBe("not_provided");
+    expect(draft.opportunity.studioStatus).toBe("shared");
+    expect(draft.opportunity.fundingType).toBe("unknown");
+    expect(draft.opportunity.verificationStatus).toBe("source_listed");
+  });
+
+  it("persists source eligibility and explicit application languages as structured fields", () => {
+    const call = { ...observation, item: { ...observation.item,
+      bodyText: "Country of Residence Open to artists based anywhere in the world Stage of Career Any stage of career Application requirements Applicants must submit a portfolio and CV. Applications must be submitted in English.",
+    } };
+    const [draft] = prepareSourceListings([call], {}, [], new Date("2026-12-06T12:00:00Z")).drafts;
+    expect(draft.opportunity.acceptsInternational).toBe(true);
+    expect(draft.opportunity.suitableForEmergingArtists).toBe(true);
+    expect(draft.opportunity.acceptsStudents).toBeNull();
+    expect(draft.opportunity.applicationLanguages).toEqual(["en"]);
+    expect(draft.opportunity.requirementsEn.join(" ")).toContain("portfolio");
+    expect(draft.opportunity.verificationStatus).toBe("source_listed");
+  });
+
   it("preserves conservative closing and holds host calls, archived and unchanged records", () => {
-    expect(prepareSourceListings([observation], {}, [], new Date("2026-12-07T11:59:59Z")).drafts).toHaveLength(1);
-    expect(prepareSourceListings([observation], {}, [], new Date("2026-12-07T12:00:00Z")).held[0].reason).toBe("source_deadline_elapsed");
+    expect(prepareSourceListings([observation], {}, [], new Date("2026-12-06T15:59:59Z")).drafts).toHaveLength(1);
+    expect(prepareSourceListings([observation], {}, [], new Date("2026-12-06T16:00:00Z")).held[0].reason).toBe("source_deadline_elapsed");
     const prior = { slug: "existing", publication_status: "published", verification_status: "source_listed",
       collection_source_url: observation.item.sourceUrl, collection_content_hash: observation.contentHash,
       preparation_fingerprint: prepareSourceListings([observation], {}, [], new Date("2026-12-06T12:00:00Z")).drafts[0].opportunity.preparationFingerprint ?? null };
@@ -152,5 +205,18 @@ describe("source-listed preparation", () => {
     expect(result.held[0].reason).toBe("organization_requires_review");
     expect(prepareSourceListings([other, observation], {}, [], new Date("2026-12-06T12:00:00Z")).drafts)
       .toEqual(result.drafts);
+  });
+
+  it("corrects an existing listing with an explicit future application window without announcing it as open", () => {
+    const call = { ...observation, item: { ...observation.item,
+      bodyText: "The application window for the 2027 artist residency season will open on January 5 and close February 5, 2027.",
+      deadline: { date: "2027-02-05", rawText: "February 5, 2027", precision: "date_only" as const },
+    } };
+    const now = new Date("2026-12-07T12:00:00Z");
+    expect(prepareSourceListings([call], {}, [], now).held[0].reason).toBe("application_not_started");
+    const prior = { slug: "existing-residency", publication_status: "published", verification_status: "source_listed",
+      collection_source_url: call.item.sourceUrl, collection_content_hash: null, preparation_fingerprint: null };
+    expect(prepareSourceListings([call], {}, [prior], now).drafts[0].opportunity.applicationOpenAt)
+      .toBe("2027-01-05T12:00:00Z");
   });
 });

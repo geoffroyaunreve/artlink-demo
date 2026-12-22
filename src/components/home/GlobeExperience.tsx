@@ -3,11 +3,12 @@
 import dynamic from "next/dynamic";
 import { Hand } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Locale } from "@/i18n/config";
 import type { GlobeOpportunity } from "@/modules/opportunities/types";
 
 const GlobeScene = dynamic(() => import("@/components/home/GlobeScene"), { ssr: false });
 
-export function GlobeExperience({ markers }: { markers: GlobeOpportunity[] }) {
+export function GlobeExperience({ locale, markers }: { locale: Locale; markers: GlobeOpportunity[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -66,7 +67,7 @@ export function GlobeExperience({ markers }: { markers: GlobeOpportunity[] }) {
       }}
     >
       <div className="home-globe-fallback" aria-hidden="true" />
-      <GlobeScene markers={markers} onReady={handleReady} onUnavailable={handleUnavailable} onIntroComplete={handleIntroComplete} entered={entered} />
+      <GlobeScene locale={locale} markers={markers} onReady={handleReady} onUnavailable={handleUnavailable} onIntroComplete={handleIntroComplete} entered={entered} />
       {ready && revealComplete && introComplete && hintInView && !hintComplete ? (
         <div
           className="home-globe-drag-hint"

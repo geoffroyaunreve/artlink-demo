@@ -4,6 +4,14 @@ import { sourceDateOnly, type CollectionItem } from "@/modules/collection/schema
 
 export function cleanText(value: string) { return value.replace(/\s+/gu, " ").trim(); }
 
+// Maintain visible paragraph boundaries in collected evidence without splitting
+// inline markup (for example a bold fee amount or linked application form).
+export function blockText($: CheerioAPI, content: ReturnType<CheerioAPI>) {
+  content.find("br").after("\n");
+  content.find("p,li,h1,h2,h3,h4,h5,h6,dt,dd,th,td,.field__label,.field__item").before("\n").after("\n");
+  return content.text().split(/\n+/u).map(cleanText).filter(Boolean).join("\n");
+}
+
 export function dateEvidence(rawText: string): CollectionItem["deadline"] {
   return rawText ? { rawText, date: sourceDateOnly(rawText), precision: "date_only" } : null;
 }

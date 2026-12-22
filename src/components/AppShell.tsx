@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -14,26 +14,33 @@ import {
   type Locale,
 } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 
 type NavItem = {
   label: Record<Locale, string>;
   href: string;
+  inDevelopment?: boolean;
 };
 
 const topNav: NavItem[] = [
-  { label: { zh: "首页", en: "Home" }, href: "/" },
   { label: { zh: "驻留机会", en: "Residencies" }, href: "/opportunities" },
-  { label: { zh: "申请清单", en: "Applications" }, href: "/applications" },
+  { label: { zh: "我的匹配", en: "My Matches" }, href: "/matches", inDevelopment: true },
+  { label: { zh: "申请清单", en: "Applications" }, href: "/applications", inDevelopment: true },
 ];
 
 const extraNav: NavItem[] = [
-  { label: { zh: "我的匹配", en: "My Matches" }, href: "/matches" },
-  { label: { zh: "材料助手", en: "Application Materials" }, href: "/materials" },
+  { label: { zh: "材料助手", en: "Application Materials" }, href: "/materials", inDevelopment: true },
   { label: { zh: "驻留指南", en: "Residency Guide" }, href: "/guide" },
   { label: { zh: "关于 Residency Lab", en: "About Residency Lab" }, href: "/about" },
 ];
 
-const menuNav: NavItem[] = [...topNav, ...extraNav];
+const menuNav: NavItem[] = [
+  { label: { zh: "首页", en: "Home" }, href: "/" },
+  ...topNav,
+  ...extraNav,
+];
+
+const profileNav: NavItem = { label: { zh: "个人主页", en: "Profile" }, href: "/profile", inDevelopment: true };
 
 function isActive(pathname: string, href: string) {
   if (href === "/") {
@@ -108,7 +115,7 @@ function Logo({ dark, locale }: { dark: boolean; locale: Locale }) {
         )}
         aria-hidden="true"
       />
-      <span className="whitespace-nowrap text-[1.5rem] font-bold leading-none tracking-[-0.035em] sm:text-[1.875rem]">
+      <span className="truncate text-[1.5rem] font-bold leading-none tracking-[-0.035em] sm:text-[1.875rem]">
         Residency Lab
       </span>
     </Link>
@@ -123,13 +130,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isEditorialRoute = isEditorialPath(normalizedPathname);
   const shellTheme = getShellTheme(normalizedPathname);
+  const languageNav: NavItem = {
+    label: { zh: "Switch to English", en: "切换至中文" },
+    href: localizeHref(normalizedPathname, alternateLocale),
+  };
+  const alternateLanguage = alternateLocale === "en" ? "en" : "zh-CN";
+
+  function switchLanguage(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    const targetPath = localizeHref(window.location.pathname, alternateLocale);
+    window.location.assign(`${targetPath}${window.location.search}${window.location.hash}`);
+  }
 
   useEffect(() => {
     document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
   }, [locale]);
 
   return (
-    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
+    <div className="min-h-screen bg-white text-[var(--color-ink)]">
       <div>
         <header
           className={cn(
@@ -142,16 +160,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-shell-background={shellTheme.background}
           data-shell-tone={shellTheme.dark ? "dark" : "light"}
         >
-          <div className="flex min-h-[72px] items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:px-8">
+          <div className="relative flex min-h-[72px] items-center gap-2 px-4 sm:gap-4 sm:px-6 xl:px-8">
             <Logo dark={shellTheme.dark} locale={locale} />
 
-            <nav className="hidden items-center gap-6 text-lg font-semibold xl:flex">
+            <nav className="absolute left-[calc(25%+7.75rem)] top-1/2 hidden -translate-x-1/4 -translate-y-1/2 items-center gap-10 text-lg font-semibold lg:flex xl:left-[calc(25%+8rem)]" aria-label={locale === "en" ? "Main navigation" : "主导航"}>
               {topNav.map((item) => (
                 <Link
                   key={item.href}
                   href={localizeHref(item.href, locale)}
                   className={cn(
-                    "border-b py-2 transition",
+                    "relative border-b py-2 transition",
                     isActive(normalizedPathname, item.href)
                       ? shellTheme.dark
                         ? "border-[var(--color-paper)] text-[var(--color-paper)]"
@@ -162,38 +180,37 @@ export function AppShell({ children }: { children: ReactNode }) {
                   )}
                 >
                   {item.label[locale]}
+                  {item.inDevelopment ? (
+                    <DevelopmentStatus locale={locale} dark={shellTheme.dark} className="absolute top-full left-0 -mt-1.5" />
+                  ) : null}
                 </Link>
               ))}
             </nav>
 
-            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
               <Link
-                href={localizeHref(normalizedPathname, alternateLocale)}
-                onClick={(event) => {
-                  event.preventDefault();
-                  const targetPath = localizeHref(window.location.pathname, alternateLocale);
-                  window.location.assign(`${targetPath}${window.location.search}${window.location.hash}`);
-                }}
+                href={languageNav.href}
+                onClick={switchLanguage}
                 className={cn(
-                  "inline-flex h-12 min-w-8 items-center justify-center px-0.5 text-sm font-bold transition-opacity hover:opacity-60 sm:min-w-10 sm:px-1",
+                  "hidden h-12 min-w-10 items-center justify-center px-1 text-sm font-bold transition-opacity hover:opacity-60 sm:inline-flex",
                   shellTheme.dark ? "text-[var(--color-paper)]" : "text-[var(--color-ink)]",
                 )}
-                hrefLang={alternateLocale === "en" ? "en" : "zh-CN"}
-                lang={alternateLocale === "en" ? "en" : "zh-CN"}
-                aria-label={locale === "en" ? "切换至中文" : "Switch to English"}
+                hrefLang={alternateLanguage}
+                lang={alternateLanguage}
+                aria-label={languageNav.label[locale]}
               >
                 {getLanguageLabel(locale)}
               </Link>
               <Link
-                href={localizeHref("/profile", locale)}
+                href={localizeHref(profileNav.href, locale)}
                 className={cn(
-                  "flex size-12 items-center justify-center transition-opacity hover:opacity-60",
+                  "hidden size-12 items-center justify-center transition-opacity hover:opacity-60 sm:flex",
                   shellTheme.dark
                     ? "text-[var(--color-paper)]"
                     : "text-[var(--color-ink)]",
                 )}
-                aria-label={locale === "en" ? "Profile" : "个人主页"}
-                title={locale === "en" ? "Profile" : "个人主页"}
+                aria-label={profileNav.label[locale]}
+                title={profileNav.label[locale]}
               >
                 <UserRound className="size-6 stroke-[1.75]" aria-hidden="true" />
               </Link>
@@ -240,11 +257,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div
             data-menu-panel="true"
             className={cn(
-              "absolute left-0 right-0 top-full overflow-hidden border-b px-4 transition-all duration-300 ease-out sm:px-6 xl:px-8",
+              "absolute left-0 right-0 top-full border-b px-4 transition-all duration-300 ease-out sm:px-6 xl:px-8",
               shellTheme.dark ? "border-white/20" : "border-black/15",
               menuOpen
-                ? "pointer-events-auto max-h-[80vh] translate-y-0 opacity-100"
-                : "pointer-events-none max-h-0 -translate-y-3 opacity-0",
+                ? "pointer-events-auto max-h-[min(80dvh,calc(100dvh-73px))] translate-y-0 overflow-x-hidden overflow-y-auto opacity-100"
+                : "pointer-events-none max-h-0 -translate-y-3 overflow-hidden opacity-0",
             )}
             style={{
               backgroundColor: shellTheme.background,
@@ -253,18 +270,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <div className="relative py-5">
               <div className="flex w-full flex-col">
-                {menuNav.map((item, index) => {
-                  const active = isActive(normalizedPathname, item.href);
+                {[...menuNav, profileNav, languageNav].map((item, index) => {
+                  const switchesLanguage = item === languageNav;
+                  const active = !switchesLanguage && isActive(normalizedPathname, item.href);
 
                   return (
                     <Link
                       key={item.href}
-                      href={localizeHref(item.href, locale)}
-                      onClick={() => setMenuOpen(false)}
+                      href={switchesLanguage ? item.href : localizeHref(item.href, locale)}
+                      hrefLang={switchesLanguage ? alternateLanguage : undefined}
+                      lang={switchesLanguage ? alternateLanguage : undefined}
+                      onClick={switchesLanguage ? switchLanguage : () => setMenuOpen(false)}
                       tabIndex={menuOpen ? 0 : -1}
                       className={cn(
-                        "group/menu-item flex h-12 w-full items-center gap-3 border-b border-current/10 text-lg font-medium leading-none transition last:border-b-0 sm:text-xl",
-                        index < topNav.length ? "xl:hidden" : "",
+                        "group/menu-item flex min-h-12 w-full items-center gap-3 border-b border-current/10 py-1 text-lg font-medium leading-none transition last:border-b-0 sm:text-xl",
+                        (item === profileNav || switchesLanguage) && "sm:hidden",
+                        topNav.some((topItem) => topItem.href === item.href) ? "lg:hidden" : "",
                         menuOpen ? "menu-panel-item" : "opacity-0",
                         active
                           ? shellTheme.dark
@@ -282,7 +303,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <span className="absolute h-[1em] w-[1.1547em] bg-current [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
                       </span>
-                      {item.label[locale]}
+                      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        {item.label[locale]}
+                        {item.inDevelopment ? <DevelopmentStatus locale={locale} dark={shellTheme.dark} /> : null}
+                      </span>
                     </Link>
                   );
                 })}

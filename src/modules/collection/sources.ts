@@ -17,6 +17,11 @@ export const collectionSources = {
   residency_unlimited: { url: "https://residencyunlimited.org/open-calls/", name: "Residency Unlimited", prefix: "ru" },
   e_flux: { url: "https://www.e-flux.com/announcements", name: "e-flux", prefix: "eflux" },
   culture360: { url: "https://culture360.asef.org/opportunities/?category=Residencies&only_active=on", name: "ASEF culture360", prefix: "culture360" },
+  banff_centre: { url: "https://www.banffcentre.ca/visual-arts", name: "Banff Centre", prefix: "banff" },
+  hiap: { url: "https://www.hiap.fi/open-calls/", name: "HIAP", prefix: "hiap" },
+  tokas: { url: "https://www.tokyoartsandspace.jp/en/application/index.html", name: "Tokyo Arts and Space", prefix: "tokas" },
+  kyoto_art_center: { url: "https://www.kac.or.jp/en/open_call/", name: "Kyoto Art Center", prefix: "kac" },
+  artistcalls: { url: "https://www.artistcalls.com/opencalls", name: "Artistcalls", prefix: "artistcalls" },
 } satisfies Record<CollectionSource, { url: string; name: string; prefix: string }>;
 
 const detailPaths: Record<CollectionSource, RegExp> = {
@@ -36,6 +41,12 @@ const detailPaths: Record<CollectionSource, RegExp> = {
   residency_unlimited: /^\/programs\/[a-z0-9-]+\/?$/u,
   e_flux: /^\/announcements\/[1-9]\d*\/[a-z0-9-]+\/?$/u,
   culture360: /^\/opportunities\/[a-z0-9-]+\/?$/u,
+  banff_centre: /^\/node\/[1-9]\d*\/?$/u,
+  hiap: /^\/open-call\/[a-z0-9-]+\/?$/u,
+  tokas: /^\/en\/archive\/application\/20\d{2}\/\d{8}-\d+\.html$/u,
+  kyoto_art_center: /^\/en\/news\/\d{6,8}\/?$/u,
+  // Artistcalls currently offers outbound links only; no confirmed stable detail URL.
+  artistcalls: /(?!)/u,
 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
@@ -54,7 +65,7 @@ export function canonicalCollectionUrl(source: CollectionSource, value: string) 
   if (["air_j", "res_artis"].includes(source) && /[\/\\\u0000-\u001f]/u.test(decodeURIComponent(path.split("/").at(-1)!))) {
     throw new Error("Encoded path separator or control character rejected");
   }
-  const suffix = ["res_artis", "artquest", "air_j", "residency_unlimited", "culture360"].includes(source) ? "/" : "";
+  const suffix = ["res_artis", "artquest", "air_j", "residency_unlimited", "culture360", "hiap", "kyoto_art_center"].includes(source) ? "/" : "";
   return `${url.origin}${path.replace(/%[0-9a-f]{2}/giu, (match) => match.toUpperCase())}${suffix}`;
 }
 

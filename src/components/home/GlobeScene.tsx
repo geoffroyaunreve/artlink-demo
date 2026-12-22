@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import {
   AmbientLight,
   BackSide,
@@ -20,6 +22,7 @@ import {
   WebGLRenderer,
 } from "three";
 import type { CategoryCode, GlobeOpportunity } from "@/modules/opportunities/types";
+import type { Locale } from "@/i18n/config";
 import { facesGlobeCamera, labelBottomFade, labelPerspectiveScale, pointOnGlobe } from "@/components/home/globeGeometry";
 
 type ProjectedMarker = GlobeOpportunity & {
@@ -41,32 +44,71 @@ const categoryColors: Record<CategoryCode, string> = {
 };
 const MAX_PITCH = Math.PI / 3;
 const MIN_PITCH = -Math.PI / 3;
+const FULL_LABEL_QUERY = "(min-width: 1200px)";
 
 function markerColor(categoryCode: string) {
-  return categoryColors[categoryCode as CategoryCode] ?? "#829bd0";
+  return categoryColors[categoryCode as CategoryCode] ?? "#a5a89e";
 }
 
 export default function GlobeScene({
+  locale,
   markers,
   onReady,
   onUnavailable,
   onIntroComplete,
   entered,
 }: {
+  locale: Locale;
   markers: GlobeOpportunity[];
   onReady: () => void;
   onUnavailable: () => void;
   onIntroComplete: () => void;
   entered: boolean;
 }) {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
+  const selectionRef = useRef<HTMLElement>(null);
+  const pointerTypeRef = useRef("mouse");
+  const draggedRef = useRef(false);
+  const dismissedHoverRef = useRef<string | null>(null);
   const enteredRef = useRef(entered);
   const startIntroRef = useRef<(() => void) | null>(null);
   const [projected, setProjected] = useState<ProjectedMarker[]>([]);
+  const [fullLabels, setFullLabels] = useState(false);
+  const [selection, setSelection] = useState<{ slug: string; mode: "pointer" | "touch" } | null>(null);
+  const selectedMarker = projected.find((marker) => marker.slug === selection?.slug);
+  const copy = locale === "en"
+    ? { expand: "Preview", close: "Close preview", selected: "Selected residency opportunity" }
+    : { expand: "展开", close: "收起预览", selected: "选中的驻留机会" };
+
+  useEffect(() => {
+    if (!selection) return;
+    const close = () => setSelection(null);
+    const pointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node
+        && !sceneRef.current?.contains(event.target)
+        && !selectionRef.current?.contains(event.target)) close();
+    };
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        dismissedHoverRef.current = selection.slug;
+        close();
+      }
+    };
+    document.addEventListener("pointerdown", pointerDown);
+    document.addEventListener("keydown", keyDown);
+    if (selection.mode === "touch") window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      document.removeEventListener("pointerdown", pointerDown);
+      document.removeEventListener("keydown", keyDown);
+      window.removeEventListener("scroll", close);
+    };
+  }, [selection]);
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    const interaction = sceneRef.current;
+    if (!mount || !interaction) return;
     const fallback = mount.closest(".home-globe-experience")?.querySelector<HTMLElement>(".home-globe-fallback");
     if (!fallback) return;
 
@@ -123,12 +165,22 @@ export default function GlobeScene({
     let disposed = false;
     let introPlayed = false;
     const restingYaw = group.rotation.y;
+    const fullLabelMedia = window.matchMedia(FULL_LABEL_QUERY);
+    const labelHeights = new Map<string, number>();
 
     const render = () => {
       frame = 0;
       if (disposed || !inView) return;
       const { width, height } = mount.getBoundingClientRect();
       if (!width || !height) return;
+      const showFullLabels = fullLabelMedia.matches;
+      setFullLabels(showFullLabels);
+      if (showFullLabels && interaction.dataset.labelMode === "full") {
+        for (const label of interaction.querySelectorAll<HTMLElement>(".home-globe-label:not([hidden])")) {
+          const slug = label.dataset.globeLabel;
+          if (slug && !labelHeights.has(slug)) labelHeights.set(slug, label.offsetHeight);
+        }
+      }
 
       group.updateMatrixWorld(true);
       renderer.render(scene, camera);
@@ -147,16 +199,17 @@ export default function GlobeScene({
         const scale = labelPerspectiveScale(depth);
         const horizon = Math.min(1, depth / 0.24);
         const horizonFade = horizon * horizon * (3 - 2 * horizon);
-        const cardWidth = width < 640 ? 220 : 280;
-        const cardHeight = width < 640 ? 98 : 100;
+        const cardWidth = showFullLabels ? 280 : 132;
+        const cardHeight = showFullLabels ? labelHeights.get(marker.slug) ?? 160 : 31;
+        const cardBottom = showFullLabels ? 34 : 20;
         const cardLeft = screenX;
         const cardRight = cardLeft + cardWidth * scale;
-        const cardTop = screenY - (34 + cardHeight) * scale;
+        const cardTop = screenY - (cardBottom + cardHeight) * scale;
         // The card can remain visible after its surface point passes below the viewport.
         if (screenX < 0 || screenX > width || screenY < 0 || cardTop >= height) return [];
         const edgeDistance = Math.min(cardLeft, width - cardRight, cardTop, height - screenY);
         const edgeFade = Math.max(0.4, Math.min(1, (edgeDistance + 40) / 100));
-        const bottomFade = labelBottomFade(cardTop, height, (34 + cardHeight) * scale);
+        const bottomFade = labelBottomFade(cardTop, height, (cardBottom + cardHeight) * scale);
         return [{
           ...marker,
           x: screenX,
@@ -172,6 +225,11 @@ export default function GlobeScene({
     const scheduleRender = () => {
       if (!frame && !disposed) frame = window.requestAnimationFrame(render);
     };
+    const onLabelModeChange = () => {
+      setSelection(null);
+      scheduleRender();
+    };
+    fullLabelMedia.addEventListener("change", onLabelModeChange);
 
     startIntroRef.current = () => {
       if (introPlayed || !texture) return;
@@ -235,6 +293,7 @@ export default function GlobeScene({
     const drag = { id: -1, startX: 0, startY: 0, yaw: 0, pitch: 0, touch: false };
     const pointerDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest(".home-globe-label")) return;
       if (introFrame) {
         window.cancelAnimationFrame(introFrame);
         introFrame = 0;
@@ -247,14 +306,20 @@ export default function GlobeScene({
       drag.yaw = group.rotation.y;
       drag.pitch = group.rotation.x;
       drag.touch = event.pointerType === "touch";
-      mount.setPointerCapture(event.pointerId);
-      mount.dataset.dragging = "true";
+      draggedRef.current = false;
     };
     const pointerMove = (event: PointerEvent) => {
       if (event.pointerId !== drag.id) return;
       const deltaX = event.clientX - drag.startX;
       const deltaY = event.clientY - drag.startY;
       if (drag.touch && Math.abs(deltaY) > Math.abs(deltaX)) return;
+      if (!draggedRef.current && Math.hypot(deltaX, deltaY) < 6) return;
+      if (!draggedRef.current) {
+        draggedRef.current = true;
+        mount.setPointerCapture(event.pointerId);
+        mount.dataset.dragging = "true";
+        setSelection(null);
+      }
       group.rotation.y = drag.yaw + deltaX * 0.005;
       if (!drag.touch) {
         group.rotation.x = Math.min(MAX_PITCH, Math.max(MIN_PITCH, drag.pitch + deltaY * 0.003));
@@ -264,12 +329,18 @@ export default function GlobeScene({
     const pointerEnd = (event: PointerEvent) => {
       if (event.pointerId !== drag.id) return;
       drag.id = -1;
+      if (mount.hasPointerCapture(event.pointerId)) mount.releasePointerCapture(event.pointerId);
       mount.dataset.dragging = "false";
+      window.setTimeout(() => { draggedRef.current = false; }, 0);
     };
-    mount.addEventListener("pointerdown", pointerDown);
-    mount.addEventListener("pointermove", pointerMove);
-    mount.addEventListener("pointerup", pointerEnd);
-    mount.addEventListener("pointercancel", pointerEnd);
+    interaction.addEventListener("pointerdown", pointerDown);
+    interaction.addEventListener("pointermove", pointerMove);
+    interaction.addEventListener("pointerup", pointerEnd);
+    interaction.addEventListener("pointercancel", pointerEnd);
+    const clearSelection = (event: MouseEvent) => {
+      if (!(event.target instanceof Element && event.target.closest(".home-globe-marker"))) setSelection(null);
+    };
+    interaction.addEventListener("click", clearSelection);
 
     const loader = new TextureLoader();
     loader.load("/nasa-blue-marble-bathymetry.jpg", (loaded) => {
@@ -300,10 +371,12 @@ export default function GlobeScene({
       startIntroRef.current = null;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      mount.removeEventListener("pointerdown", pointerDown);
-      mount.removeEventListener("pointermove", pointerMove);
-      mount.removeEventListener("pointerup", pointerEnd);
-      mount.removeEventListener("pointercancel", pointerEnd);
+      fullLabelMedia.removeEventListener("change", onLabelModeChange);
+      interaction.removeEventListener("pointerdown", pointerDown);
+      interaction.removeEventListener("pointermove", pointerMove);
+      interaction.removeEventListener("pointerup", pointerEnd);
+      interaction.removeEventListener("pointercancel", pointerEnd);
+      interaction.removeEventListener("click", clearSelection);
       texture?.dispose();
       geometry.dispose();
       material.dispose();
@@ -319,16 +392,38 @@ export default function GlobeScene({
     if (entered) startIntroRef.current?.();
   }, [entered]);
 
+  const renderCard = (marker: ProjectedMarker) => (
+    <span className="home-globe-card">
+      <span className="home-globe-category-dot" title={marker.category.label} aria-label={marker.category.label} />
+      <span className="home-globe-card-copy">
+        <span className="home-globe-title">{marker.title}</span>
+        <small>{marker.city} · {marker.country}</small>
+      </span>
+    </span>
+  );
+
   return (
-    <div className="home-globe-scene">
+    <div ref={sceneRef} className="home-globe-scene" data-label-mode={fullLabels ? "full" : "compact"}>
       <div ref={mountRef} className="home-globe-interaction" aria-hidden="true" />
       <div className="home-globe-markers">
         {projected.map((marker) => {
           const color = markerColor(marker.category.code);
+          const expanded = selection?.slug === marker.slug;
           return (
             <div
               className="home-globe-marker"
               key={marker.slug}
+              data-expanded={expanded}
+              data-selection-mode={expanded ? selection.mode : undefined}
+              onPointerLeave={(event) => {
+                if (dismissedHoverRef.current === marker.slug) dismissedHoverRef.current = null;
+                if (event.pointerType === "mouse" && selection?.mode === "pointer" && expanded
+                  && !event.currentTarget.contains(document.activeElement)) setSelection(null);
+              }}
+              onBlur={(event) => {
+                if (expanded && selection?.mode === "pointer"
+                  && !event.currentTarget.contains(event.relatedTarget)) setSelection(null);
+              }}
               style={{
                 left: marker.x,
                 top: marker.y,
@@ -340,20 +435,54 @@ export default function GlobeScene({
             >
               <div className="home-globe-surface">
                 <span className="home-globe-anchor" aria-hidden="true" />
-                <Link className="home-globe-label" href={marker.href} data-globe-label={marker.slug}>
-                  <span className="home-globe-card">
-                    <span className="home-globe-category-dot" title={marker.category.label} aria-label={marker.category.label} />
-                    <span className="home-globe-card-copy">
-                      <span className="home-globe-title">{marker.title}</span>
-                      <small>{marker.city} · {marker.country}</small>
-                    </span>
-                  </span>
+                {!fullLabels && <button
+                  type="button"
+                  className="home-globe-tag"
+                  data-globe-tag={marker.slug}
+                  aria-label={`${copy.expand}：${marker.title}，${marker.city} · ${marker.country}`}
+                  aria-expanded={expanded}
+                  aria-controls={expanded ? `globe-details-${marker.slug}` : undefined}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse" && !draggedRef.current && dismissedHoverRef.current !== marker.slug) setSelection({ slug: marker.slug, mode: "pointer" });
+                  }}
+                  onPointerDown={(event) => { pointerTypeRef.current = event.pointerType; }}
+                  onFocus={(event) => {
+                    if (event.currentTarget.matches(":focus-visible")) setSelection({ slug: marker.slug, mode: "pointer" });
+                  }}
+                  onClick={(event) => {
+                    if (!draggedRef.current) setSelection({ slug: marker.slug, mode: event.detail !== 0 && pointerTypeRef.current !== "mouse" ? "touch" : "pointer" });
+                  }}
+                >
+                  <span className="home-globe-category-dot" title={marker.category.label} aria-hidden="true" />
+                  <span className="home-globe-tag-title">{marker.title}</span>
+                </button>}
+                <Link
+                  className="home-globe-label"
+                  href={marker.href}
+                  data-globe-label={marker.slug}
+                  id={expanded && selection?.mode === "pointer" ? `globe-details-${marker.slug}` : undefined}
+                  hidden={!fullLabels && (!expanded || selection?.mode !== "pointer")}
+                >
+                  {renderCard(marker)}
                 </Link>
               </div>
             </div>
           );
         })}
       </div>
+      {selection?.mode === "touch" && selectedMarker ? createPortal(
+        <aside
+          ref={selectionRef}
+          className="home-globe-selection"
+          id={`globe-details-${selectedMarker.slug}`}
+          aria-label={copy.selected}
+          style={{ "--marker-color": markerColor(selectedMarker.category.code) } as CSSProperties}
+        >
+          <button type="button" className="home-globe-selection-close" aria-label={copy.close} onClick={() => setSelection(null)}><X size={20} /></button>
+          <Link href={selectedMarker.href} className="home-globe-selected-link">{renderCard(selectedMarker)}</Link>
+        </aside>,
+        document.body,
+      ) : null}
     </div>
   );
 }

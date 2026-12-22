@@ -6,14 +6,23 @@ export const collectionSourceSchema = z.enum([
   "artist_communities_ongoing", "res_artis", "artconnect", "artrabbit", "artquest", "air_j", "china_residencies",
   "creative_west", "residency_unlimited",
   "e_flux", "culture360",
+  "banff_centre", "hiap", "tokas", "kyoto_art_center", "artistcalls",
 ]);
 export type CollectionSource = z.infer<typeof collectionSourceSchema>;
 
 const suggestionSchema = z.object({
   code: z.string().min(1),
   evidence: z.string().min(1),
-  method: z.enum(["source_field", "title_rule"]),
+  method: z.enum(["source_field", "title_rule", "body_rule"]),
 });
+
+export const sourceDetailSectionSchema = z.object({
+  kind: z.enum(["overview", "duration", "cost", "support", "requirements", "eligibility"]),
+  label: z.string().max(160),
+  text: z.string().trim().min(1).max(20000),
+  sourceUrl: z.url(),
+});
+export type SourceDetailSection = z.infer<typeof sourceDetailSectionSchema>;
 
 // An unverified collection item is deliberately NOT a catalog import draft.
 // Missing translations or facts must never be invented to satisfy that schema.
@@ -33,12 +42,17 @@ export const collectionItemSchema = z.object({
   applicantTypes: z.array(z.string()),
   mobility: z.array(z.string()),
   bodyText: z.string().max(20000),
+  details: z.array(sourceDetailSectionSchema).max(40).optional(),
   officialLinkCandidates: z.array(z.url()),
   deadline: z.object({
     rawText: z.string().min(1),
     date: z.iso.date().nullable(),
-    precision: z.enum(["date_only", "ambiguous", "not_applicable"]),
-  }).nullable(),
+    precision: z.enum(["date_only", "ambiguous", "not_applicable", "exact_timestamp"]),
+    at: z.iso.datetime({ offset: true }).optional(),
+    timezone: z.string().optional(),
+  }).refine((deadline) => deadline.precision === "exact_timestamp"
+    ? Boolean(deadline.at && deadline.timezone) : !deadline.at && !deadline.timezone,
+  "Exact deadlines require a timestamp and timezone; date-only deadlines cannot assert one").nullable(),
   suggestions: z.object({
     disciplines: z.array(suggestionSchema),
     categories: z.array(suggestionSchema.extend({ code: z.enum(categoryCodes) })),

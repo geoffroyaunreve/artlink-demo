@@ -51,6 +51,10 @@ pnpm db:push:dry-run
 当前架构、非 AI 自动采集目标及暂缓的 AI 辅助采集方向见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 多来源采集命令、生产私有收件区与分类边界见 [`docs/COLLECTION.md`](docs/COLLECTION.md)，实际覆盖与访问限制见 [`docs/COLLECTION_SOURCES.md`](docs/COLLECTION_SOURCES.md)。
 
+## 驻留指南
+
+在 `content/guide/` 新增一份中英文内容文件，网站会自动生成条目和详情页。模板、上传及预览步骤见[驻留指南发布说明](docs/GUIDE_PUBLISHING.md)。
+
 ## 构建检查
 
 ```bash

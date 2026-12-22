@@ -3,7 +3,7 @@ import { NotificationsPageView } from "@/app/notifications/page";
 
 export const metadata: Metadata = {
   title: "Notifications | Residency Lab",
-  description: "Keep residency deadlines, material tasks, application progress and programme updates visible.",
+  description: "Preview example deadline, materials and programme update notifications.",
 };
 
 export default function EnglishNotificationsPage() {

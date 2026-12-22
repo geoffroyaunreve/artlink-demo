@@ -2,6 +2,8 @@ import { load, type CheerioAPI } from "cheerio";
 import { collectionReviewFlags, suggestDimensions } from "@/modules/collection/classify";
 import { collectionItemSchema, sourceDateOnly, type CollectionItem, type SourceEntry } from "@/modules/collection/schemas";
 import { canonicalCollectionUrl, sourceNextPage } from "@/modules/collection/sources";
+import { blockText } from "@/modules/collection/parsing";
+import { extractSourceDetails } from "@/modules/collection/details";
 
 function clean(value: string) { return value.replace(/\s+/gu, " ").trim(); }
 function texts($: CheerioAPI, selector: string) {
@@ -27,7 +29,8 @@ export function sourceCandidate(entry: SourceEntry, values: Partial<CollectionIt
     accommodationStatus: "unknown" as const, acceptsInternational: null,
     ...values,
   };
-  return collectionItemSchema.parse({ ...item, suggestions: suggestDimensions(item.title, item.sourceDisciplines),
+  return collectionItemSchema.parse({ ...item, suggestions: suggestDimensions(item.title, item.sourceDisciplines, item.bodyText, item.sourceCategories, item.sourceUrl),
+    details: values.details ?? extractSourceDetails(item.bodyText, item.sourceUrl),
     reviewFlags: [...collectionReviewFlags(item), ...(entry.closed ? ["source_call_closed"] : []), ...(values.reviewFlags ?? [])] });
 }
 
@@ -62,7 +65,7 @@ export function parseAcaArticle(html: string, entry: SourceEntry) {
   return sourceCandidate(entry, {
     title, ...(hostName ? { hostName } : {}), ...(programName ? { programName } : {}),
     sourceDisciplines: texts($, "main .field--name-field-discipline .field__item"),
-    bodyText: clean(content.text()).slice(0, 20000),
+    bodyText: blockText($, content).slice(0, 20000),
     officialLinkCandidates: links($, "main .field--name-field-application-url a[href]", entry.sourceUrl),
     deadline: rawText ? { rawText, date: sourceDateOnly(rawText), precision: "date_only" } : null,
     reviewFlags: /\bSAMPLE\b/u.test(hostName) || /^Sample Open Call$/iu.test(title) ? ["example_listing_not_a_real_call"] : [],

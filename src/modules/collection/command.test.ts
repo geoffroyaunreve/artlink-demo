@@ -7,7 +7,7 @@ describe("collection command targets", () => {
   it("defaults to a preview of all registered entrances", () => {
     expect(parseCollectionArguments([])).toEqual({
       sources: ["on_the_move_rss", "on_the_move_directory", "artist_communities", "transartists", "nyfa",
-        "artist_communities_ongoing", "res_artis", "artconnect", "artrabbit", "artquest", "air_j", "china_residencies", "creative_west", "residency_unlimited", "e_flux", "culture360"], target: "preview", projectRef: undefined,
+        "artist_communities_ongoing", "res_artis", "artconnect", "artrabbit", "artquest", "air_j", "china_residencies", "creative_west", "residency_unlimited", "e_flux", "culture360", "banff_centre", "hiap", "tokas", "kyoto_art_center", "artistcalls"], target: "preview", projectRef: undefined,
     });
     expect(parseCollectionArguments(["--source", "on_the_move_directory", "--local"]).target).toBe("local");
   });
