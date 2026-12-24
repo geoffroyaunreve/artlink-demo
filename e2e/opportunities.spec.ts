@@ -134,7 +134,7 @@ test("catalog uses responsive masonry columns with content-sized cards and fixed
     await page.goto(`${prefix}/opportunities`);
     const cards = page.locator("main article");
     await expect(cards.first()).toBeVisible();
-    for (const [width, columns] of [[320, 2], [384, 2], [768, 2], [960, 3], [1280, 4]]) {
+    for (const [width, columns] of [[320, 2], [384, 2], [899, 2], [900, 3], [1159, 3], [1160, 4], [1280, 4]]) {
       await page.setViewportSize({ width, height: 844 });
       await expect.poll(() => cards.first().evaluate((card) => {
         const grid = card.parentElement!;
