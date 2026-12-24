@@ -181,7 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 >
                   {item.label[locale]}
                   {item.inDevelopment ? (
-                    <DevelopmentStatus locale={locale} dark={shellTheme.dark} className="absolute top-full left-0 -mt-1.5" />
+                    <DevelopmentStatus locale={locale} dark={shellTheme.dark} className="absolute -top-2 left-0 text-[10px] leading-3" />
                   ) : null}
                 </Link>
               ))}
