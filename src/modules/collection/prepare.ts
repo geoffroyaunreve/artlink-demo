@@ -6,6 +6,7 @@ import { getConservativeCloseAt } from "@/modules/opportunities/mapper";
 import { sourceDateOnly, type CollectionItem } from "@/modules/collection/schemas";
 import { collectionSourceForUrl, collectionSources } from "@/modules/collection/sources";
 import { sourceDetailValues } from "@/modules/collection/details";
+import { extractOpportunityContacts, withOpportunityContactLines } from "@/modules/collection/contacts";
 import { selectSuggestedCategory, suggestDimensions } from "@/modules/collection/classify";
 
 const countries: Record<string, [string, string]> = {
@@ -37,6 +38,9 @@ export const collectionOverridesSchema = z.record(z.string(), z.object({
   }).refine((value) => Boolean(value.at) === Boolean(value.timezone), "Exact deadline requires a timezone").optional(),
   noteZh: z.string().optional(),
   noteEn: z.string().optional(),
+  requirementsEn: z.array(z.string().min(1)).optional(),
+  costEn: z.string().min(1).optional(),
+  programFeeWaived: z.literal(true).optional(),
   location: z.object({
     cityZh: z.string().min(1), cityEn: z.string().min(1), countryCode: z.string().regex(/^[A-Z]{2}$/u),
     latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180),
@@ -91,7 +95,11 @@ export function prepareSourceListings(
   for (const observation of [...observations].sort((a, b) => a.item.sourceUrl.localeCompare(b.item.sourceUrl))) {
     const { item, fetchedAt, contentHash } = observation;
     const override = overrides[item.sourceUrl] ?? {};
-    const fingerprint = createHash("md5").update(JSON.stringify({ version: 14, contentHash, override })).digest("hex");
+    const contacts = extractOpportunityContacts([item.bodyText, ...(item.details ?? []).map(section => `${section.label}: ${section.text}`)], item.sourceUrl);
+    const fingerprint = createHash("md5").update(JSON.stringify({
+      version: 17, contentHash, override,
+      ...(contacts.emails.length || contacts.phones.length ? { contacts } : {}),
+    })).digest("hex");
     const title = override.titleEn ?? item.title;
     const source = collectionSourceForUrl(item.sourceUrl);
     const { name: sourceName, prefix } = collectionSources[source];
@@ -147,13 +155,15 @@ export function prepareSourceListings(
     const applicationUrl = override.applicationUrl ?? item.officialLinkCandidates.find((url) => url.startsWith("https://"));
     const applicationKeys = [...item.officialLinkCandidates, ...(applicationUrl ? [applicationUrl] : [])].map(comparableUrl);
     const titleKey = `${comparableName(title)}|${deadline.date}`;
-    const duplicate = existing.some((row) => row.slug !== prior?.slug && (
-      row.source_url === item.sourceUrl || (deadline.date === (row.deadline_date ?? row.deadline_at?.slice(0, 10)) && (
-        (row.title_en && comparableName(row.title_en) === comparableName(title))
-        || (row.application_url && applicationKeys.includes(comparableUrl(row.application_url)))
-        || (row.source_url && applicationKeys.includes(comparableUrl(row.source_url)))
-      ))
-    ));
+    const duplicate = existing.some((row) => row.slug !== prior?.slug
+      && !(prior && row.publication_status === "archived" && row.collection_source_url
+        && overrides[row.collection_source_url]?.editorialOpportunitySlug === prior.slug)
+      && (row.source_url === item.sourceUrl
+        || (deadline.date === (row.deadline_date ?? row.deadline_at?.slice(0, 10)) && (
+          (row.title_en && comparableName(row.title_en) === comparableName(title))
+          || (row.application_url && applicationKeys.includes(comparableUrl(row.application_url)))
+          || (row.source_url && applicationKeys.includes(comparableUrl(row.source_url)))
+        ))));
     if (duplicate || batchCalls.has(titleKey) || applicationKeys.some((url) => batchCalls.has(`${url}|${deadline.date}`))) {
       hold("possible_cross_source_duplicate_requires_review"); continue;
     }
@@ -192,7 +202,7 @@ export function prepareSourceListings(
     const suggestions = suggestDimensions(title, item.sourceDisciplines, item.bodyText, item.sourceCategories, item.sourceUrl);
     const description = [details.overview ?? summary,
       ...(item.sourceDisciplines.length ? [`Creative fields: ${item.sourceDisciplines.join(", ")}.`] : []),
-      `Deadline reported by source: ${deadline.rawText}.`,
+      `${override.deadline ? "Official deadline" : "Deadline reported by source"}: ${deadline.rawText}.`,
       "The details below report application-related information from the source. Read the linked call for complete conditions."].join("\n\n");
     const dataset = residencyDatasetSchema.parse({ schemaVersion: 1, organizations: [{
       slug: organizationSlug, officialName: null, nameZh: null, nameEn: hostName,
@@ -215,22 +225,24 @@ export function prepareSourceListings(
         opportunities: [{
           slug, titleZh: null, titleEn: title,
           applicationOpenAt,
-          sourceSummaryEn: summary, sourceDescriptionEn: description,
+          sourceSummaryEn: summary, sourceDescriptionEn: withOpportunityContactLines(description, contacts),
           deadline: { type: "fixed", precision: exact ? "exact_timestamp" : "date_only",
             date: exact ? null : deadline.date, at: exact ?? null, timezone: (override.deadline ? override.deadline.timezone : item.deadline?.timezone) ?? null,
             rawText: deadline.rawText, sourceLanguage: "en",
-            notesEn: override.deadline ? `Deadline evidence: ${override.deadline.evidenceUrl}` : null },
+            notesEn: override.deadline ? `Official deadline: ${override.deadline.evidenceUrl}` : null,
+            notesZh: override.deadline ? `官网截止日期依据：${override.deadline.evidenceUrl}` : null },
           durationZh: null, durationEn: details.duration, applicationUrl,
           sourceName, sourceUrl: item.sourceUrl, sourceCheckedAt: null,
           verificationStatus: "source_listed", verifiedAt: null, publicationStatus: "published",
           sourceCollectedAt: fetchedAt, collectionSourceUrl: item.sourceUrl,
           collectionContentHash: contentHash, destinationCountryCodes: countryCodes,
           preparationFingerprint: fingerprint,
-          fundingType: details.fundingType, applicationFee: details.applicationFee, programFee: details.programFee,
+          fundingType: details.fundingType, applicationFee: details.applicationFee,
+          programFee: override.programFeeWaived ? { status: "free", amount: null, currency: null } : details.programFee,
           accommodationStatus: details.accommodationStatus, studioStatus: details.studioStatus,
           stipendStatus: details.stipendStatus, travelSupportStatus: details.travelSupportStatus,
-          costDetailsZh: null, costDetailsEn: details.cost, supportDetailsZh: null, supportDetailsEn: details.support,
-          requirementsZh: [], requirementsEn: details.requirements, eligibilityZh: [], eligibilityEn: details.eligibility,
+          costDetailsZh: null, costDetailsEn: override.costEn ?? details.cost, supportDetailsZh: null, supportDetailsEn: details.support,
+          requirementsZh: [], requirementsEn: override.requirementsEn ?? details.requirements, eligibilityZh: [], eligibilityEn: details.eligibility,
           riskNotesZh: override.noteZh ? [override.noteZh] : [],
           riskNotesEn: [...(override.noteEn ? [override.noteEn] : []),
             ...details.evidenceUrls.filter((url) => url !== item.sourceUrl).map((url) => `Additional detail source (not independently verified): ${url}`)],

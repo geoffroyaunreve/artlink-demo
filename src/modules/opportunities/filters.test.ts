@@ -50,6 +50,13 @@ const baseOpportunity: OpportunityListItem = {
 };
 
 describe("opportunity filters", () => {
+  it("includes published secondary categories without changing the primary category or duplicating results", () => {
+    const multi = { ...baseOpportunity, secondaryCategories: [{ code: "research", label: "Research" }] };
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "research" })).toEqual([multi]);
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "ecology" })).toEqual([multi]);
+    expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "unclassified" })).toEqual([]);
+    expect(buildOpportunityFacets([multi]).categories.map(item => item.code)).toEqual(["ecology", "research"]);
+  });
   it("combines the independent discipline and programme-type dimensions", () => {
     const multi = { ...baseOpportunity, disciplines: [{ code: "painting", label: "Painting" }, { code: "photography", label: "Photography" }] };
     expect(filterOpportunities([multi], { ...defaultOpportunityFilters, category: "ecology", discipline: "photography" })).toHaveLength(1);

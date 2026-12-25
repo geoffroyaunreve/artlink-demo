@@ -23,7 +23,8 @@ export function filterOpportunities(items: OpportunityListItem[], filters: Oppor
   const query = normalize(filters.query);
   return items.filter((item) => (
     (!query || normalize(item.searchText).includes(query))
-    && (filters.category === "all" || item.category.code === filters.category)
+    && (filters.category === "all" || item.category.code === filters.category
+      || item.secondaryCategories?.some(category => category.code === filters.category))
     && (filters.discipline === "all" || item.disciplines.some((discipline) => discipline.code === filters.discipline))
     && (filters.region === "all" || item.region.code === filters.region)
     && (filters.country === "all" || item.countries.some((country) => country.code === filters.country))
@@ -45,7 +46,7 @@ function uniqueLabels(items: Array<{ code: string; label: string }>) {
 
 export function buildOpportunityFacets(items: OpportunityListItem[]): OpportunityFacets {
   return {
-    categories: uniqueLabels(items.map((item) => item.category)),
+    categories: uniqueLabels(items.flatMap(item => [item.category, ...(item.secondaryCategories ?? [])])),
     disciplines: uniqueLabels(items.flatMap((item) => item.disciplines)),
     regions: uniqueLabels(items.map((item) => item.region)),
     countries: uniqueLabels(items.flatMap((item) => item.countries)),

@@ -1,4 +1,5 @@
 import { applicationEvidence } from "@/modules/collection/details";
+import { extractOpportunityContacts, withoutOpportunityContactLines } from "@/modules/collection/contacts";
 import { publishedSourceFacts } from "@/modules/collection/feeFacts";
 import { collectionItemSchema } from "@/modules/collection/schemas";
 import type { SourceDetailSection } from "@/modules/collection/schemas";
@@ -192,6 +193,12 @@ export function mapOpportunityListItem(
   const disciplineAliases: Record<string, string> = { sound: "music-sound", music: "music-sound", "performing-arts": "performance" };
   const disciplineLabels = [...new Set(program.discipline_codes.map((code) => disciplineAliases[code] ?? code))]
     .map((code) => label("discipline", code, locale));
+  const evidence = program.classification_evidence;
+  const categoryEvidence = evidence && typeof evidence === "object" && !Array.isArray(evidence)
+    && (evidence.algorithmVersion === 2 || evidence.algorithmVersion === 3) ? collectionItemSchema.shape.suggestions.safeParse(evidence.suggestions) : null;
+  const secondaryCategories = program.category_code && categoryEvidence?.success
+    ? [...new Set(categoryEvidence.data.categories.filter(entry => entry.code !== program.category_code).map(entry => entry.code))]
+        .map(code => label("category", code, locale)) : [];
   const accommodation = sourceAwareLabel("accommodation", row.accommodation_status === "unknown"
     ? sourceFacts?.accommodationOptional ? "optional" : sourceFacts?.accommodationStatus ?? "unknown"
     : row.accommodation_status, locale, sourceListed);
@@ -218,6 +225,7 @@ export function mapOpportunityListItem(
     programName,
     summary,
     category: label("category", program.category_code ?? "unclassified", locale),
+    secondaryCategories,
     region: label("region", program.region_code ?? "unknown", locale),
     country,
     countries,
@@ -305,12 +313,18 @@ export function mapOpportunityDetail(
     const { amount, currency } = sourceFacts.travelAmount;
     travelSupport.label = `${travelSupport.label} · ${copy.upTo} ${amount.toLocaleString(locale === "en" ? "en" : "zh-CN")} ${currency}`;
   }
+  const contacts = extractOpportunityContacts([
+    row.source_description_en, organization.description_en, organization.description_zh,
+    program.description_en, program.description_zh, ...row.requirements_en, ...row.requirements_zh,
+    row.support_details_en, row.support_details_zh, row.cost_details_en, row.cost_details_zh,
+  ], row.source_url);
 
   return {
     ...item,
     description: item.verificationStatus === "source_listed" && row.source_description_en
-      ? row.source_description_en : localize(locale, program.description_zh, program.description_en),
+      ? withoutOpportunityContactLines(row.source_description_en) : localize(locale, program.description_zh, program.description_en),
     organizationDescription: localize(locale, organization.description_zh, organization.description_en, unknown),
+    contacts,
     organizationWebsiteUrl: organization.website_url,
     officialOrganizationName: organization.official_name,
     costDetails: localize(locale, row.cost_details_zh, row.cost_details_en, unknown),

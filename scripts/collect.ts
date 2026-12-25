@@ -63,9 +63,15 @@ export function createCollectionClient(target: "preview" | "local" | "production
       auth: { persistSession: false, autoRefreshToken: false },
     });
   } else if (target === "production" && projectRef) {
-    const linkedRef = readFileSync(resolve("supabase/.temp/project-ref"), "utf8").trim();
-    if (linkedRef !== projectRef) throw new Error("Linked project does not match --project-ref");
-    config({ path: ".env.import.local", quiet: true });
+    if (process.env.GITHUB_ACTIONS === "true") {
+      if (process.env.SUPABASE_PROJECT_REF !== projectRef) {
+        throw new Error("GitHub Actions must supply the matching Supabase project ref");
+      }
+    } else {
+      const linkedRef = readFileSync(resolve("supabase/.temp/project-ref"), "utf8").trim();
+      if (linkedRef !== projectRef) throw new Error("Linked project does not match --project-ref");
+      config({ path: ".env.import.local", quiet: true });
+    }
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SECRET_KEY;
     if (!url || !key) throw new Error("Production collection credentials are missing");

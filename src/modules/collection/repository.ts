@@ -21,18 +21,25 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
   }
 }
 
+export function readCollectionRuns(client: Client, since: Date) {
+  return readAll((from, to) => client.from("catalog_collection_runs").select("source_key, started_at, status")
+    .gte("started_at", since.toISOString()).order("started_at", { ascending: false }).order("id").range(from, to));
+}
+
 export async function assertClassificationReady(client: Client) {
   const { error } = await client.from("residency_programs").select("classification_evidence").limit(0);
   if (error) throw new Error("Apply the reviewed classification migration before catalog writes");
 }
 
-export function latestObservations(rows: Array<{ observations: Json }>): (CollectionObservation & { channel: CollectionSource })[] {
+export function latestObservations(rows: Array<{ observations: Json }>, preferredHashes?: ReadonlyMap<string | null, string | null>): (CollectionObservation & { channel: CollectionSource })[] {
   return rows.map((row) => {
     const values = Object.entries(row.observations as Record<string, {
       payload: unknown; fetchedAt: string; contentHash: string;
     }>).sort((a, b) => b[1].fetchedAt.localeCompare(a[1].fetchedAt));
-    const [channel, observation] = values[0];
-    return { channel: collectionSourceSchema.parse(channel), item: collectionItemSchema.parse(observation.payload),
+    const latest = collectionItemSchema.parse(values[0][1].payload);
+    const preferred = preferredHashes?.get(latest.sourceUrl);
+    const [channel, observation] = values.find(([, value]) => value.contentHash === preferred) ?? values[0];
+    return { channel: collectionSourceSchema.parse(channel), item: observation === values[0][1] ? latest : collectionItemSchema.parse(observation.payload),
       fetchedAt: observation.fetchedAt, contentHash: observation.contentHash };
   });
 }
@@ -42,7 +49,11 @@ export async function readClassificationInputs(client: Client) {
     readAll((from, to) => client.from("catalog_collection_items").select("observations").order("source_url").range(from, to)),
     readAll((from, to) => client.from("opportunities").select("slug, title_en, publication_status, verification_status, collection_source_url, collection_content_hash, updated_at, application_open_at, deadline_precision, deadline_date, deadline_at, residency_programs!inner(*)").order("slug").range(from, to)),
   ]);
-  return { observations: latestObservations(inbox), rows: catalog as unknown as ClassificationCatalogRow[] };
+  // Classification must use the exact published observation, even if another
+  // channel has collected a newer version of the same source URL.
+  const rows = catalog as unknown as ClassificationCatalogRow[];
+  const publishedHashes = new Map(rows.map(row => [row.collection_source_url, row.collection_content_hash]));
+  return { observations: latestObservations(inbox, publishedHashes), rows };
 }
 
 export async function stageClassificationDrafts(client: Client, drafts: ClassificationDraft[]) {

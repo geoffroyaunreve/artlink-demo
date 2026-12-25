@@ -15,6 +15,13 @@ const frequentSources: CollectionSource[] = ["on_the_move_rss", "e_flux", "resid
 const weeklySources: CollectionSource[] = ["artist_communities_ongoing", "china_residencies", "nyfa", "artistcalls"];
 const hour = 60 * 60 * 1000;
 const day = 24 * hour;
+const activeRunWindow = 3 * hour;
+
+type CollectionRun = { source_key: string; started_at: string; status: string };
+
+export function isActiveCollectionRun(run: CollectionRun, now: Date) {
+  return run.status === "running" && now.getTime() - Date.parse(run.started_at) < activeRunWindow;
+}
 
 export function collectionInterval(source: CollectionSource) {
   return (frequentSources.includes(source) ? 6 : weeklySources.includes(source) ? 168 : 24) * hour;
@@ -30,6 +37,29 @@ export function dueCollectionSources(sources: readonly CollectionSource[], runs:
     // Monday 1970-01-05 is the weekly anchor. Missed slots catch up on next run.
     const offset = interval === 6 * hour ? 0 : 8 * hour - (interval === 7 * day ? 4 * day : 0);
     return last === undefined || Math.floor((now.getTime() + offset) / interval) > Math.floor((last + offset) / interval);
+  });
+}
+
+export function collectionRunHealth(sources: readonly CollectionSource[], runs: CollectionRun[], now: Date) {
+  const successes = runs.filter((run) => run.status === "succeeded");
+  const due = new Set(dueCollectionSources(sources, runs, now));
+  const successDue = new Set(dueCollectionSources(sources, successes, now));
+  const latest = (entries: CollectionRun[], source: CollectionSource) => entries.reduce<CollectionRun | undefined>(
+    (last, run) => run.source_key === source && (!last || Date.parse(run.started_at) > Date.parse(last.started_at)) ? run : last,
+    undefined,
+  );
+
+  return sources.map((source) => {
+    const last = latest(runs, source);
+    return {
+      source,
+      intervalHours: collectionInterval(source) / hour,
+      latestAttemptAt: last?.started_at ?? null,
+      latestAttemptStatus: last?.status === "running" && !isActiveCollectionRun(last, now) ? "interrupted" : last?.status ?? null,
+      latestSuccessAt: latest(successes, source)?.started_at ?? null,
+      due: due.has(source),
+      noSuccessInCurrentSlot: successDue.has(source),
+    };
   });
 }
 

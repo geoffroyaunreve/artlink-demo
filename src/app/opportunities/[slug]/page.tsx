@@ -19,6 +19,7 @@ import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OpportunityVerification } from "@/components/OpportunityVerification";
 import type { Locale } from "@/i18n/config";
+import { contactPhoneHref } from "@/modules/collection/contacts";
 import { localizeHref } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
 import { getPublishedOpportunityBySlug } from "@/modules/opportunities/service";
@@ -250,6 +251,24 @@ export function OpportunityDetailPageView({
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-zinc-600">{copy.organization}</p>
             </div>
             <h2 className="mt-5 text-4xl font-bold tracking-tight">{opportunity.organizationName}</h2>
+            {opportunity.contacts.emails.length || opportunity.contacts.phones.length ? (
+              <dl className="mt-4 space-y-2 text-sm leading-6 text-zinc-700">
+                {opportunity.contacts.emails.map(email => (
+                  <div key={email} className="flex flex-wrap gap-x-2">
+                    <dt className="font-semibold">{copy.contactEmail}</dt>
+                    <dd className="min-w-0 [overflow-wrap:anywhere]">
+                      <a href={`mailto:${encodeURIComponent(email).replace("%40", "@")}`} className="underline underline-offset-4">{email}</a>
+                    </dd>
+                  </div>
+                ))}
+                {opportunity.contacts.phones.map(phone => (
+                  <div key={phone} className="flex flex-wrap gap-x-2">
+                    <dt className="font-semibold">{copy.contactPhone}</dt>
+                    <dd><a href={contactPhoneHref(phone)} className="underline underline-offset-4">{phone}</a></dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
             <ExpandableDetailText text={opportunity.organizationDescription} locale={locale} sourceUrl={opportunity.organizationWebsiteUrl ?? opportunity.sourceUrl} className="mt-6 text-sm leading-7 text-zinc-700" />
             {opportunity.organizationWebsiteUrl ? <a
               href={opportunity.organizationWebsiteUrl}

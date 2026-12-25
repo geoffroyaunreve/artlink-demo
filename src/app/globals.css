@@ -91,6 +91,18 @@ button.rounded-full.bg-zinc-950:hover {
   transform: none !important;
 }
 
+:where([class~="bg-white"]) {
+  --arrow-action-surface: #fff;
+}
+
+:where([class~="bg-[var(--color-paper)]"]) {
+  --arrow-action-surface: var(--color-paper);
+}
+
+:where([class~="bg-[var(--color-clay)]"]) {
+  --arrow-action-surface: var(--color-clay);
+}
+
 .text-arrow-action svg {
   box-sizing: border-box;
   order: -1;
@@ -98,8 +110,10 @@ button.rounded-full.bg-zinc-950:hover {
   height: 2rem !important;
   flex: 0 0 2rem;
   padding: 0.45rem;
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border: 0;
   border-radius: 50%;
+  background: var(--arrow-action-fill, #000);
+  color: var(--arrow-action-surface, #fff);
   transition: transform 180ms ease;
 }
 
@@ -285,6 +299,8 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .home-intro-copy {
   background: #02060d;
+  --arrow-action-fill: #fff;
+  --arrow-action-surface: #02060d;
 }
 
 @media (min-width: 1280px) {
@@ -307,9 +323,6 @@ header [aria-hidden="true"] .menu-panel-item {
   height: 3rem !important;
   flex-basis: 3rem;
   padding: 0.675rem;
-  border: 0;
-  background: #fff;
-  color: #000;
 }
 
 @media (width < 40rem), (orientation: portrait) {

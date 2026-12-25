@@ -68,10 +68,10 @@ pnpm build
 
 ## 生产部署
 
-- 目标平台：Vercel，使用原生 Next.js 运行时。
+- 公开站点：[Residency Lab](https://residencylab-eta.vercel.app)。首版于 2026-12-25（北京时间）发布，使用 Vercel 的原生 Next.js 运行时。
 - Build command：`pnpm build`。
 - 生产应用运行时只配置 Supabase publishable key；导入使用的 secret key 不得配置进客户端或提交到 Git。
-- 现有 Cloudflare Pages 在正式域名切换完成前仅作为旧版回退，不再承载新的服务端功能。
+- 当前用 Vercel CLI 从验收后的工作区快照部署。Vercel 项目尚未连接 GitHub，推送不会触发部署。现有 Cloudflare Pages 继续作为旧版回退。
 
 Gate 1 会把公开驻留目录切换到 Supabase。尚未迁移的匹配结果、申请清单和材料建议仍来自 `src/data/mockData.ts`，不得视为生产数据。
 站内当前可见的项目封面为代码生成的 Residency Lab 编辑式平面视觉，不是项目或机构的官方图片。

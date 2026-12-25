@@ -9,6 +9,23 @@ import { creativeWestExactDeadline } from "@/modules/collection/platforms";
 const sourceUrl = "https://resartis.org/open-call/test-residency/";
 
 describe("source-reported residency details", () => {
+  it("recovers explicit free application links and labelled application form languages", () => {
+    const extract = (bodyText: string) => sourceDetailValues({ sourceUrl, bodyText });
+    expect(extract("Application information Applications must be submitted through the online application form available on the host website or apply for free via: https://forms.gle/Example123").applicationFee.status).toBe("free");
+    expect(extract("Application information Applicants cannot apply for free via: https://forms.gle/Example123").applicationFee.status).toBe("unknown");
+    expect(extract("Application information Apply for free via: https://forms.gle/Example123. The application fee is €25.").applicationFee.status).toBe("unknown");
+    expect(extract("Application information Application link English https://forms.gle/English123 Application link Italian https://forms.gle/Italian123").applicationLanguages).toEqual(["en", "it"]);
+    expect(extract("Application information Application link English https://forms.gle/Example123 Application link Italian https://forms.gle/Example123").applicationLanguages).toEqual([]);
+  });
+
+  it("retrieves explicit language conditions from flattened residency descriptions", () => {
+    const extract = (bodyText: string) => sourceDetailValues({ sourceUrl, bodyText });
+    const spoken = extract("Expectations towards the artist Participation in the group chat. Ability to communicate in English or Japanese. Application information Apply online.");
+    expect(sourceRequiredSpokenLanguages(spoken.sections)).toEqual(["en", "ja"]);
+    expect(sourceProgrammeLanguages(extract("All-English supported lessons with a dedicated interpreter. Application information Apply online.").sections)).toEqual(["en"]);
+    const unrelated = extract("Application information Apply online. Post navigation Next residency. Ability to communicate in English or Japanese.");
+    expect(sourceRequiredSpokenLanguages(unrelated.sections)).toEqual([]);
+  });
   it("honors an explicit Pacific deadline across winter and daylight saving time without inventing missing times", () => {
     expect(creativeWestExactDeadline("Our application deadline is 12/7/2026, 11:59pm Pacific Time.")?.at)
       .toBe("2026-12-08T07:59:00.000Z");

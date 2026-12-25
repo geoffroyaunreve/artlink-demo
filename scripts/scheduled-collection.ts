@@ -6,9 +6,10 @@ import { collectSource, refreshPublishedSourceDetails } from "../src/modules/col
 import type { CollectionSource } from "../src/modules/collection/schemas";
 import { collectionOverridesSchema, planSourceClosures, prepareSourceListings, type CollectionOverrides } from "../src/modules/collection/prepare";
 import { archiveClosedSourceListing, assertClassificationReady, readPreparationInputs, stageSourceListingDrafts,
-  readClassificationInputs, stageClassificationDrafts, publishClassificationDrafts } from "../src/modules/collection/repository";
+  readClassificationInputs, stageClassificationDrafts, publishClassificationDrafts, readCollectionRuns } from "../src/modules/collection/repository";
 import { planClassifications } from "../src/modules/collection/classification";
-import { dueCollectionSources, freshSourceObservations, needsClosingRefresh, scheduledProductionSources } from "../src/modules/collection/schedule";
+import { collectionRunHealth, dueCollectionSources, freshSourceObservations, isActiveCollectionRun, needsClosingRefresh,
+  scheduledProductionSources } from "../src/modules/collection/schedule";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -18,15 +19,18 @@ async function main() {
   const client = createCollectionClient(options.target, options.projectRef)!;
   const sources = options.sources.filter((source) => options.target === "local" || scheduledProductionSources.includes(source));
   const start = new Date();
-  const { data: runs, error } = await client.from("catalog_collection_runs").select("source_key, started_at, status")
-    .gte("started_at", new Date(start.getTime() - 8 * 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false });
-  if (error) throw error;
-  if (runs.some((run) => run.status === "running" && start.getTime() - Date.parse(run.started_at) < 3 * 60 * 60 * 1000)) {
+  const historyDays = planOnly ? 15 : 8;
+  const runs = await readCollectionRuns(client, new Date(start.getTime() - historyDays * 24 * 60 * 60 * 1000));
+  const active = runs.filter((run) => isActiveCollectionRun(run, start));
+  if (!planOnly && active.length) {
     throw new Error("Another collection run is active; retry at the next scheduled tick");
   }
   const due = dueCollectionSources(sources, runs, start);
-  const interruptedRuns = runs.filter((run) => run.status === "running").map(({ source_key, started_at }) => ({ source_key, started_at }));
+  const interruptedRuns = runs.filter((run) => run.status === "running" && !isActiveCollectionRun(run, start))
+    .map(({ source_key, started_at }) => ({ source_key, started_at }));
   console.log(JSON.stringify({ target: options.target, project: options.projectRef, planOnly, due, interruptedRuns,
+    ...(planOnly ? { historyDays, activeRuns: active.map(({ source_key, started_at }) => ({ source_key, started_at })),
+      sourceHealth: collectionRunHealth(sources, runs, start) } : {}),
     excluded: options.sources.filter((source) => !sources.includes(source)) }));
   if (planOnly) return;
   await assertClassificationReady(client);

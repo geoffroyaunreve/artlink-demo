@@ -4,7 +4,47 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import type { CollectionItem, SourceDetailSection } from "@/modules/collection/schemas";
+import { sourceDateOnly, type CollectionItem, type SourceDetailSection } from "@/modules/collection/schemas";
+
+const argoApplyUrl = "https://www.argo-arts.com/apply";
+
+function argoSession(item: CollectionItem) {
+  if (item.kind === "program_profile" || !item.deadline?.date || item.hostName !== "Argo Arts"
+    || !item.sourceUrl.startsWith("https://resartis.org/open-call/") || !item.officialLinkCandidates.includes(argoApplyUrl)) return null;
+  const period = item.bodyText.match(/\bDuration of residency\s+(\d+) nights:\s*(\d{1,2})(?:\s+([A-Za-z]+))?\s*[–-]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b/u);
+  const title = item.title.match(/^Argo (Self-Directed|Themed) Residency:\s*(.+)$/iu);
+  if (!period || !title) return null;
+  const start = sourceDateOnly(`${period[2]} ${period[3] ?? period[5]} ${period[6]}`);
+  const end = sourceDateOnly(`${period[4]} ${period[5]} ${period[6]}`);
+  if (!start || !end || (Date.parse(end) - Date.parse(start)) / 86400000 !== Number(period[1])) return null;
+  if (title[1].toLowerCase() === "self-directed" && title[2].replace(/\s+/gu, " ") !== `${period[2]} ${period[3] ?? period[5]} – ${period[4]} ${period[5]} ${period[6]}`) return null;
+  return { start, end, nights: period[1], kind: title[1].toLowerCase(), name: title[2].toLowerCase() };
+}
+
+export function parseArgoSession(html: string, item: CollectionItem): SourceDetailSection[] {
+  const session = argoSession(item);
+  if (!session) return [];
+  const $ = load(html);
+  const tables = $("table").filter((_, table) => $(table).find("thead th").toArray().map(th => $(th).text().trim()).join("|")
+    === "Session|Nights|Shared room|Private room|Deluxe room" && $(table).parent().text().includes("Total price per person for the whole session, in euros."));
+  const rows = tables.find("tbody tr").filter((_, row) => {
+    const dates = $(row).find("th time").toArray().map(time => $(time).attr("datetime"));
+    const kind = $(row).find(".argo-kind").text().trim().toLowerCase();
+    const name = $(row).find(".argo-name").text().trim().toLowerCase();
+    return dates.length === 2 && dates[0] === session.start && dates[1] === session.end && kind === session.kind
+      && (kind === "self-directed" || name === session.name);
+  });
+  if (rows.length !== 1 || rows.find('td[data-label="Nights"]').text().trim() !== session.nights) return [];
+  const rooms = ["Shared room", "Private room", "Deluxe room"];
+  const prices = rooms.map(room => rows.find(`td[data-label="${room}"]`).text().trim());
+  if (prices.some(price => !/^€\s*[\d,]+$/u.test(price))) return [];
+  const advertised = item.bodyText.match(/\bFees and support\s*€([\d,]+)\s*[–-]\s*€([\d,]+)\s+for the whole residency\b/iu);
+  const amounts = prices.map(price => Number(price.replace(/[€,\s]/gu, "")));
+  if (advertised && (Math.min(...amounts) !== Number(advertised[1].replaceAll(",", ""))
+    || Math.max(...amounts) !== Number(advertised[2].replaceAll(",", "")))) return [];
+  return [{ kind: "cost", label: "Residency Fees", sourceUrl: argoApplyUrl,
+    text: `Total price per person for the whole session (${session.start} – ${session.end}): ${rooms.map((room, i) => `${room} ${prices[i]}`).join("; ")}.` }];
+}
 
 export function parsePublicApplication(html: string, sourceUrl: string) {
   const $ = load(html);
@@ -70,7 +110,8 @@ export async function enrichLinkedApplication(item: CollectionItem, read: (url: 
   // provider. Each requested URL is an exact allow-listed HTTPS address.
   const calls = officialCallsFor(item);
   const form = item.officialLinkCandidates.find((value) => /^https:\/\/tally\.so\/r\/[A-Za-z0-9]+$/u.test(value));
-  if (!calls.length && !form) return item;
+  const argo = argoSession(item);
+  if (!calls.length && !form && !argo) return item;
   let details = [...(item.details ?? [])];
   const flags = new Set(item.reviewFlags.filter((flag) => flag !== "linked_details_unavailable" && flag !== "linked_deadline_conflict"));
   let matchedCalls = 0;
@@ -103,6 +144,15 @@ export async function enrichLinkedApplication(item: CollectionItem, read: (url: 
     }
   }
   if (calls.length && !matchedCalls) flags.add("linked_details_unavailable");
+  if (argo) {
+    try {
+      const fees = parseArgoSession(await read(argoApplyUrl), item);
+      if (fees.length) details = [...details.filter(section => section.sourceUrl !== argoApplyUrl), ...fees];
+      else flags.add("linked_details_unavailable");
+    } catch {
+      flags.add("linked_details_unavailable");
+    }
+  }
   if (form) {
     try {
       const parsed = parsePublicApplication(await read(form), form);

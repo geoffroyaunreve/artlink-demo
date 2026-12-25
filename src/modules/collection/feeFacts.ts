@@ -63,7 +63,8 @@ function feeFact(sections: SourceDetailSection[], type: "application" | "program
   const freeApplication = type === "application" && sentences.some((sentence) =>
     /^(?:There is no fee to apply(?: for (?:this|the) residency)?|It is free to apply|There is no application fee(?:,? and (?:no fee to attend|artists (?:may apply[^.!?]*at no cost|from all disciplines and locations are welcome to apply)))?|No application fee|Open competition; no application fee)$/iu.test(sentence)
     || /^(?:There is )?no application fee,? (?:and no fee to attend|no demands)\b/iu.test(sentence)
-    || /^(?:The application process is free and open to all|Applying is free and takes a few minutes|Applications are free(?: and will remain free)?)$/iu.test(sentence));
+    || /^(?:The application process is free and open to all|Applying is free and takes a few minutes|Applications are free(?: and will remain free)?)$/iu.test(sentence)
+    || /^(?:Applications? (?:must|can|may) be submitted through the online application form[^.!?]*? or )?apply for free via:\s*https:\/\/(?:forms\.gle\/[A-Za-z0-9]+|docs\.google\.com\/forms\/[^\s]+)$/iu.test(sentence));
   const zero = values.some((value) => /^(?:free|no fees?|[$€£¥]?\s*0(?:\.00)?)$/iu.test(value)) || sentences.some((sentence) => free.test(sentence))
     || freeApplication
     || (type === "application" && sentences.some(sentence => /^There is no application fee to apply for (?:this|the) residency$/iu.test(sentence)))

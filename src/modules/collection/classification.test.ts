@@ -38,8 +38,35 @@ describe("evidence-based programme types and creative disciplines", () => {
     expect(suggestions.categories).toHaveLength(2);
     expect(selectSuggestedCategory(suggestions.categories)).toBeNull();
   });
+  it("prioritizes explicit project objectives and preserves secondary activities", () => {
+    const suggestions = suggestDimensions("Visual arts residency", [], "Residents have time for independent studio work. Each session ends with a group exhibition. The programme supports community-building.");
+    expect(selectSuggestedCategory(suggestions.categories)).toBe("production");
+    expect(suggestions.categories).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: "production", strength: "purpose" }),
+      expect.objectContaining({ code: "exhibition", strength: "activity" }),
+      expect.objectContaining({ code: "community", strength: "activity" }),
+    ]));
+    expect(selectSuggestedCategory(suggestDimensions("Self-directed residency", [], "The programme is dedicated to artistic research.").categories)).toBe("research");
+    expect(selectSuggestedCategory(suggestDimensions("Artist residency", [], "The programme focuses on ecology. It is dedicated to artistic research.").categories)).toBeNull();
+  });
+  it("limits category evidence to programme descriptions and excludes incidental offerings", () => {
+    const source = "https://artistcommunities.org/directory/open-calls/test";
+    const listing = suggestDimensions("Artist residency", [], "Residents have dedicated studio time. Deadline January 12, 2027 Residency Eligibility Discipline Environmental Arts Social Practice", [], source);
+    expect(listing.categories.map(item => item.code)).toEqual(["production"]);
+    for (const body of ["The programme is open to artists working in ecological art.", "The residency offers accommodation and community-building.", "There is a group exhibition opportunity.", "The call is for a research and/or creation residency."]) {
+      expect(selectSuggestedCategory(suggestDimensions("Artist residency", [], body).categories)).toBeNull();
+    }
+    expect(selectSuggestedCategory(suggestDimensions("Glaze Developing Residency", [], "Artists can develop new work.").categories)).toBe("technology");
+  });
   it("does not turn broad visual arts or all disciplines into every specific medium", () => {
     expect(suggestDimensions("Artist residency", ["Visual Arts"], "Open to all disciplines.").disciplines.map((entry) => entry.code)).toEqual(["visual-arts-design"]);
+  });
+  it("recognizes project deliverables and school collaboration while keeping broad applicant groups unclassified", () => {
+    expect(selectSuggestedCategory(suggestDimensions("Artists and Writers Residency", []).categories)).toBeNull();
+    expect(selectSuggestedCategory(suggestDimensions("Artist residency", [], "The programme requires residents to achieve at least one book project.").categories)).toBe("production");
+    const collaboration = suggestDimensions("Artist residency", [],
+      "Artists will spend six weeks working with students through shared creative activities.");
+    expect(selectSuggestedCategory(collaboration.categories)).toBe("community");
   });
   it("maps explicit source-field aliases without deriving the programme type from the medium", () => {
     const result = suggestDimensions("Artist residency", ["Choreography", "Acting", "Poetry", "Fiction", "Digital Media"]);
@@ -65,6 +92,11 @@ const row: ClassificationCatalogRow = {
 const now = new Date("2026-12-09T01:00:00Z");
 
 describe("classification review plans", () => {
+  it("keeps a previously published category when the updated rules lack clear evidence", () => {
+    const result = planClassifications([{ ...observation, item: { ...observation.item, title: "Artist residency", bodyText: "Accommodation is provided." } }], [row], now);
+    expect(result.drafts).toEqual([]);
+    expect(result.held[0].reason).toBe("existing_category_needs_review");
+  });
   it("builds a narrow draft without changing verification, deadlines or locations", () => {
     const plan = planClassifications([observation], [row], now);
     expect(plan.drafts[0].categoryCode).toBe("production");
@@ -85,7 +117,7 @@ describe("classification review plans", () => {
     const draft = planClassifications([observation], [row], now).drafts[0];
     const same = { ...row, residency_programs: { ...row.residency_programs, category_code: draft.categoryCode,
       discipline_codes: draft.disciplineCodes, classification_evidence: {
-        sourceUrl: draft.evidence.sourceUrl, suggestions: draft.evidence.suggestions, rulesVersion: 1,
+        sourceUrl: draft.evidence.sourceUrl, suggestions: draft.evidence.suggestions, rulesVersion: 1, algorithmVersion: 3,
       } } };
     expect(planClassifications([observation], [same], now).drafts).toEqual([]);
   });

@@ -55,7 +55,7 @@ export const collectionItemSchema = z.object({
   "Exact deadlines require a timestamp and timezone; date-only deadlines cannot assert one").nullable(),
   suggestions: z.object({
     disciplines: z.array(suggestionSchema),
-    categories: z.array(suggestionSchema.extend({ code: z.enum(categoryCodes) })),
+    categories: z.array(suggestionSchema.extend({ code: z.enum(categoryCodes), strength: z.enum(["purpose", "activity"]).optional() })),
   }),
   // A mention of money, accommodation or international work is not proof.
   fundingType: z.literal("unknown"),

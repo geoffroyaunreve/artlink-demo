@@ -127,8 +127,8 @@ export function OpportunityCard({
 
         {!compact ? <p className="mt-5 text-sm leading-7 text-zinc-600">{opportunity.summary}</p> : null}
 
-        <Link href={detailHref} aria-label={responsiveCatalog ? `${copy.details}: ${opportunity.title}` : undefined} className={cn("text-arrow-action mt-auto pt-5 text-zinc-950", responsiveCatalog && "max-sm:min-h-11 max-sm:min-w-11")}>
-          <span className={responsiveCatalog ? "max-sm:hidden" : undefined}>{copy.details}</span>
+        <Link href={detailHref} aria-label={responsiveCatalog ? `${copy.details}: ${opportunity.title}` : undefined} className={cn("text-arrow-action mt-auto pt-5 text-zinc-950", responsiveCatalog && "relative top-2 max-sm:top-1 max-sm:min-h-11 max-sm:min-w-11 max-sm:max-w-full max-sm:gap-2!")}>
+          <span className={responsiveCatalog ? "max-sm:text-xs" : undefined}>{copy.details}</span>
           <ArrowRight className="size-4" />
         </Link>
       </div>

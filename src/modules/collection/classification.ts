@@ -15,6 +15,7 @@ export const classificationDraftSchema = z.object({
   categoryCode: z.enum(categoryCodes).nullable(), disciplineCodes: z.array(z.string().min(1)),
   evidence: z.object({
     rulesVersion: z.literal(1), sourceUrl: z.url(),
+    algorithmVersion: z.union([z.literal(2), z.literal(3)]).optional(),
     editorialOverride: z.boolean().optional(),
     suggestions: collectionItemSchema.shape.suggestions,
   }),
@@ -55,8 +56,9 @@ export function planClassifications(observations: CollectionObservation[], rows:
     const item = observation.item;
     const suggestions = suggestDimensions(item.title, item.sourceDisciplines, item.bodyText, item.sourceCategories, item.sourceUrl);
     const categoryCode = selectSuggestedCategory(suggestions.categories);
+    if (program.category_code && !categoryCode) { hold("existing_category_needs_review"); continue; }
     const disciplineCodes = [...new Set(suggestions.disciplines.map((entry) => entry.code))].sort();
-    const evidence = { rulesVersion: 1 as const, sourceUrl: item.sourceUrl, suggestions };
+    const evidence = { rulesVersion: 1 as const, algorithmVersion: 3 as const, sourceUrl: item.sourceUrl, suggestions };
     if (categoryCode === program.category_code
       && JSON.stringify(disciplineCodes) === JSON.stringify([...program.discipline_codes].sort())
       && isDeepStrictEqual(evidence, program.classification_evidence)) { hold("unchanged"); continue; }

@@ -45,7 +45,7 @@ const markerPattern = new RegExp(`\\b(${labels.map(({ label }) => escape(label))
 const applicantCondition = /\b(?:artists? (?:of all nationalities|may apply from anywhere in the world|at all career stages|at all stages of their (?:careers|practice))|(?:open (?:internationally )?to|welcomes?|invites?|dedicated to) [^.!?\n]{0,130}(?:artists?|students?|applicants?|nationalities)|(?:emerging|early-career)[^.!?\n]{0,90}artists? (?:are eligible|are welcome|cannot apply|are not eligible)|students? (?:may apply|are (?:not )?eligible|cannot apply)|(?:applicants?|artists?|residents?) [^.!?\n]{0,100}(?:must (?:be|reside|live|complete)|(?:cannot|must not|may not) be (?:currently )?enrolled)|students? who are enrolled|all residency categories are open: [^.!?\n]{0,100}student artist fellow)\b/iu;
 const documents = /\b(?:portfolio|work samples?|images?|photographs?|CV|curriculum vitae|r[ée]sum[eé]|artist(?:[’']s)? statement|bio(?:graphy)?|(?:project|residency|written) proposal|manuscript|work sample|motivation letter|letter of intent|references?|application form)\b/iu;
 const submissionInstruction = /\b(?:applications? (?:must|should|requires?|include)|applicants? (?:must|should|are required to)|(?:all )?applicants? must (?:also include|prepare)|(?:please |must|required to )(?:submit|provide|upload|include|send)|(?:submit|upload) (?:an? |the |your |\d+[-–]\d+ |\d+ )?(?:portfolio|CV|bio|images?|work samples?)|apply by (?:emailing|sending)|download and fill (?:in |out )?(?:the |an? )?application form|portfolio of the artist:)\b/iu;
-const explicitLanguage = /\b(?:(?:applications? (?:must|should|can|may) be (?:written|submitted)|applications? (?:are accepted|accepted)|(?:submit|prepare) (?:all |the following )?(?:application )?materials) in|(?:working|programme|program|residency) languages? (?:is|are)|(?:programme|program|residency) (?:is conducted|takes place|is held) in|we work in|(?:working knowledge of|proficiency in|fluency in) [a-z]+ (?:is|are) required|(?:applicants|artists|residents) must speak|ability to (?:speak and read|communicate effectively in)|show proof of [a-z]+ language skills)\b/iu;
+const explicitLanguage = /\b(?:(?:applications? (?:must|should|can|may) be (?:written|submitted)|applications? (?:are accepted|accepted)|(?:submit|prepare) (?:all |the following )?(?:application )?materials) in|(?:working|programme|program|residency) languages? (?:is|are)|(?:programme|program|residency) (?:is conducted|takes place|is held) in|we work in|(?:working knowledge of|proficiency in|fluency in) [a-z]+ (?:is|are) required|(?:applicants|artists|residents) must speak|ability to (?:speak and read|communicate effectively in)|ability to communicate in [a-z]+ or [a-z]+|all[- ]English supported lessons|(?:all )?lessons (?:are )?supported by (?:a dedicated )?[a-z]+-English interpreter|show proof of [a-z]+ language skills)\b/iu;
 
 export function applicationEvidence(text: string, sourceUrl: string): SourceDetailSection[] {
   const result: SourceDetailSection[] = [];
@@ -128,6 +128,11 @@ export function extractSourceDetails(body: string, sourceUrl: string): SourceDet
   for (const section of [...result.flatMap((entry) => applicationEvidence(entry.text, entry.sourceUrl)), ...applicationEvidence(body.slice(0, markers[0]?.index ?? body.length), sourceUrl)]) {
     if (!result.some((entry) => entry.kind === section.kind && (entry.text.includes(section.text) || section.text.includes(entry.text)))) {
       add(section.kind, section.label, section.text);
+    }
+  }
+  for (const sentence of body.split(/\b(?:Post navigation|Search current open calls)\b/u)[0].split(/(?<=[.!?])\s+|\n+/u)) {
+    if (sentence.length < 700 && /^(?:Ability to communicate in [a-z]+ or [a-z]+\.|[＊* ]*All[- ]English supported lessons\b)/iu.test(sentence.trim())) {
+      add("eligibility", "", sentence);
     }
   }
   const support = body.match(/\bSupport\s+(Travel\b[\s\S]*?)(?=Deadline:|$)/u)?.[1];

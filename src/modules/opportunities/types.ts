@@ -69,6 +69,7 @@ export type OpportunityListItem = {
   programName: string;
   summary: string;
   category: LocalizedLabel;
+  secondaryCategories?: LocalizedLabel[];
   region: LocalizedLabel;
   country: LocalizedLabel;
   countries: LocalizedLabel[];
@@ -109,6 +110,7 @@ export type OpportunityListItem = {
 export type OpportunityDetail = OpportunityListItem & {
   description: string;
   organizationDescription: string;
+  contacts: { emails: string[]; phones: string[] };
   organizationWebsiteUrl: string | null;
   officialOrganizationName: string | null;
   costDetails: string;

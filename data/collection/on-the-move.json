@@ -629,7 +629,17 @@
       "sourceUrl": "https://resartis.org/open-call/invisible-cartographies-air-belgrade-serbia-2-funded-residencies-for-neurodivergent-artists-2027/",
       "evidence": "Please note: this residency takes place in Belgrade, Serbia, as part of the artist-in-residence programme of Invisible Cartographies, a Cre",
       "checkedOn": "2026-12-07"
-    }
+    },
+    "deadline": {
+      "date": "2027-02-01",
+      "rawText": "1 February 2027",
+      "evidenceUrl": "https://invisiblecartographies.eu/open-calls"
+    },
+    "noteZh": "官网列出的截止日期为2027年2月1日，原收录来源的1月8日及1月20日通知日期已过时。官网列出2月5日通知入选者。",
+    "noteEn": "The official open call lists 1 February 2027 as its deadline and 5 February as the notification date, superseding the dates in the Res Artis listing.",
+    "requirementsEn": [
+      "Apply through the official online form: https://www.invisiblecartographies.eu/apply/belgrade-2027. Applications in English. Official deadline: 1 February 2027. Selected applicants will be notified by 5 February 2027."
+    ]
   },
   "https://resartis.org/open-call/repair-program-1-package-residency-coordinator-guided-stay/": {
     "location": {
@@ -967,7 +977,9 @@
       "sourceUrl": "https://artistcommunities.org/directory/open-calls/back-basics-thematic-residency-program-finland-summer-2027",
       "evidence": "ly / August / September 2027Where: Arteles Creative Center, Hämeenkyrö, Finland Deadline for applications: 7th January 2027 Back to Basics residency p",
       "checkedOn": "2026-12-07"
-    }
+    },
+    "noteZh": "同一征集亦由 Res Artis 收录，已合并展示。官网明确为跨学科驻留，2027年7月至9月分批，每批约一个月。",
+    "noteEn": "The same call is also listed by Res Artis. The official programme (https://www.arteles.org/back_to_basics_residency.html) confirms a multidisciplinary residency in July, August and September 2027."
   },
   "https://artistcommunities.org/directory/open-calls/art-academy-cincinnatis-artist-residence-summer-residency-program-open-call": {
     "location": {
@@ -1006,7 +1018,8 @@
       "sourceUrl": "https://resartis.org/open-call/back-to-basics-intensive-residency-program-in-finland-summer-2027/",
       "evidence": "y / August / September 2027 Where: Arteles Creative Center, Hämeenkyrö, Finland Application deadline: 7 January 2027 Back to Basics is a multidiscipli",
       "checkedOn": "2026-12-07"
-    }
+    },
+    "editorialOpportunitySlug": "aca-back-basics-thematic-residency-program-finland-summer-2027"
   },
   "https://resartis.org/open-call/sankofa-7-day-international-art-residency-wa-ghana-cohort-2/": {
     "location": {
@@ -1046,5 +1059,55 @@
       "evidence": "ghlands Artist Residency 2027-2028 Joshua Tree, California Entry Fee: $45 Contact Information Joshua Tree Highlands Artist Residency Conta",
       "checkedOn": "2026-12-07"
     }
+  },
+  "https://on-the-move.org/news/invisible-cartographies-2027-residency-neurodivergence-and-sensory-experience-space-serbia": {
+    "editorialOpportunitySlug": "resartis-invisible-cartographies-air-belgrade-serbia-2-funded-residencies-for-neurodivergent-artists-2027"
+  },
+  "https://artistcommunities.org/directory/open-calls/ox-bow-summer-fellowship-2027": {
+    "deadline": {
+      "date": "2027-01-31",
+      "rawText": "January 31, 2027 at 11:59 p.m. ET",
+      "at": "2027-02-01T04:59:00Z",
+      "timezone": "America/New_York",
+      "evidenceUrl": "https://www.ox-bow.org/fellowship-program"
+    },
+    "noteZh": "主办方官网确认原1月3日截止日期已延期至1月31日美东时间23:59。",
+    "noteEn": "The host explicitly extended the original 3 January deadline to 31 January at 11:59 p.m. Eastern Time."
+  },
+  "https://resartis.org/open-call/peaceful-artist-residency-on-guatemalas-pacific-coast-4/": {
+    "deadline": {
+      "date": "2027-02-06",
+      "rawText": "February 6, 2027",
+      "evidenceUrl": "https://www.studioluceguatemala.com/artistresidencyinguatemala"
+    },
+    "noteZh": "官网当前公布的 June 6–18 2027 批次截止日期已更新，原收录日期为 2027-01-06。",
+    "noteEn": "The current official calendar supersedes the directory deadline of 2027-01-06 for the June 6–18, 2027 session."
+  },
+  "https://resartis.org/open-call/guatemalan-artist-residency-black-sand-beaches/": {
+    "deadline": {
+      "date": "2027-04-01",
+      "rawText": "April 1, 2027",
+      "evidenceUrl": "https://www.studioluceguatemala.com/artistresidencyinguatemala"
+    },
+    "noteZh": "官网当前公布的 August 1–13 2027 批次截止日期已更新，原收录日期为 2027-03-01。",
+    "noteEn": "The current official calendar supersedes the directory deadline of 2027-03-01 for the August 1–13, 2027 session."
+  },
+  "https://resartis.org/open-call/summer-2027-residency-full-fellowship-award/": {
+    "noteZh": "2027年官网确认全额奖学金为1席，覆盖住宿、工作室与每日两餐，交通和个人开支自理。原来源所述2026年两席为上一年度信息。",
+    "noteEn": "The official 2027 call (https://www.mudhouseresidency.com/apply) confirms one full fellowship covering accommodation, studio space and two daily meals. The artist covers travel and personal expenses. The two awards in the directory text refer to 2026.",
+    "costEn": "The 2027 full fellowship covers accommodation, studio space and two meals daily for two weeks. The artist pays for travel, additional groceries, supplies and excursions. One fellowship is available.",
+    "programFeeWaived": true
+  },
+  "https://resartis.org/open-call/studio-luce-guatemalan-artist-residency/": {
+    "noteZh": "官网按不同批次列出截止日，当前收录的5月3日与官网日历未完全对应，具体批次及日期请查看官网。",
+    "noteEn": "The official calendar lists different deadlines by session; the directory date of 3 May does not match the current calendar. Confirm the intended session and deadline on the official website."
+  },
+  "https://resartis.org/open-call/brazza-2027-residencies/": {
+    "noteZh": "官网确认2027年5月至10月接受驻留，但正文还含2026年旧截止日。收录的12月30日暂未获得独立核实，请联系主办方确认。",
+    "noteEn": "The official website confirms 2027 residencies from May to October but retains an obsolete 2026 deadline in its text. The directory date of 30 December has not been independently confirmed; check with the host."
+  },
+  "https://resartis.org/open-call/acea-marnay-artist-residency/": {
+    "noteZh": "法语官网确认2027年春季（3月至5月）批次申请截止于2026年12月29日。",
+    "noteEn": "The official French call (https://www.acea-marnay.org/) confirms the 29 December 2026 deadline for the March–May 2027 session."
   }
 }

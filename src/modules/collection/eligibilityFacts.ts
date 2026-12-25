@@ -28,7 +28,9 @@ export function sourceProgrammeLanguages(sections: SourceDetailSection[]) {
     if (/^(?:Working|Programme|Program|Residency) Languages?$/iu.test(label)) return [parseLanguages(text)];
     if (/^Instruction language$/iu.test(label)) return [parseLanguages(text.replace(/^Instruction language:\s*/iu, ""))];
     const clauses = [...text.matchAll(/\b(?:working|programme|program|residency) languages? (?:of Casa Hechale )?(?:is|are)\s+([^.!?;:\n]+)|\b(?:the )?(?:programme|program|residency) (?:is conducted|takes place|is held) in\s+([^.!?;:\n]+)|\bwe work in\s+([^.!?;:\n]+)/giu)];
-    return clauses.map((match) => parseLanguages(match[1] ?? match[2] ?? match[3]));
+    const instruction = /\ball[- ]English supported lessons\b|\blessons (?:are )?supported by (?:a dedicated )?Japanese-English interpreter\b/iu.test(text)
+      ? [["en"]] : [];
+    return [...clauses.map((match) => parseLanguages(match[1] ?? match[2] ?? match[3])), ...instruction];
   }).filter((list) => list.length);
   return lists.length && lists.every((list) => [...list].sort().join(",") === [...lists[0]].sort().join(",")) ? lists[0] : [];
 }
@@ -106,6 +108,13 @@ export function sourceEligibilityFacts(sections: SourceDetailSection[]) {
   // languages and bilingual descriptions do not determine submission language.
   const languageClauses = [...text.matchAll(/\b(?:applications? (?:must|should|can|may) be (?:written|submitted)|applications? (?:are accepted|accepted)|applications?(?= in)|(?:submit|prepare) (?:all |the following )?(?:application )?materials) in (?:both )?([^.!?:;\n]+)/giu)];
   explicitLanguages.push(...languageClauses.map((match) => parseLanguages(match[1].split(/,?\s+(?:including:|including|we will consider|we consider)\b/iu)[0])));
+  // Distinct, explicitly labelled versions of the actual application form.
+  for (const section of eligibility.filter(({ kind }) => kind === "requirements")) {
+    const formLinks = [...section.text.matchAll(new RegExp(`\\bApplication link (${languageName}) (https:\\/\\/(?:forms\\.gle\\/[A-Za-z0-9]+|docs\\.google\\.com\\/forms\\/[^\\s]+))`, "giu"))];
+    if (formLinks.length > 1 && new Set(formLinks.map(match => match[2])).size === formLinks.length) {
+      explicitLanguages.push([...new Set(formLinks.flatMap(match => parseLanguages(match[1])))]);
+    }
+  }
   const languages = explicitLanguages.filter((list) => list.length);
   const applicationLanguages = languages.length && !/\b(?:applications? (?:in|written in) [^.!?\n]{0,50} (?:are|will) not (?:accepted|considered))\b/iu.test(text) && languages.every((list) => [...list].sort().join(",") === [...languages[0]].sort().join(","))
     ? languages[0] : [];

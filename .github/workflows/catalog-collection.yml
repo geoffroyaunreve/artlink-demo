@@ -1,0 +1,58 @@
+name: Catalog collection
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan checks source health; collect processes sources that are due"
+        type: choice
+        options:
+          - plan
+          - collect
+        default: plan
+  schedule:
+    # 03:17, 09:17, 15:17 and 21:17 in Singapore, away from GitHub's hourly peak.
+    - cron: "17 1,7,13,19 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-catalog-collection
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.CATALOG_CLOUD_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    environment: catalog-production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.7.0
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chrome
+        if: github.event_name == 'schedule' || inputs.mode == 'collect'
+        run: pnpm exec playwright install --with-deps chrome
+      - name: Check the production target and report source health
+        run: pnpm catalog:scheduled -- --production --project-ref "$SUPABASE_PROJECT_REF" --plan
+        env:
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: Collect and publish due sources
+        if: >-
+          vars.CATALOG_CLOUD_ENABLED == 'true' &&
+          (github.event_name == 'schedule' || inputs.mode == 'collect')
+        run: pnpm catalog:scheduled -- --production --project-ref "$SUPABASE_PROJECT_REF"
+        env:
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

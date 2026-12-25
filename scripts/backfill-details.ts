@@ -5,7 +5,7 @@ import { createCollectionClient } from "./collect";
 import { readPreparationInputs, recordCollectionItem, stageSourceListingDrafts } from "../src/modules/collection/repository";
 import { collectionOverridesSchema, prepareSourceListings } from "../src/modules/collection/prepare";
 import { enrichLinkedApplication } from "../src/modules/collection/linkedDetails";
-import { officialCallFor } from "../src/modules/collection/officialDetails";
+import { extractOpportunityContacts, withOpportunityContactLines } from "../src/modules/collection/contacts";
 import { findPublishedOpportunityRows } from "../src/modules/opportunities/repository";
 import { mapOpportunityDetail, type OpportunityCatalogRow } from "../src/modules/opportunities/mapper";
 import type { OpportunityDetail } from "../src/modules/opportunities/types";
@@ -30,6 +30,7 @@ function dimensions(d: OpportunityDetail) {
     materials: d.requirements.length > 0, eligibility: d.eligibility.length > 0,
     cost: !unknown(d.costDetails), support: !unknown(d.supportDetails),
     organization: !unknown(d.organizationDescription), website: !!d.organizationWebsiteUrl,
+    contactEmail: d.contacts.emails.length > 0, contactPhone: d.contacts.phones.length > 0,
   };
 }
 
@@ -53,6 +54,7 @@ function coverage(rows: OpportunityCatalogRow[], now: Date) {
 function projectDetails(row: OpportunityCatalogRow, draft: CatalogImportDraft): OpportunityCatalogRow {
   const d = draft.opportunity;
   return { ...row, duration_en: d.durationEn, cost_details_en: d.costDetailsEn, support_details_en: d.supportDetailsEn,
+    source_description_en: d.sourceDescriptionEn ?? null,
     requirements_en: d.requirementsEn, eligibility_en: d.eligibilityEn, risk_notes_en: d.riskNotesEn,
     application_fee_status: d.applicationFee.status, application_fee_amount: d.applicationFee.amount, application_fee_currency: d.applicationFee.currency,
     program_fee_status: d.programFee.status, program_fee_amount: d.programFee.amount, program_fee_currency: d.programFee.currency,
@@ -95,8 +97,8 @@ async function main() {
       if (row.slug === "resartis-brazza-2027-residencies") {
         results.push({ slug: row.slug, reason: "known_deadline_conflict" }); return;
       }
-      const linked = !!officialCallFor(observation.item);
-      const item = linked ? await enrichLinkedApplication(observation.item) : observation.item;
+      const item = await enrichLinkedApplication(observation.item);
+      const linked = item !== observation.item;
       const failure = item.reviewFlags.find(flag => ["linked_deadline_conflict", "linked_details_unavailable", "source_call_closed"].includes(flag));
       if (failure) { results.push({ slug: row.slug, linked, reason: failure }); return; }
       const generated = prepareSourceListings([{ ...observation, item }], overrides, existing, now, organizations);
@@ -122,7 +124,9 @@ async function main() {
       d.riskNotesZh = row.risk_notes_zh;
       d.riskNotesEn = [...new Set([...row.risk_notes_en, ...d.riskNotesEn])];
       d.sourceSummaryEn = row.source_summary_en;
-      d.sourceDescriptionEn = row.source_description_en;
+      d.sourceDescriptionEn = withOpportunityContactLines(row.source_description_en, extractOpportunityContacts(
+        [d.sourceDescriptionEn, row.source_description_en], row.source_url,
+      ));
       d.deadline.rawText = row.deadline_raw_text;
       d.deadline.notesEn = row.deadline_notes_en;
       d.deadline.notesZh = row.deadline_notes_zh;
@@ -163,8 +167,12 @@ async function main() {
       if (losses.length || remainingConflicts.length || amountsConflict.length || remainingEligibility.length || languageConflict.length) {
         results.push({ slug: row.slug, linked, reason: "changed_known_fact", gains, losses, conflicts, amountsConflict, eligibilityConflict, languageConflict }); return;
       }
-      if (!gains.length && !newEvidence.length) { results.push({ slug: row.slug, linked, reason: "no_new_fact" }); return; }
-      results.push({ slug: row.slug, linked, reason: "ready", gains, sections: newEvidence.length, corrected: [...((reviewedTravelCorrection || reviewedLocalTravel) ? ["travelSupport"] : []), ...((reviewedInternationalCorrection || reviewedStudioHCorrection) ? ["international"] : [])] });
+      const structuredGains = [
+        ...(row.application_fee_status === "unknown" && d.applicationFee.status !== "unknown" ? ["applicationFee"] : []),
+        ...(!row.application_languages.length && d.applicationLanguages.length ? ["applicationLanguage"] : []),
+      ];
+      if (!gains.length && !newEvidence.length && !structuredGains.length) { results.push({ slug: row.slug, linked, reason: "no_new_fact" }); return; }
+      results.push({ slug: row.slug, linked, reason: "ready", gains, structuredGains, sections: newEvidence.length, corrected: [...((reviewedTravelCorrection || reviewedLocalTravel) ? ["travelSupport"] : []), ...((reviewedInternationalCorrection || reviewedStudioHCorrection) ? ["international"] : [])] });
       updates.push({ row, draft, item, observation });
     }));
   }

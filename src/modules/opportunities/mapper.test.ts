@@ -90,6 +90,7 @@ describe("catalog deadline closing", () => {
     expect(detail.requirements).toEqual(["Portfolio"]);
     expect(detail.eligibility).toEqual(["Artists aged 18 or over"]);
     expect(detail.riskNotes).toEqual(["Check the source"]);
+    expect(detail.contacts).toEqual({ emails: [], phones: [] });
     const sourceRow = {
       ...detailRow,
       verification_status: "source_listed",
@@ -101,12 +102,16 @@ describe("catalog deadline closing", () => {
       program_fee_currency: null,
       support_details_en: "Artist Stipend: 0 US Dollar (USD)\n\nStudios/Special Equipment: Shared Studios",
       cost_details_en: "Residency Fees: 3240 US Dollar (USD)\n\nApplication Fee: 0 US Dollar (USD)\n\nFee Details: The total program fee is USD 3,240. Enrollment fee of USD 360…",
+      source_description_en: "A source summary.\n\nContact email: Apply+2027@residencystudio.art\n\nContact phone: +1 (212) 555-0142",
+      requirements_en: ["Contact apply+2027@residencystudio.art for questions.", "Platform technical support: support@example.org"],
     } as OpportunityCatalogRow;
     const sourceDetail = mapOpportunityDetail(sourceRow, "zh", new Date("2026-09-02T00:00:00Z"));
     expect(sourceDetail.programFee).toMatchObject({ code: "paid", amount: 3240, currency: "USD" });
     expect(sourceDetail.applicationFee).toMatchObject({ code: "free", amount: 0, currency: "USD" });
     expect(sourceDetail.stipend.code).toBe("not_provided");
     expect(sourceDetail.studio.code).toBe("shared");
+    expect(sourceDetail.contacts).toEqual({ emails: ["Apply+2027@residencystudio.art"], phones: ["+1 (212) 555-0142"] });
+    expect(sourceDetail.description).toBe("A source summary.");
     expect(mapOpportunityDetail({ ...sourceRow, program_fee_amount: 500, program_fee_currency: "EUR" }, "en", new Date()).programFee)
       .toMatchObject({ amount: 500, currency: "EUR" });
     expect(mapOpportunityDetail({ ...sourceRow, program_fee_status: "free" }, "en", new Date()).programFee.amount).toBeNull();
@@ -151,6 +156,18 @@ describe("catalog deadline closing", () => {
     } }, "zh", new Date("2026-09-02T00:00:00Z"));
     expect(pending.category).toEqual({ code: "unclassified", label: "待分类" });
     expect(pending.disciplines).toEqual([{ code: "music-sound", label: "音乐与声音" }]);
+
+    const multiCategory = { ...sourceRow, residency_programs: { ...sourceRow.residency_programs,
+      category_code: "production", classification_evidence: { algorithmVersion: 2, suggestions: {
+        disciplines: [], categories: [
+          { code: "production", method: "body_rule", evidence: "independent studio work", strength: "purpose" },
+          { code: "exhibition", method: "body_rule", evidence: "ends with a group exhibition", strength: "activity" },
+        ],
+      } } } } as OpportunityCatalogRow;
+    const multi = mapOpportunityListItem(multiCategory, "zh", new Date());
+    expect(multi.category.code).toBe("production");
+    expect(multi.secondaryCategories).toEqual([{ code: "exhibition", label: "展览成果" }]);
+    expect(mapOpportunityListItem({ ...multiCategory, residency_programs: { ...multiCategory.residency_programs, category_code: null } }, "zh", new Date()).secondaryCategories).toEqual([]);
 
     const photography = { ...sourceRow, title_en: "Residency for One Photographer", deadline_precision: "date_only",
       deadline_date: "2026-09-10", deadline_at: null, deadline_raw_text: "September 10, 2026",

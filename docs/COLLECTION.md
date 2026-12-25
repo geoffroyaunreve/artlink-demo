@@ -82,6 +82,10 @@ pnpm catalog:collect -- --source on_the_move_directory --production --project-re
 
 自动整理优先采用明确类别栏目，再看标题，最后看项目说明中的明确目标。仅有场景描述、设备、课程或申请者门类清单不构成项目类型依据。同一优先级出现多个不同类型时留待分类。规则与匹配原文保留在 `classification_evidence`，不使用付费 AI，不改变核实等级、截止日期或地图位置。既有官网已核实记录与多条机会共用的项目不自动改分类。
 
+2026-12-23 分类算法第二版进一步区分核心目的与实际活动。具有明确专门目标的研究、技术、生态、社区和展览类优先于泛指创作或跨媒介的描述；独立创作与明确跨学科目标仍可作为主类别。同等级专门目标冲突时暂缓主类别。`classification_evidence.algorithmVersion = 2` 标识新版证据，原有发布协议版本仍为 1，证据字段兼容当前数据库结构。已有主类别而新版依据不足时保留原分类等待审核。正式机会页可按主类别及已发布的次类别筛选，同一个机会在结果中只出现一次；地球和封面继续取主类别。完整只读试跑见 [第二版分类审核](data-reviews/2026-12-23-classification-v2-review.md)。
+
+2026-12-24 第三版补充了独立创作、明确成果及参与式合作等证据的识别，继续要求项目目的与申请者门类分开判断。生产库已发布并回读确认 22 条规则分类和 1 条官网确认的主类别。另归档两条跨来源重复记录及一条已结束的征集。归档的重复来源在采集配置中指向保留记录，保留记录仍可继续刷新；已确认的官方日期、申请说明和费用更正随采集规则保留。验收时开放 164 条，其中 131 条已分类、33 条待分类。
+
 `catalog:classify` 默认只读取既有采集证据与目录，生成逐条分类预览；来源内容指纹必须与已发布版本一致。写入必须明确指定目标并使用同一份复核文件，保存草稿不改变公开项目。发布函数以完整草稿比对、机会与项目版本检查、行锁原子更新分类；只授予 `service_role` 执行权限。已有编辑草稿不被覆盖，归档、过期、并发变更与升级核实的记录会被暂缓。
 
 经迁移批准后，`catalog:sync --publish-source-listed` 在完成来源级发布后会复用同一分类流程，后续新采集不必逐条人工打标签。模糊或冲突项仍需要补充依据。
@@ -223,6 +227,19 @@ pnpm catalog:scheduled -- --production --project-ref wamdlqdxfvmgmnikbowc --plan
 # 已授权的生产自动采集、按既有规则原子上架。
 pnpm catalog:scheduled -- --production --project-ref wamdlqdxfvmgmnikbowc
 ```
+
+只读计划的 `sourceHealth` 按入口显示最近一次尝试及最近一次采集完整成功的时间（查询最近 15 天）。`due` 表示本周期尚未尝试，`noSuccessInCurrentSlot` 表示本周期尚未完整成功。部分成功仍可能保存有效候选，是否上架由单独的发布日志记录。三小时内的采集列为 `activeRuns`，超过三小时仍未结束的历史记录列为 `interruptedRuns`。只读计划在采集进行期间也可运行。
+
+### GitHub Actions 云端切换
+
+[`Catalog collection`](../.github/workflows/catalog-collection.yml) 合入 GitHub 默认分支 `main` 后可手动运行。它使用 GitHub 托管的 Linux 环境，生产采集时安装普通 Chrome。定时触发时间为新加坡 03:17、09:17、15:17 和 21:17，各来源继续按原有频率判断是否到期。GitHub 可能延迟调度。公开仓库 60 天无活动后，GitHub 会停用预设的定时工作流。
+
+1. 在 GitHub 仓库建立 `catalog-production` 环境，只允许 `main`。加入环境变量 `SUPABASE_URL`、`SUPABASE_PROJECT_REF` 和环境密钥 `SUPABASE_SECRET_KEY`。为云端任务使用独立的 Supabase secret key，前端继续使用 publishable key。
+2. 在 Actions 手动选择 `plan`，检查生产目标、到期来源和最后完整成功时间。手动计划可在正式切换前运行。
+3. 确认本机采集已结束，暂停本机定时任务，再将仓库级 Actions 变量 `CATALOG_CLOUD_ENABLED` 设为 `true`。手动运行 `collect` 或等待下一次计划，确认有到期来源实际执行。核对 Actions 中的采到数量、发布数量，以及 Supabase 运行日志。这几项都通过后才算接管完成。
+4. 如果需要恢复本机采集，先关掉 `CATALOG_CLOUD_ENABLED` 并等待云端执行退出，再重新启用本机任务。
+
+云端和本机均沿用独立的来源健康状态、证据去重与发布检查。Res Artis 和持续返回 403 的来源仍按各自的证据质量报告；云端网络能否完整读取这些来源须从托管运行日志验证。
 
 新增五个入口的实际读取结果（2026-12-20）：
 

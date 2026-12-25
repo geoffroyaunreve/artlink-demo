@@ -23,6 +23,29 @@ const html = `<main><h1>Apply Now</h1><p>The call is now open through January 12
   <footer><p>Unrelated application requirements</p></footer></main>`;
 
 describe("linked official application details", () => {
+  it("matches a shared price table to the exact residency session and retains all room tiers", async () => {
+    const applyUrl = "https://www.argo-arts.com/apply";
+    const call = { ...item, sourceUrl: "https://resartis.org/open-call/argo-self-directed-example/", hostName: "Argo Arts",
+      title: "Argo Self-Directed Residency: 19 April – 1 May 2027", officialLinkCandidates: [applyUrl],
+      bodyText: "Duration of residency 12 nights: 19 April – 1 May 2027 Fees and support €600 – €960 for the whole residency." };
+    const row = (year: string, price: string) => `<tr><th><span class="argo-kind">Self-Directed</span><time datetime="${year}-04-19">19 April</time><time datetime="${year}-05-01">1 May</time></th><td data-label="Nights">12</td><td data-label="Shared room">${price}</td><td data-label="Private room">€780</td><td data-label="Deluxe room">€960</td></tr>`;
+    const page = `<div>Total price per person for the whole session, in euros.<table><thead><tr><th>Session</th><th>Nights</th><th>Shared room</th><th>Private room</th><th>Deluxe room</th></tr></thead><tbody>${row("2026", "€400")}${row("2027", "€600")}</tbody></table></div>`;
+    const read = vi.fn(async () => page);
+    const result = await enrichLinkedApplication(call, read);
+    expect(read).toHaveBeenCalledExactlyOnceWith(applyUrl);
+    expect(result.details?.[0].text).toContain("Shared room €600; Private room €780; Deluxe room €960");
+    expect(result.details?.[0].text).not.toContain("€400");
+    expect(sourceDetailValues(result).programFee).toEqual({ status: "paid", amount: null, currency: null });
+    const stale = await enrichLinkedApplication(call, async () => page.replaceAll("2027-", "2026-"));
+    expect(stale.reviewFlags).toContain("linked_details_unavailable");
+    expect(stale.details).toEqual([]);
+    const mismatch = await enrichLinkedApplication({ ...call, title: "Argo Self-Directed Residency: 20 April – 1 May 2027" }, read);
+    expect(mismatch.details).toBeUndefined();
+    const ambiguous = await enrichLinkedApplication(call, async () => page.replace(row("2026", "€400"), row("2027", "€400")));
+    expect(ambiguous.details).toEqual([]);
+    const conflict = await enrichLinkedApplication(call, async () => page.replace(row("2027", "€600"), row("2027", "€700")));
+    expect(conflict.details).toEqual([]);
+  });
   it("supplements matching directory calls with actual application materials and explicit support", async () => {
     const read = vi.fn(async () => html);
     const enriched = await enrichLinkedApplication(item, read);

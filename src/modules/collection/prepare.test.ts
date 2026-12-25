@@ -87,6 +87,16 @@ describe("source-listed preparation", () => {
     expect(draft.opportunity.verificationStatus).toBe("source_listed");
   });
 
+  it("carries public contact details from a source call into the publication draft", () => {
+    const call = { ...observation, item: { ...observation.item,
+      bodyText: "Contact Information Test Host Contact Email: studio@residency.invalid. Contact Email: apply+2027@residencystudio.art Contact Phone: +44 (0)20 7946 0958 ex. 1006. Post navigation Contact: unrelated@anotherstudio.art",
+    } };
+    const [draft] = prepareSourceListings([call], {}, [], new Date("2026-12-06T12:00:00Z")).drafts;
+    expect(draft.opportunity.sourceDescriptionEn).toContain("Contact email: apply+2027@residencystudio.art");
+    expect(draft.opportunity.sourceDescriptionEn).toContain("Contact phone: +44 (0)20 7946 0958 ext. 1006");
+    expect(draft.opportunity.sourceDescriptionEn).not.toMatch(/invalid|unrelated/u);
+  });
+
   it("preserves conservative closing and holds host calls, archived and unchanged records", () => {
     expect(prepareSourceListings([observation], {}, [], new Date("2026-12-06T15:59:59Z")).drafts).toHaveLength(1);
     expect(prepareSourceListings([observation], {}, [], new Date("2026-12-06T16:00:00Z")).held[0].reason).toBe("source_deadline_elapsed");
@@ -110,6 +120,30 @@ describe("source-listed preparation", () => {
     const next = prepareSourceListings([observation], { [observation.item.sourceUrl]: { titleEn: "Corrected residency title" } }, [prior], now);
     expect(next.drafts).toHaveLength(1);
     expect(next.drafts[0].opportunity.collectionContentHash).toBe(observation.contentHash);
+  });
+
+  it("retains official corrections when an archived duplicate shares the application link", () => {
+    const now = new Date("2026-12-06T12:00:00Z");
+    const canonical = { slug: "canonical", publication_status: "published", verification_status: "source_listed",
+      collection_source_url: observation.item.sourceUrl, collection_content_hash: observation.contentHash,
+      preparation_fingerprint: null };
+    const duplicateUrl = "https://resartis.org/open-call/test-residency/";
+    const duplicate = { ...canonical, slug: "duplicate", publication_status: "archived",
+      collection_source_url: duplicateUrl, application_url: "https://host.example/call", deadline_date: "2026-12-10" };
+    const [draft] = prepareSourceListings([observation], {
+      [duplicateUrl]: { editorialOpportunitySlug: canonical.slug },
+      [observation.item.sourceUrl]: {
+        deadline: { date: "2026-12-10", rawText: "10 December 2026", evidenceUrl: "https://host.example/call" },
+        requirementsEn: ["Apply through the current official form."],
+        costEn: "The award covers the programme fee.", programFeeWaived: true,
+      },
+    }, [canonical, duplicate], now).drafts;
+    expect(draft.opportunity.deadline.date).toBe("2026-12-10");
+    expect(draft.opportunity.sourceDescriptionEn).toContain("Official deadline: 10 December 2026.");
+    expect(draft.opportunity.requirementsEn).toEqual(["Apply through the current official form."]);
+    expect(draft.opportunity.costDetailsEn).toBe("The award covers the programme fee.");
+    expect(draft.opportunity.programFee).toEqual({ status: "free", amount: null, currency: null });
+    expect(draft.opportunity.verificationStatus).toBe("source_listed");
   });
 
   it("maps English source content and multiple countries without claiming official checking", () => {
