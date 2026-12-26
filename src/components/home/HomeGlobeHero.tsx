@@ -21,10 +21,7 @@ export function HomeGlobeHero({
 
   return (
     <section className="home-globe-hero" aria-label={locale === "en" ? "Explore residencies on the globe" : "在地球上探索驻留机会"}>
-      <div className="home-globe-visual">
-        <div className="home-globe-stars" aria-hidden="true" />
-        <GlobeExperience locale={locale} markers={markers} />
-      </div>
+      <GlobeExperience locale={locale} markers={markers} />
 
       {markers.length === 0 ? <p className="home-globe-empty">{copy.empty}</p> : null}
 

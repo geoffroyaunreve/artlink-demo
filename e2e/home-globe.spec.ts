@@ -132,6 +132,8 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   const nextHeadingBox = await page.locator("#home-next-section h2").first().boundingBox();
   expect(nextHeadingBox!.y).toBeGreaterThan(statsGridBox!.y + statsGridBox!.height);
   expect(await hero.locator(".home-globe-visual").evaluate((element) => getComputedStyle(element).maskImage)).not.toBe("none");
+  await expect(hero.locator(".home-globe-visual canvas")).toHaveCount(1);
+  await expect(hero.locator(".home-globe-experience > .home-globe-scene .home-globe-markers")).toHaveCount(1);
   await expect(heading).toHaveText("Find artist residencies that genuinely fit.");
   await expect(intro.getByRole("link", { name: "Start matching" })).toHaveAttribute("href", "/en/matches");
   await expect(intro.getByRole("link", { name: "Prepare materials" })).toHaveAttribute("href", "/en/materials");
@@ -184,11 +186,12 @@ test("the globe rises and makes one short turn on its first reveal", async ({ pa
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto("/en");
   const experience = page.locator(".home-globe-experience");
+  const globeMap = experience.locator(".home-globe-map");
   const cue = page.locator(".home-scroll-cue");
   await expect(experience).toHaveAttribute("data-globe-entered", "false");
   await expect(cue).toHaveAttribute("data-cue-revealed", "true");
   await expect(cue).toHaveCSS("opacity", "1");
-  expect(await experience.evaluate((element) => getComputedStyle(element).opacity)).toBe("0");
+  await expect(globeMap).toHaveCSS("opacity", "0");
 
   await page.locator(".home-globe-hero").scrollIntoViewIfNeeded();
   await expect(experience).toHaveAttribute("data-globe-entered", "true");
@@ -196,8 +199,8 @@ test("the globe rises and makes one short turn on its first reveal", async ({ pa
   await expect(cue).toHaveAttribute("data-cue-revealed", "true");
   await expect(cue).toHaveCSS("opacity", "1");
   await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
-  await expect.poll(() => experience.evaluate((element) => getComputedStyle(element).transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-  expect(await experience.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
+  await expect(globeMap).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  await expect(globeMap).toHaveCSS("opacity", "1");
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator(".home-globe-hero").scrollIntoViewIfNeeded();
@@ -237,8 +240,9 @@ test("reduced motion shows the globe without an entrance animation", async ({ pa
   const experience = page.locator(".home-globe-experience");
   await expect(page.locator(".home-scroll-cue")).toHaveAttribute("data-cue-revealed", "true");
   expect(await page.locator(".home-scroll-cue svg").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
-  expect(await experience.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
-  expect(await experience.evaluate((element) => getComputedStyle(element).transform)).toBe("none");
+  const globeMap = experience.locator(".home-globe-map");
+  await expect(globeMap).toHaveCSS("opacity", "1");
+  await expect(globeMap).toHaveCSS("transform", "none");
   await experience.scrollIntoViewIfNeeded();
   await expect(page.locator('[data-globe-intro="complete"]')).toBeVisible();
 });
@@ -311,7 +315,8 @@ test("compact labels have larger category dots and expand without moving their s
         const style = getComputedStyle(card);
         const cardStyle = getComputedStyle(card.querySelector(".home-globe-card")!);
         const pointer = getComputedStyle(card.querySelector(".home-globe-card")!, "::after");
-        return style.left === "0px" && style.bottom === "34px"
+        const scale = Number(style.getPropertyValue("--marker-scale"));
+        return style.left === "0px" && Math.abs(parseFloat(style.bottom) - 34 * scale) < 0.1
           && cardStyle.borderTopWidth === "0px" && cardStyle.borderTopLeftRadius === "0px"
           && pointer.backgroundColor === cardStyle.backgroundColor
           && pointer.left === "0px" && pointer.width === "34px" && pointer.height === "28px"
