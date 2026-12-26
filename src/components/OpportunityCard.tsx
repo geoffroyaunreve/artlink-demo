@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { ArrowRight, Banknote, BedDouble, CalendarDays, Languages, MapPin } from "lucide-react";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { OpportunityVerification } from "@/components/OpportunityVerification";

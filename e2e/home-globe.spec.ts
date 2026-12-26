@@ -474,10 +474,18 @@ test.describe("mobile home", () => {
     expect((await canvas.screenshot()).equals(beforeDrag)).toBe(false);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollBeforeDrag)).toBeLessThanOrEqual(2);
 
+    const beforeVerticalDrag = await canvas.screenshot();
     await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 205, y: 650, id: 0 }] });
     await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 205, y: 450, id: 0 }] });
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBeforeDrag);
+    expect((await canvas.screenshot()).equals(beforeVerticalDrag)).toBe(false);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollBeforeDrag)).toBeLessThanOrEqual(2);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 205, y: 335, id: 0 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 205, y: 160, id: 0 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await page.locator("#home-next-section").scrollIntoViewIfNeeded();
     await expect(cue).toHaveCount(0);
   });

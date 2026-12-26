@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { ArrowRight } from "lucide-react";
 import { OpportunityCard } from "@/components/OpportunityCard";
 import { HomeGlobeHero } from "@/components/home/HomeGlobeHero";

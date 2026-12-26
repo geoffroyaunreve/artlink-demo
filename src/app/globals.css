@@ -160,31 +160,67 @@ button.rounded-full.bg-zinc-950:hover {
   animation-delay: calc(180ms + (var(--reveal-step, 0) * 90ms));
 }
 
-.menu-panel-item {
-  animation: menu-panel-item-rise 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--menu-index, 0) * 55ms);
+[data-menu-panel] {
+  --menu-visible-count: var(--menu-count);
+  --menu-step: 55ms;
+  --menu-item-duration: 460ms;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition: max-height 300ms ease-in, opacity 300ms ease-in, transform 300ms ease-in;
 }
 
-header [aria-hidden="true"] .menu-panel-item {
-  animation: none;
+[data-menu-panel][data-menu-open="true"] {
+  max-height: min(80dvh, calc(100dvh - 73px));
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition-timing-function: ease-out;
+}
+
+[data-menu-panel][data-menu-open="false"] {
+  transition-delay: calc(var(--menu-item-duration) + (var(--menu-visible-count) - 1) * var(--menu-step));
+}
+
+.menu-panel-item {
+  --menu-visible-index: var(--menu-index);
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--menu-item-duration) cubic-bezier(0.7, 0, 0.84, 0),
+    transform var(--menu-item-duration) cubic-bezier(0.7, 0, 0.84, 0),
+    color 150ms ease;
+  transition-delay: calc((var(--menu-visible-count) - 1 - var(--menu-visible-index)) * var(--menu-step));
+}
+
+[data-menu-open="true"] .menu-panel-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1), ease;
+  transition-delay: calc(var(--menu-visible-index) * var(--menu-step));
+}
+
+@media (min-width: 640px) {
+  [data-menu-panel] {
+    --menu-visible-count: calc(var(--menu-count) - 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-menu-panel] {
+    --menu-visible-count: calc(var(--menu-count) - 4);
+  }
+
+  .menu-panel-item {
+    --menu-visible-index: var(--menu-desktop-index);
+  }
 }
 
 @keyframes hero-stat-rise {
   from {
     opacity: 0;
     transform: translateY(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes menu-panel-item-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
   }
 
   to {
@@ -254,8 +290,9 @@ header [aria-hidden="true"] .menu-panel-item {
     animation: none;
   }
 
-  .menu-panel-item {
-    animation: none;
+  [data-menu-panel][data-menu-open],
+  [data-menu-panel] .menu-panel-item {
+    transition: none;
   }
 
   .text-arrow-action svg,
@@ -295,6 +332,50 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .opportunity-catalog-grid[data-masonry="true"] > article {
   position: absolute;
+}
+
+.navigation-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 86%, var(--navigation-background));
+  pointer-events: none;
+}
+
+.navigation-loading .navigation-bar :is(a, button, span) {
+  color: var(--navigation-background);
+}
+
+.navigation-loading .navigation-bar :is(a, button) {
+  border-color: transparent;
+}
+
+.app-shell:has([data-navigation-pending]) .navigation-loading {
+  --navigation-sweep-width: clamp(8rem, 32%, 34rem);
+  display: block;
+  animation: navigation-loading-sweep 1450ms cubic-bezier(0.52, 0.02, 0.33, 1) infinite;
+}
+
+.app-shell:not(:has([data-navigation-pending])) .navigation-loading-status {
+  display: none;
+}
+
+@keyframes navigation-loading-sweep {
+  from { clip-path: inset(0 100% 0 calc(-1 * var(--navigation-sweep-width))); }
+  to { clip-path: inset(0 calc(-1 * var(--navigation-sweep-width)) 0 100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:has([data-navigation-pending]) .navigation-loading {
+    opacity: 0.09;
+    animation: none;
+  }
+
+  .navigation-loading .navigation-bar {
+    visibility: hidden;
+  }
 }
 
 .home-intro-copy {
@@ -528,8 +609,13 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .home-globe-scene {
   z-index: 1;
+  pointer-events: none;
+}
+
+.home-globe-experience[data-globe-entered="true"][data-globe-ready="true"] .home-globe-scene {
   cursor: grab;
-  touch-action: pan-y;
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .home-globe-map::before {

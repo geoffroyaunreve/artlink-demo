@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { ArrowRight } from "lucide-react";
 import { localizeHref, type Locale } from "@/i18n/config";
 import { getGuideEntry, listGuideSlugs } from "@/lib/guideContent";
