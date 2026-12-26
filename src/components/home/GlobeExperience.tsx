@@ -10,6 +10,9 @@ const GlobeScene = dynamic(() => import("@/components/home/GlobeScene"), { ssr: 
 
 export function GlobeExperience({ locale, markers }: { locale: Locale; markers: GlobeOpportunity[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const globeMapRef = useRef<HTMLDivElement>(null);
+  const canvasMountRef = useRef<HTMLDivElement>(null);
+  const fallbackRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -63,11 +66,26 @@ export function GlobeExperience({ locale, markers }: { locale: Locale; markers: 
       data-globe-reveal-complete={revealComplete}
       onPointerDownCapture={() => setHintComplete(true)}
       onTransitionEnd={(event) => {
-        if (event.target === rootRef.current && event.propertyName === "transform") setRevealComplete(true);
+        if (event.target === globeMapRef.current && event.propertyName === "transform") setRevealComplete(true);
       }}
     >
-      <div className="home-globe-fallback" aria-hidden="true" />
-      <GlobeScene locale={locale} markers={markers} onReady={handleReady} onUnavailable={handleUnavailable} onIntroComplete={handleIntroComplete} entered={entered} />
+      <div className="home-globe-visual" aria-hidden="true">
+        <div className="home-globe-stars" />
+        <div ref={globeMapRef} className="home-globe-map">
+          <div ref={fallbackRef} className="home-globe-fallback" />
+          <div ref={canvasMountRef} className="home-globe-interaction" />
+        </div>
+      </div>
+      <GlobeScene
+        locale={locale}
+        markers={markers}
+        canvasMountRef={canvasMountRef}
+        fallbackRef={fallbackRef}
+        onReady={handleReady}
+        onUnavailable={handleUnavailable}
+        onIntroComplete={handleIntroComplete}
+        entered={entered}
+      />
       {ready && revealComplete && introComplete && hintInView && !hintComplete ? (
         <div
           className="home-globe-drag-hint"

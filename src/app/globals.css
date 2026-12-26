@@ -462,6 +462,7 @@ header [aria-hidden="true"] .menu-panel-item {
 .home-globe-visual {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background: #02060d;
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -498,6 +499,7 @@ header [aria-hidden="true"] .menu-panel-item {
 }
 
 .home-globe-experience,
+.home-globe-map,
 .home-globe-scene,
 .home-globe-interaction,
 .home-globe-markers {
@@ -507,6 +509,10 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .home-globe-experience {
   z-index: 1;
+}
+
+.home-globe-map,
+.home-globe-scene {
   opacity: 0;
   transform: translateY(88px);
   transition:
@@ -514,25 +520,19 @@ header [aria-hidden="true"] .menu-panel-item {
     transform 1250ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.home-globe-experience[data-globe-entered="true"]:is(
-  [data-globe-ready="true"],
-  [data-globe-unavailable="true"]
-) {
+.home-globe-experience[data-globe-entered="true"]:is([data-globe-ready="true"], [data-globe-unavailable="true"]) .home-globe-map,
+.home-globe-experience[data-globe-entered="true"][data-globe-ready="true"] .home-globe-scene {
   opacity: 1;
   transform: translateY(0);
 }
 
 .home-globe-scene {
-  opacity: 0;
+  z-index: 1;
+  cursor: grab;
   touch-action: pan-y;
-  transition: opacity 400ms ease;
 }
 
-.home-globe-experience[data-globe-ready="true"] .home-globe-scene {
-  opacity: 1;
-}
-
-.home-globe-experience::before {
+.home-globe-map::before {
   position: absolute;
   right: -15%;
   bottom: -28%;
@@ -571,12 +571,7 @@ header [aria-hidden="true"] .menu-panel-item {
   opacity: 0;
 }
 
-.home-globe-interaction {
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.home-globe-interaction[data-dragging="true"] {
+.home-globe-scene[data-dragging="true"] {
   cursor: grabbing;
 }
 
@@ -661,16 +656,6 @@ header [aria-hidden="true"] .menu-panel-item {
   pointer-events: none;
 }
 
-.home-globe-surface {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  transform: scale(var(--marker-scale));
-  transform-origin: 0 0;
-}
-
 .home-globe-anchor,
 .home-globe-tag,
 .home-globe-label {
@@ -686,12 +671,18 @@ header [aria-hidden="true"] .menu-panel-item {
   border-radius: 50%;
   background: #a9c6d298;
   box-shadow: 0 0 12px #bbdcf160;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--marker-scale));
+}
+
+.home-globe-tag,
+.home-globe-label {
+  transform: scale(var(--marker-scale));
+  transform-origin: bottom left;
 }
 
 .home-globe-label {
   z-index: 3;
-  bottom: 34px;
+  bottom: calc(34px * var(--marker-scale));
   left: 0;
   width: 280px;
   color: #102039;
@@ -705,7 +696,7 @@ header [aria-hidden="true"] .menu-panel-item {
 }
 
 .home-globe-tag {
-  bottom: 20px;
+  bottom: calc(20px * var(--marker-scale));
   left: 0;
   display: flex;
   width: max-content;
@@ -719,7 +710,7 @@ header [aria-hidden="true"] .menu-panel-item {
   background: var(--color-paper);
   color: #102039;
   cursor: pointer;
-  filter: drop-shadow(0 4px 10px #020a2559);
+  box-shadow: 0 4px 10px #020a2559;
   pointer-events: auto;
 }
 
@@ -768,8 +759,8 @@ header [aria-hidden="true"] .menu-panel-item {
   gap: 11px;
   padding: 15px 18px;
   background: var(--color-paper);
-  filter: drop-shadow(0 12px 16px #020a25a6);
-  transition: transform 180ms ease, filter 180ms ease;
+  box-shadow: 0 12px 16px #020a25a6;
+  transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
 .home-globe-card::after {
@@ -806,7 +797,7 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .home-globe-label:hover .home-globe-card,
 .home-globe-label:focus-visible .home-globe-card {
-  filter: drop-shadow(0 24px 26px #020a25e0);
+  box-shadow: 0 24px 26px #020a25e0;
   transform: translateY(-9px);
 }
 
@@ -851,7 +842,7 @@ header [aria-hidden="true"] .menu-panel-item {
 
 .home-globe-selection .home-globe-card {
   padding: 18px 52px 18px 18px;
-  filter: none;
+  box-shadow: none;
 }
 
 .home-globe-selection .home-globe-card::after {
@@ -1021,14 +1012,18 @@ header [aria-hidden="true"] .menu-panel-item {
     transition: none;
   }
 
-  .home-globe-experience {
-    opacity: 1;
+  .home-globe-map,
+  .home-globe-scene {
     transform: none;
     transition: none;
   }
 
+  .home-globe-map,
+  .home-globe-experience[data-globe-ready="true"] .home-globe-scene {
+    opacity: 1;
+  }
+
   .home-globe-fallback,
-  .home-globe-scene,
   .home-globe-card {
     transition: none;
   }
