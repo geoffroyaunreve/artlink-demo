@@ -87,13 +87,13 @@ test("the stats overlap the globe fade without covering globe interactions", asy
     await page.goto("/en");
     const hero = page.locator(".home-globe-hero");
     const stats = page.locator(".home-globe-stats");
+    await expect(stats.locator(".home-globe-stats-item").nth(3)).toContainText("New opportunities this month");
     const heroBox = await hero.boundingBox();
     const gridBox = await stats.locator(".home-globe-stats-grid").boundingBox();
     const controlsBox = await hero.locator(".home-globe-controls").boundingBox();
     expect(heroBox && gridBox && controlsBox).toBeTruthy();
     expect(gridBox!.y - controlsBox!.y - controlsBox!.height).toBeCloseTo(4, 0);
     expect((heroBox!.y + heroBox!.height - gridBox!.y) / gridBox!.height).toBeGreaterThan(0.65);
-    await expect(stats.locator(".home-globe-stats-item").nth(3)).toContainText("New opportunities this month");
     await expect(stats).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(stats).toHaveCSS("pointer-events", "none");
   }
@@ -104,9 +104,11 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   await page.goto("/en");
   const intro = page.locator("#home-intro");
   const hero = page.locator(".home-globe-hero");
-  const heroBox = await hero.boundingBox();
   const heading = intro.getByRole("heading", { level: 1 });
-  const prepareBox = await intro.getByRole("link", { name: "Prepare materials" }).boundingBox();
+  const prepare = intro.getByRole("link", { name: "Prepare materials" });
+  await expect(prepare).toBeVisible();
+  const heroBox = await hero.boundingBox();
+  const prepareBox = await prepare.boundingBox();
 
   expect(heroBox && prepareBox).toBeTruthy();
   expect(heroBox!.y).toBeGreaterThanOrEqual(prepareBox!.y + prepareBox!.height);
@@ -474,10 +476,18 @@ test.describe("mobile home", () => {
     expect((await canvas.screenshot()).equals(beforeDrag)).toBe(false);
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollBeforeDrag)).toBeLessThanOrEqual(2);
 
+    const beforeVerticalDrag = await canvas.screenshot();
     await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 205, y: 650, id: 0 }] });
     await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 205, y: 450, id: 0 }] });
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBeforeDrag);
+    expect((await canvas.screenshot()).equals(beforeVerticalDrag)).toBe(false);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - scrollBeforeDrag)).toBeLessThanOrEqual(2);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 205, y: 335, id: 0 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 205, y: 160, id: 0 }] });
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await page.locator("#home-next-section").scrollIntoViewIfNeeded();
     await expect(cue).toHaveCount(0);
   });

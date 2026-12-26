@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import {
   ArrowRight,

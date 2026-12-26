@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -297,9 +297,9 @@ export default function GlobeScene({
     });
     intersectionObserver.observe(mount);
 
-    const drag = { id: -1, startX: 0, startY: 0, yaw: 0, pitch: 0, touch: false };
+    const drag = { id: -1, startX: 0, startY: 0, yaw: 0, pitch: 0 };
     const pointerDown = (event: PointerEvent) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (event.target instanceof Element && event.target.closest(".home-globe-label")) return;
       if (introFrame) {
         window.cancelAnimationFrame(introFrame);
@@ -312,14 +312,12 @@ export default function GlobeScene({
       drag.startY = event.clientY;
       drag.yaw = group.rotation.y;
       drag.pitch = group.rotation.x;
-      drag.touch = event.pointerType === "touch";
       draggedRef.current = false;
     };
     const pointerMove = (event: PointerEvent) => {
       if (event.pointerId !== drag.id) return;
       const deltaX = event.clientX - drag.startX;
       const deltaY = event.clientY - drag.startY;
-      if (drag.touch && Math.abs(deltaY) > Math.abs(deltaX)) return;
       if (!draggedRef.current && Math.hypot(deltaX, deltaY) < 6) return;
       if (!draggedRef.current) {
         draggedRef.current = true;
@@ -328,9 +326,7 @@ export default function GlobeScene({
         setSelection(null);
       }
       group.rotation.y = drag.yaw + deltaX * 0.005;
-      if (!drag.touch) {
-        group.rotation.x = Math.min(MAX_PITCH, Math.max(MIN_PITCH, drag.pitch + deltaY * 0.003));
-      }
+      group.rotation.x = Math.min(MAX_PITCH, Math.max(MIN_PITCH, drag.pitch + deltaY * 0.003));
       scheduleRender();
     };
     const pointerEnd = (event: PointerEvent) => {

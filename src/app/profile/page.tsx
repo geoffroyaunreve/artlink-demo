@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { DevelopmentStatus } from "@/components/DevelopmentStatus";
 import { ArrowRight, Bell, ClipboardList, Languages, MapPin, UserRound } from "lucide-react";
 import { applicationItems, getOpportunityBySlug } from "@/data/mockData";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/NavigationLink";
 import { ArrowRight } from "lucide-react";
 import { InfoDisclosure } from "@/components/InfoDisclosure";
 import { useEffect, useState } from "react";
