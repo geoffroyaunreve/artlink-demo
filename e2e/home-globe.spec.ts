@@ -104,9 +104,11 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   await page.goto("/en");
   const intro = page.locator("#home-intro");
   const hero = page.locator(".home-globe-hero");
-  const heroBox = await hero.boundingBox();
   const heading = intro.getByRole("heading", { level: 1 });
-  const prepareBox = await intro.getByRole("link", { name: "Prepare materials" }).boundingBox();
+  const prepare = intro.getByRole("link", { name: "Prepare materials" });
+  await expect(prepare).toBeVisible();
+  const heroBox = await hero.boundingBox();
+  const prepareBox = await prepare.boundingBox();
 
   expect(heroBox && prepareBox).toBeTruthy();
   expect(heroBox!.y).toBeGreaterThanOrEqual(prepareBox!.y + prepareBox!.height);
