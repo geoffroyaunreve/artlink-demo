@@ -180,7 +180,12 @@ button.rounded-full.bg-zinc-950:hover {
 }
 
 [data-menu-panel][data-menu-open="false"] {
-  transition-delay: calc(var(--menu-item-duration) + (var(--menu-visible-count) - 1) * var(--menu-step));
+  --menu-close-delay: calc((var(--menu-visible-count) - 1) * var(--menu-step));
+  transition-duration: var(--menu-item-duration), 0s, var(--menu-item-duration);
+  transition-delay:
+    var(--menu-close-delay),
+    calc(var(--menu-close-delay) + var(--menu-item-duration)),
+    var(--menu-close-delay);
 }
 
 .menu-panel-item {
