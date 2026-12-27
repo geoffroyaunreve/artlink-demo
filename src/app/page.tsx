@@ -16,14 +16,14 @@ export async function HomePageView({ locale }: { locale: Locale }) {
   const copy = locale === "en" ? {
     heroTitle: "Find artist residencies that genuinely fit.",
     heroDescription: "Residency Lab brings together artist residencies with clear source and verification labels, alongside known fees, accommodation, languages, eligibility and deadlines. Explore opportunities in relation to your practice, career stage, budget and application readiness.",
-    start: "Start matching",
+    browse: "Browse all opportunities",
     prepare: "Prepare materials",
     featuredTitle: "Curated residencies",
     more: "View more",
   } : {
     heroTitle: "为青年艺术家匹配可信驻留机会。",
     heroDescription: "汇集国内外驻留机会，清楚标注来源、核实等级以及已知的费用、住宿、语言、资格与截止日期；结合自己的创作媒介、阶段、预算和申请条件，找到值得进一步了解的项目。",
-    start: "开始匹配",
+    browse: "浏览全部项目",
     prepare: "准备申请材料",
     featuredTitle: "精选驻留机会",
     more: "查看更多",
@@ -52,11 +52,11 @@ export async function HomePageView({ locale }: { locale: Locale }) {
                   {copy.heroTitle}
                 </h1>
                 <div className="home-intro-actions mt-8 flex flex-wrap gap-x-8 gap-y-3">
-                  <Link href={localizeHref("/matches", locale)} className="text-arrow-action">
-                    {copy.start}
+                  <Link href={localizeHref("/opportunities", locale)} className="text-arrow-action">
+                    {copy.browse}
                     <ArrowRight className="size-4" />
                   </Link>
-                  <Link href={localizeHref("/materials", locale)} className="text-arrow-action">
+                  <Link href={localizeHref("/applications", locale)} className="text-arrow-action">
                     {copy.prepare}
                     <ArrowRight className="size-4" />
                   </Link>

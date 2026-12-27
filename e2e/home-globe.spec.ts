@@ -137,8 +137,8 @@ test("desktop home places four live catalog stats below the globe", async ({ pag
   await expect(hero.locator(".home-globe-visual canvas")).toHaveCount(1);
   await expect(hero.locator(".home-globe-experience > .home-globe-scene .home-globe-markers")).toHaveCount(1);
   await expect(heading).toHaveText("Find artist residencies that genuinely fit.");
-  await expect(intro.getByRole("link", { name: "Start matching" })).toHaveAttribute("href", "/en/matches");
-  await expect(intro.getByRole("link", { name: "Prepare materials" })).toHaveAttribute("href", "/en/materials");
+  await expect(intro.getByRole("link", { name: "Browse all opportunities" })).toHaveAttribute("href", "/en/opportunities");
+  await expect(prepare).toHaveAttribute("href", "/en/applications");
   await expect(page.locator("#community")).toHaveCount(0);
   const stats = intro.locator(".home-globe-stats-item");
   await expect(stats).toHaveCount(4);
@@ -434,14 +434,14 @@ test.describe("mobile home", () => {
     const nextHeadingBox = await page.locator("#home-next-section h2").first().boundingBox();
     expect(nextHeadingBox!.y).toBeGreaterThan(mobileHeroBox!.y + mobileHeroBox!.height);
     await expect(intro.getByRole("heading", { level: 1 })).toHaveText("为青年艺术家匹配可信驻留机会。");
-    const start = intro.getByRole("link", { name: "开始匹配" });
+    const browse = intro.getByRole("link", { name: "浏览全部项目" });
     const prepare = intro.getByRole("link", { name: "准备申请材料" });
-    await expect(start).toHaveAttribute("href", "/matches");
-    await expect(prepare).toHaveAttribute("href", "/materials");
-    const startBox = (await start.boundingBox())!;
+    await expect(browse).toHaveAttribute("href", "/opportunities");
+    await expect(prepare).toHaveAttribute("href", "/applications");
+    const browseBox = (await browse.boundingBox())!;
     const prepareBox = (await prepare.boundingBox())!;
-    expect(prepareBox.x).toBeCloseTo(startBox.x, 0);
-    expect(prepareBox.y).toBeGreaterThan(startBox.y);
+    expect(prepareBox.x).toBeCloseTo(browseBox.x, 0);
+    expect(prepareBox.y).toBeGreaterThan(browseBox.y);
     await expect(page.locator(".home-globe-tag").first()).toBeVisible();
     const mobileLabelSize = await page.locator(".home-globe-label").first().evaluate((element) => ({
       width: parseFloat(getComputedStyle(element).width),
