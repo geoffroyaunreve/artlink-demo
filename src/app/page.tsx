@@ -1,3 +1,4 @@
+import { AccountProvider } from "@/components/AccountProvider";
 import Link from "@/components/NavigationLink";
 import { ArrowRight } from "lucide-react";
 import { OpportunityCard } from "@/components/OpportunityCard";
@@ -99,22 +100,24 @@ export async function HomePageView({ locale }: { locale: Locale }) {
             id="featured-residency-rail"
             className="mt-12 snap-x snap-mandatory overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <div className="flex min-w-max gap-6">
-              {featuredResidencies.map((opportunity) => (
-                <div
-                  key={opportunity.slug}
-                  className="w-[78vw] max-w-[330px] shrink-0 snap-start sm:w-[310px] lg:w-[330px]"
-                >
-                  <OpportunityCard
-                    opportunity={opportunity}
-                    compact
-                    appearance="editorial"
-                    className="h-full"
-                    locale={locale}
-                  />
-                </div>
-              ))}
-            </div>
+            <AccountProvider>
+              <div className="flex min-w-max gap-6">
+                {featuredResidencies.map((opportunity) => (
+                  <div
+                    key={opportunity.slug}
+                    className="w-[78vw] max-w-[330px] shrink-0 snap-start sm:w-[310px] lg:w-[330px]"
+                  >
+                    <OpportunityCard
+                      opportunity={opportunity}
+                      compact
+                      appearance="editorial"
+                      className="h-full"
+                      locale={locale}
+                    />
+                  </div>
+                ))}
+              </div>
+            </AccountProvider>
           </div>
           <ScrollProgress targetId="featured-residency-rail" />
         </div>

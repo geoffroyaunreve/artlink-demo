@@ -78,6 +78,22 @@ describe("opportunity filters", () => {
     expect(filterOpportunities([baseOpportunity], { ...filters, acceptsStudents: true })).toHaveLength(0);
   });
 
+  it("includes free applications and known fees within the selected currency and cap", () => {
+    const paid = (amount: number | null, currency: string | null) => ({
+      ...baseOpportunity, applicationFee: { code: "paid", label: "Fee", amount, currency },
+    });
+    const within = paid(12.49, "EUR");
+    const boundary = paid(12.5, "EUR");
+    const items = [
+      baseOpportunity, within, boundary, paid(12.51, "EUR"), paid(1, "USD"), paid(null, null),
+      { ...baseOpportunity, applicationFee: { ...baseOpportunity.applicationFee, code: "unknown" } },
+    ];
+    const filters = { ...defaultOpportunityFilters, applicationFeeLimit: { amount: 12.5, currency: "EUR" } };
+    expect(filterOpportunities(items, filters)).toEqual([baseOpportunity, within, boundary]);
+    expect(filterOpportunities(items, { ...filters, country: "JP" })).toEqual([]);
+    expect(filterOpportunities(items, defaultOpportunityFilters)).toEqual(items);
+  });
+
   it("filters by catalog codes and builds unique facets", () => {
     const fundedAsianOpportunity: OpportunityListItem = {
       ...baseOpportunity,

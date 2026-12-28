@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { ProfilePageView } from "@/app/profile/page";
+import { ProfilePageView } from "@/components/ProfilePageView";
 
 export const metadata: Metadata = {
-  title: "My Residency Profile | Residency Lab",
-  description: "Preview a sample residency profile, application progress and reminders.",
+  title: "My profile | Residency Lab",
+  description: "Manage your artist profile, saved residencies and application deadlines.",
 };
 
 export default function EnglishProfilePage() {

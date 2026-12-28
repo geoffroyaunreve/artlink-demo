@@ -23,12 +23,29 @@ pnpm dev
 
 打开 [http://localhost:3000](http://localhost:3000) 预览。
 
-真实驻留目录需要在 `.env.local` 中配置：
+真实驻留目录和账号功能共用 `.env.local` 中的两项配置：
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ```
+
+## 个人主页
+
+中英文入口为 `/profile` 和 `/en/profile`。邮箱注册、登录、找回密码、修改密码与双邮箱确认换绑使用 Supabase Auth。注销前需勾选确认并输入密码，数据库仅接受两分钟内创建的本人密码会话。注销会删除账号以及下列按账号隔离的数据。
+
+- `profiles` 只保存昵称和可选头像。JPG、PNG、WebP 原图上限为 5 MB，在浏览器居中裁剪为 256 × 256 的 JPEG 后保存，删除头像即恢复几何图案。
+- `saved_opportunities` 保存收藏、私密备注、分组与提醒。每项最多属于一个自定义分组，未分组或删除分组时归入默认分组。取消收藏会同时移除该项目的备注和站内提醒。自定义分组名称保存在 `favorite_groups`。
+- `residency_preferences` 保存筛选偏好，用户主动应用时目录才读取。申请费上限包括免费项目，仅比较同币种、已知金额的申请费，不折算汇率或项目费。
+- `/profile#reminders` 在截止前 3、7 或 14 天提示，收藏页也会提示进入提醒期的项目。有确切时刻时按原时刻倒推，只有日期时在相应日期的北京时间上午 9 点提醒。已截止、下架或没有明确日期的项目无法新建提醒。
+- 日历下载是一次性的 `.ics` 文件，含项目链接和提醒时刻的显示通知，不含私人备注。已进入提醒期时，可添加 10 分钟后的日程，距截止不足 10 分钟时不再导出。用户需要在系统日历中导入并启用通知。变更或取消后，已导入的日程需手动移除或替换。
+
+### 本地验证和发布
+
+- 本地联调用 `pnpm exec supabase status` 所列的 API URL 和 Publishable key。默认配置注册后直接登录，邮件进入本地 Mailpit。测试使用有明确截止日期、免费及付费申请的本地项目目录，会创建测试账号。
+- 默认端口下运行 `PROFILE_E2E=1 pnpm test:e2e e2e/profile.spec.ts e2e/residency-preferences.spec.ts e2e/account-settings.spec.ts`。使用自定义端口时设置 `PLAYWRIGHT_BASE_URL`、`PROFILE_API_PORT` 和 `PROFILE_MAIL_PORT`，并确保 Auth 回跳白名单包含测试站点的两个个人主页。
+- 发布时按下方数据库流程重新做 dry-run，依次审阅和应用 `20261227125734_add_profiles_and_saved_opportunities.sql` 与 `20261227175845_profile_tools.sql`。第二项会删除前一项中的城市、创作方向、申请语言及个人简介列，若环境里已有这些资料，先确认数据保留安排。
+- 在 Supabase Auth 中启用邮箱登录和更换邮箱双重确认，设置本站 Site URL，将正式域名下的两个个人主页完整地址加入 Redirect URLs。上线前验证注册、重置密码及换绑邮件送达和回跳。
 
 ## 数据库开发
 

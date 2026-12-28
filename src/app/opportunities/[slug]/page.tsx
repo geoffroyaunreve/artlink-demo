@@ -1,3 +1,4 @@
+import { AccountProvider } from "@/components/AccountProvider";
 import type { Metadata } from "next";
 import Link from "@/components/NavigationLink";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { InfoDisclosure } from "@/components/InfoDisclosure";
 import { ExpandableDetailText } from "@/components/ExpandableDetailText";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { StatusBadge } from "@/components/StatusBadge";
 import { OpportunityVerification } from "@/components/OpportunityVerification";
@@ -137,6 +139,9 @@ export function OpportunityDetailPageView({
             </div>
 
             <div className="relative min-h-[360px] overflow-hidden lg:min-h-[560px]">
+              <AccountProvider>
+                <FavoriteButton slug={opportunity.slug} title={opportunity.title} locale={locale} className="absolute! top-4 right-4 z-10" />
+              </AccountProvider>
               <ResidencyArtwork
                 slug={opportunity.slug}
                 categoryCode={opportunity.category.code}

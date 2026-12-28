@@ -1,10 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { useAccount } from "@/components/AccountProvider";
+import { FilterSelect } from "@/components/FilterSelect";
+import NavigationLink from "@/components/NavigationLink";
 import { InfoDisclosure } from "@/components/InfoDisclosure";
 import { OpportunityCard } from "@/components/OpportunityCard";
-import type { Locale } from "@/i18n/config";
+import { localizeHref, type Locale } from "@/i18n/config";
 import { getOpportunityUiCopy } from "@/i18n/opportunities";
 import {
   buildOpportunityFacets,
@@ -34,12 +38,48 @@ type BooleanFilter = {
   label: string;
 };
 
+type Selection = {
+  filters: OpportunityFilters;
+  owner?: string;
+  preferences?: "loading" | "applied" | "empty" | "error";
+};
+
 export function OpportunityExplorer({
   opportunities,
   locale = "zh",
 }: OpportunityExplorerProps) {
+  const en = locale === "en";
   const copy = getOpportunityUiCopy(locale);
-  const [filters, setFilters] = useState(defaultOpportunityFilters);
+  const userId = useAccount().user?.id;
+  const searchParams = useSearchParams();
+  const [selection, setSelection] = useState<Selection>({
+    filters: defaultOpportunityFilters,
+    preferences: searchParams.get("preferences") === "1" ? "loading" : undefined,
+  });
+  // Manual guest filters survive sign-in, but applied preferences belong to one account.
+  const current = selection.owner && selection.owner !== userId ? { filters: defaultOpportunityFilters } : selection;
+  const { filters, preferences } = current;
+
+  useEffect(() => {
+    if (!userId || preferences !== "loading") return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function apply(owner: string) {
+      try {
+        const { readPreferences, hasPreferences } = await import("@/modules/opportunities/preferences");
+        const saved = await readPreferences(owner, signal);
+        if (signal.aborted) return;
+        setSelection(hasPreferences(saved)
+          ? { filters: { ...defaultOpportunityFilters, ...saved }, owner, preferences: "applied" }
+          : { filters, owner, preferences: "empty" });
+      } catch {
+        if (!signal.aborted) setSelection({ filters, owner, preferences: "error" });
+      }
+    }
+    void apply(userId);
+    return () => controller.abort();
+  }, [filters, preferences, userId]);
+
   const facets = useMemo(() => buildOpportunityFacets(opportunities), [opportunities]);
   const filtered = useMemo(
     () => filterOpportunities(opportunities, filters),
@@ -95,7 +135,16 @@ export function OpportunityExplorer({
     key: Key,
     value: OpportunityFilters[Key],
   ) {
-    setFilters((current) => ({ ...current, [key]: value }));
+    setSelection({ filters: { ...filters, [key]: value }, owner: current.owner });
+  }
+
+  function clearFilters() {
+    setSelection({ filters: defaultOpportunityFilters });
+    if (searchParams.has("preferences")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("preferences");
+      window.history.replaceState(null, "", url);
+    }
   }
 
   return (
@@ -107,6 +156,27 @@ export function OpportunityExplorer({
               {copy.title}
             </h1>
           </InfoDisclosure>
+
+          {userId && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <button type="button" className="min-h-10 font-semibold underline underline-offset-4" disabled={preferences === "loading"} onClick={() => setSelection({ filters, owner: userId, preferences: "loading" })}>
+                {preferences === "loading" ? en ? "Applying…" : "正在应用…" : en ? "Apply my preferences" : "应用我的偏好"}
+              </button>
+              <button type="button" className="min-h-10 hover:underline" onClick={clearFilters}>
+                {en ? "Clear filters" : "清除筛选"}
+              </button>
+              {filters.applicationFeeLimit && (
+                <button type="button" className="min-h-10 border border-black/25 px-3" onClick={() => updateFilter("applicationFeeLimit", null)}>
+                  {copy.applicationFee} ≤ {filters.applicationFeeLimit.amount} {filters.applicationFeeLimit.currency} ×
+                </button>
+              )}
+              {preferences === "applied" && <span role="status">{en ? "Preferences applied." : "已应用驻留偏好。"}</span>}
+              {preferences === "empty" && <NavigationLink className="underline" href={localizeHref("/profile#preferences", locale)}>
+                {en ? "Set your preferences first" : "先去设置驻留偏好"}
+              </NavigationLink>}
+              {preferences === "error" && <span role="alert">{en ? "Could not load preferences. Try again." : "偏好加载失败，请重试。"}</span>}
+            </div>
+          )}
 
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] xl:items-end">
             <label className="relative block w-full">
@@ -227,40 +297,5 @@ export function OpportunityExplorer({
         </div>
       </section>
     </div>
-  );
-}
-
-type FilterSelectProps = {
-  label: string;
-  value: string;
-  allLabel: string;
-  options: Array<{ code: string; label: string }>;
-  onChange: (value: string) => void;
-};
-
-function FilterSelect({
-  label,
-  value,
-  allLabel,
-  options,
-  onChange,
-}: FilterSelectProps) {
-  return (
-    <label className="grid gap-2 text-xs font-semibold text-zinc-600">
-      {label}
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-11 border border-black/25 bg-transparent px-3 text-sm font-normal text-zinc-950 outline-none focus:border-zinc-950"
-      >
-        <option value="all">{allLabel}</option>
-        {options.map((option) => (
-          <option key={option.code} value={option.code}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

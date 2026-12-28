@@ -224,6 +224,67 @@ export type Database = {
           },
         ];
       };
+      profiles: {
+        Row: {
+          user_id: string;
+          display_name: string;
+          avatar_data: string | null;
+        };
+        Insert: {
+          user_id: string;
+          display_name: string;
+          avatar_data?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
+        Relationships: [];
+      };
+      residency_preferences: {
+        Row: { user_id: string; filters: Json };
+        Insert: { user_id: string; filters: Json };
+        Update: Partial<Database["public"]["Tables"]["residency_preferences"]["Insert"]>;
+        Relationships: [];
+      };
+      favorite_groups: {
+        Row: { id: string; user_id: string; name: string; created_at: string };
+        Insert: { id?: string; user_id: string; name: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["favorite_groups"]["Insert"]>;
+        Relationships: [];
+      };
+      saved_opportunities: {
+        Row: {
+          user_id: string;
+          opportunity_slug: string;
+          created_at: string;
+          group_id: string | null;
+          note: string;
+          reminder_days: number | null;
+        };
+        Insert: {
+          user_id: string;
+          opportunity_slug: string;
+          created_at?: string;
+          group_id?: string | null;
+          note?: string;
+          reminder_days?: number | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["saved_opportunities"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "saved_group_owner";
+            columns: ["user_id", "group_id"];
+            isOneToOne: false;
+            referencedRelation: "favorite_groups";
+            referencedColumns: ["user_id", "id"];
+          },
+          {
+            foreignKeyName: "saved_opportunities_opportunity_slug_fkey";
+            columns: ["opportunity_slug"];
+            isOneToOne: false;
+            referencedRelation: "opportunities";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       catalog_import_drafts: {
         Row: {
           opportunity_slug: string;
@@ -243,6 +304,7 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      delete_my_account: { Args: Record<never, never>; Returns: undefined };
       publish_program_classification_draft: {
         Args: { target_slug: string; expected_payload: Json };
         Returns: boolean;
