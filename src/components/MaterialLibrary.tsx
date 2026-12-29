@@ -11,9 +11,9 @@ type LibraryProps = {
   locale: Locale;
   materials: (Material & { projects: { slug: string; title: string }[] })[];
   busy: boolean;
-  onRegister: (file: File) => Promise<void>;
-  onDelete: (material: Material) => Promise<void>;
-  onClassify: (material: Material, category: string | null, reusable: boolean) => Promise<void>;
+  onRegister: (file: File) => void;
+  onDelete: (material: Material) => void;
+  onClassify: (material: Material, category: string | null, reusable: boolean) => void;
 };
 
 function fileSize(bytes: number) {

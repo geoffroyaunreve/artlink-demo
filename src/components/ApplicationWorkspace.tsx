@@ -74,7 +74,7 @@ function Workspace({ userId, locale, view }: Props & { userId: string }) {
   }, [ready, view]);
 
   async function change(write: () => PromiseLike<unknown>, preview?: WorkspaceData) {
-    if (busy || !data) return;
+    if (busy || !data) return false;
     sequence.current++;
     setBusy(true);
     if (preview) setData(preview);
@@ -83,11 +83,13 @@ function Workspace({ userId, locale, view }: Props & { userId: string }) {
       await write();
       sequence.current++;
       setData(await readWorkspace(userId, locale, data.projects.flatMap(project => project.info ?? [])));
+      return true;
     } catch (cause) {
       if (preview) setData(data);
       setError(cause instanceof Error && cause.message === "invalid-file"
         ? en ? "Select a nonempty file with a name up to 255 characters." : "请选择非空文件，文件名最多 255 字。"
         : en ? "Could not sync. Reload to check the latest state." : "同步失败，请重新读取最新记录。");
+      return false;
     } finally {
       setBusy(false);
     }
@@ -136,9 +138,9 @@ function Workspace({ userId, locale, view }: Props & { userId: string }) {
           <h3 className="text-xl font-semibold">{en ? "No applications yet" : "还没有申请项目"}</h3>
           <p className="mt-3 text-sm text-black/65">{en ? "Open a residency and choose “Add to applications”." : "打开驻留项目详情，点击「加入申请清单」即可开始准备。"}</p>
         </div>}
-        {projects.map(({ id, slug, info, steps, attachments }) => {
+        {projects.map(({ id, slug, info, groups, steps, attachments }) => {
           const owner = { user_id: userId, application_id: id };
-          const progress = getApplicationProgress(info?.groups ?? [], steps, attachments);
+          const progress = getApplicationProgress(groups, steps, attachments);
           const link = (item_id: string, material_id: string, linked: boolean) =>
             db.from("application_attachments").upsert({ ...owner, item_id, material_id, linked }).throwOnError();
 
@@ -168,7 +170,11 @@ function Workspace({ userId, locale, view }: Props & { userId: string }) {
                     {en ? "Official call" : "查看官方申请要求"}<ArrowUpRight className="size-4" />
                   </a>}
                 </div>
-                <ApplicationChecklist locale={locale} groups={info.groups} steps={steps} attachments={attachments} materials={materials} busy={busy}
+                <ApplicationChecklist locale={locale} groups={groups} steps={steps} attachments={attachments} busy={busy}
+                  onAdd={item => change(() => db.from("application_custom_items")
+                    .insert({ ...owner, ...item }).throwOnError())}
+                  onRemove={item_id => change(() => db.from("application_custom_items")
+                    .delete().match({ ...owner, item_id }).throwOnError())}
                   onStep={(item_id, state) => {
                     const updated = steps.filter(step => step.item_id !== item_id);
                     if (state) updated.push({ application_id: id, item_id, state });
@@ -178,9 +184,12 @@ function Workspace({ userId, locale, view }: Props & { userId: string }) {
                       materials, projects: projects.map(project => project.id === id ? { ...project, steps: updated } : project),
                     });
                   }}
-                  onAttach={(itemId, materialId) => change(() => link(itemId, materialId, true))}
-                  onDetach={(itemId, materialId) => change(() => link(itemId, materialId, false))}
-                  onRegister={(itemId, file) => change(async () => link(itemId, await register(file, itemId), true))}
+                  files={{
+                    materials,
+                    onAttach: (itemId, materialId) => change(() => link(itemId, materialId, true)),
+                    onDetach: (itemId, materialId) => change(() => link(itemId, materialId, false)),
+                    onRegister: (itemId, file) => change(async () => link(itemId, await register(file, itemId), true)),
+                  }}
                 />
               </> : <p className="mt-3 text-sm [overflow-wrap:anywhere]">{slug}</p>}
             </article>

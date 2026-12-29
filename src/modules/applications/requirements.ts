@@ -1,13 +1,15 @@
 import { getOpportunityCodeLabel } from "@/i18n/opportunities";
 import type { OpportunityCatalogRow } from "@/modules/opportunities/mapper";
+import { groupLabels } from "./groups";
 
 export type ChecklistItem = {
   id: string;
   zh: string;
   en: string;
   kind: "file" | "check";
-  source: "explicit" | "suggested";
+  source: "explicit" | "suggested" | "custom";
   evidence?: string;
+  note?: { zh: string; en: string };
 };
 
 export type ChecklistGroup = {
@@ -17,17 +19,7 @@ export type ChecklistGroup = {
   items: ChecklistItem[];
 };
 
-const groups = {
-  profile: ["个人资料", "Artist information"],
-  portfolio: ["作品集", "Portfolio"],
-  statement: ["陈述与动机", "Statements"],
-  proposal: ["项目计划", "Project proposal"],
-  references: ["推荐材料", "References"],
-  visa: ["签证材料", "Visa documents"],
-  submission: ["申请与核对", "Application checks"],
-};
-
-type GroupId = keyof typeof groups;
+type GroupId = keyof typeof groupLabels;
 type Rule = [GroupId, string, ChecklistItem["kind"], string, string, RegExp];
 
 // IDs describe the material, not the language or position of its first mention.
@@ -145,5 +137,5 @@ export function buildChecklist(row: OpportunityCatalogRow): ChecklistGroup[] {
   }
   add("submission", "review-call", "check", "核对官方征集要求", "Review the official call");
   add("submission", "review-submission", "check", "核对提交渠道和截止时间", "Check submission channel and deadline");
-  return [...result].map(([id, items]) => ({ id, zh: groups[id][0], en: groups[id][1], items }));
+  return [...result].map(([id, items]) => ({ id, ...groupLabels[id], items }));
 }

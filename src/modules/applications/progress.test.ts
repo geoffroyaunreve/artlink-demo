@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withCustomItems } from "./groups";
 import { getApplicationProgress } from "./progress";
 import type { ChecklistGroup } from "./requirements";
 
@@ -12,6 +13,22 @@ function group(id: string, count: number): ChecklistGroup {
 }
 
 describe("application preparation", () => {
+  it("counts personal items in existing and missing groups without changing the catalog checklist", () => {
+    const original = [group("portfolio", 2)];
+    const items = [
+      { group_id: "portfolio", item_id: "custom-proof", kind: "file" as const, label: "折页样稿" },
+      { group_id: "visa", item_id: "custom-date", kind: "check" as const, label: "核对护照有效期" },
+    ];
+    const groups = withCustomItems(original, items);
+    const files = [{ item_id: "custom-proof", material_id: "proof" }];
+    const steps = [{ item_id: "custom-date", state: "done" as const }];
+    expect(getApplicationProgress(groups, steps, files).percentage).toBe(67);
+    expect(getApplicationProgress(groups, [{ ...steps[0], state: "excluded" }], files).percentage).toBe(33);
+    expect(withCustomItems(original, items)).toEqual(groups);
+    expect(original[0].items).toHaveLength(2);
+    expect(groups[1].items[0]).toMatchObject({ source: "custom", en: "核对护照有效期" });
+  });
+
   it("uses an equal mean across categories, rounding only after averaging", () => {
     const result = getApplicationProgress([group("visa", 3), group("proposal", 4)], [
       { item_id: "proposal-0", state: "done" },

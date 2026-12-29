@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import { ApplicationExamples } from "@/components/ApplicationExamples";
 import { ApplicationWorkspace } from "@/components/ApplicationWorkspace";
 import Link from "@/components/NavigationLink";
 import { localizeHref, type Locale } from "@/i18n/config";
@@ -19,16 +20,20 @@ export function ApplicationsPageView({ locale }: { locale: Locale }) {
               {en ? "Applications" : "申请清单"}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-black/75">
-              {en ? "Open a category to register files or tick items. Automatically extracted requirements may be incomplete. Check the official call before submitting."
-                : "展开类别，登记文件或直接勾选。清单结合项目介绍和常见材料生成，可能有遗漏。提交前请对照主办方的要求核实。"}
+              {en ? "Check the list against the official call. Add missing materials or checks, then tick items or register files to track your progress."
+                : "清单根据项目介绍和常见材料生成。对照官方要求，补充遗漏的材料或核对事项，再逐项勾选或登记文件。"}
             </p>
           </div>
-          <Link href={localizeHref("/materials", locale)} className="text-arrow-action">
-            {en ? "My materials" : "我的材料"}<ArrowRight />
-          </Link>
+          <div className="flex flex-wrap gap-x-7 gap-y-3">
+            <a href="#examples" className="text-arrow-action">{en ? "See examples" : "查看示例"}<ArrowDown /></a>
+            <Link href={localizeHref("/materials", locale)} className="text-arrow-action">
+              {en ? "My materials" : "我的材料"}<ArrowRight />
+            </Link>
+          </div>
         </div>
       </section>
       <ApplicationWorkspace locale={locale} view="applications" />
+      <ApplicationExamples locale={locale} />
     </>
   );
 }

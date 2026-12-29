@@ -1,5 +1,5 @@
 begin;
-select plan(56);
+select plan(77);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000401', 'applicant1@example.org'),
@@ -37,7 +37,7 @@ where p.slug = 'checklist-program';
 
 select ok(not has_table_privilege('anon', relation, 'SELECT,INSERT,UPDATE,DELETE'), relation || ' is private')
 from unnest(array['public.applications', 'public.application_steps', 'public.application_attachments',
-  'public.material_library']) as relation;
+  'public.material_library', 'public.application_custom_items']) as relation;
 select is_empty($$select column_name from information_schema.columns
   where table_schema = 'public' and table_name = 'material_library'
     and column_name not in ('id', 'user_id', 'name', 'size', 'category', 'reusable', 'created_at')$$,
@@ -106,10 +106,52 @@ select is((select linked from public.application_attachments), false, 'detaching
 select throws_ok($$update public.application_attachments set item_id = ''$$,
   '23514', null, 'invalid attachment identifier rejected');
 
+insert into public.application_custom_items(user_id,application_id,group_id,kind,label) values
+  (auth.uid(),'00000000-0000-0000-0000-000000000411','portfolio','file','作品授权书'),
+  (auth.uid(),'00000000-0000-0000-0000-000000000411','submission','check',repeat('字',100));
+select is((select count(*) from public.application_custom_items where item_id like 'custom-%'), 2::bigint,
+  'materials and checks get distinct generated identifiers and accept 100 characters');
+select throws_ok(format($$insert into public.application_custom_items(user_id,application_id,group_id,kind,label)
+  values (auth.uid(),'00000000-0000-0000-0000-000000000411',%L,%L,%L)$$, group_id, kind, label),
+  '23514', null, message)
+from (values ('unknown','file','A','unknown group rejected'), ('visa','other','A','unknown kind rejected'),
+  ('visa','file','','empty label rejected'), ('visa','check',E' \t ','blank label rejected'),
+  ('visa','check',repeat('字',101),'long label rejected')) as invalid(group_id,kind,label,message);
+select throws_ok($$insert into public.application_custom_items(user_id,application_id,item_id,group_id,kind,label)
+  values (auth.uid(),'00000000-0000-0000-0000-000000000411','cv','profile','file','A')$$,
+  '42501', null, 'custom items cannot take over a built-in identifier');
+select throws_ok($$update public.application_custom_items set kind = 'file'$$,
+  '42501', null, 'custom items cannot be reassigned');
+select throws_ok($$insert into public.application_steps(user_id,application_id,item_id,state)
+  select auth.uid(), a.id, i.item_id, 'done' from public.applications a cross join public.application_custom_items i
+  where a.opportunity_slug = 'checklist-today' and i.kind = 'check'$$,
+  '23503', null, 'a custom step cannot be checked in another project');
+select throws_ok($$insert into public.application_attachments(user_id,application_id,item_id,material_id,linked)
+  select auth.uid(), a.id, i.item_id, m.id, true from public.applications a
+  cross join public.application_custom_items i cross join public.material_library m
+  where a.opportunity_slug = 'checklist-today' and i.kind = 'file'$$,
+  '23503', null, 'a custom file cannot be linked in another project');
+insert into public.application_steps(user_id,application_id,item_id,state)
+select user_id, application_id, item_id, 'done' from public.application_custom_items;
+insert into public.application_attachments(user_id,application_id,item_id,material_id,linked)
+select i.user_id, i.application_id, i.item_id, m.id, true
+from public.application_custom_items i cross join public.material_library m where i.kind = 'file';
+select is((select count(*) from public.application_steps s join public.application_attachments a
+  using (user_id,application_id,item_id) where s.state = 'done' and a.linked), 1::bigint,
+  'the owner can mark a custom material ready and link a record');
+
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000402","session_id":"00000000-0000-0000-0000-000000000402","amr":[{"method":"password"}]}';
 select is_empty(format('select * from %s', relation), relation || ' hides records belonging to others')
 from unnest(array['public.applications', 'public.application_steps', 'public.application_attachments',
-  'public.material_library']) as relation;
+  'public.material_library', 'public.application_custom_items']) as relation;
+with removed as (delete from public.application_custom_items returning 1)
+select is((select count(*) from removed), 0::bigint, 'other accounts cannot remove custom items');
+select throws_ok($$insert into public.application_custom_items(user_id,application_id,group_id,kind,label)
+  values (auth.uid(),'00000000-0000-0000-0000-000000000411','visa','check','A')$$,
+  '23503', null, 'custom items must reference an owned application');
+select throws_ok($$insert into public.application_custom_items(user_id,application_id,group_id,kind,label)
+  values ('00000000-0000-0000-0000-000000000401','00000000-0000-0000-0000-000000000411','visa','check','A')$$,
+  '42501', null, 'cannot add custom items as another account');
 with removed as (delete from public.material_library returning 1)
 select is((select count(*) from removed), 0::bigint, 'other accounts cannot delete material records');
 with edited as (update public.material_library set category = 'portfolio', reusable = true returning 1)
@@ -122,6 +164,8 @@ with edited as (update public.application_steps set state = 'done' returning 1)
 select is((select count(*) from edited), 0::bigint, 'other accounts cannot check off a step');
 insert into public.applications(id,user_id,opportunity_slug)
 values ('00000000-0000-0000-0000-000000000412', auth.uid(), 'checklist-open');
+insert into public.application_custom_items(user_id,application_id,group_id,kind,label)
+values (auth.uid(),'00000000-0000-0000-0000-000000000412','visa','check','A');
 select throws_ok($$insert into public.application_steps values
   (auth.uid(),'00000000-0000-0000-0000-000000000411','bio','done')$$,
   '23503', null, 'steps must reference an application owned by the same account');
@@ -147,11 +191,18 @@ reset role;
 select is_empty(format('select * from %s where user_id = %L', relation, '00000000-0000-0000-0000-000000000402'),
   'deletion cleans up ' || relation)
 from unnest(array['public.applications', 'public.application_steps', 'public.application_attachments',
-  'public.material_library']) as relation;
+  'public.material_library', 'public.application_custom_items']) as relation;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000401"}';
+delete from public.application_custom_items where kind = 'file';
+select is((select array_agg(item_id order by item_id) from public.application_steps),
+  array[(select item_id from public.application_custom_items where kind = 'check'), 'review-call'],
+  'removing one material leaves the custom check and built-in step');
+select is((select item_id from public.application_attachments), 'cv', 'only the custom link is removed');
+select is((select count(*) from public.material_library), 1::bigint, 'removing a custom item retains its material');
 delete from public.applications where opportunity_slug = 'checklist-open';
+select is_empty('select * from public.application_custom_items', 'removing a checklist removes its custom checks');
 select is_empty('select * from public.application_steps', 'removing a checklist removes its steps');
 select is_empty('select * from public.application_attachments', 'removing a checklist removes its links');
 select is((select count(*) from public.material_library), 1::bigint, 'removing a checklist retains material records');

@@ -45,16 +45,18 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 从开放的驻留详情页加入申请清单。中英文页面分别为 `/applications`、`/en/applications` 和 `/materials`、`/en/materials`。
 
 - 清单从当前公开目录的申请要求、资格说明、项目介绍、费用、资助和语言字段生成。规则识别到的项目要求可展开查看依据。没有明确清单时会给出常见材料建议。自动提取可能遗漏或误判，请对照主办方原文核实。
+- 在项目内选择「添加条目」，可把遗漏的材料或核对事项加入任一类别。自定义条目只计入当前项目，删除时清除对应的进度和关联，保留材料库里的记录。
+- 清单下方有两个带逐项注解的虚构示例项目。未登录也可试加、勾选或排除条目，刷新后还原。示例不读写账号的材料或进度。
 - 每类进度为已准备项数除以适用项数，总进度为非空类别完成比例的算术平均值，最后才取整。不适用项可恢复。文件登记只计入对应的材料项，研究方法、格式等内容由申请人自查。准备完成后仍需向主办方提交。
 - 浏览器仅取本机文件名和字节数，依据所选条目或文件名识别类别。账号同步材料记录、复用设置、勾选和关联，原件不读取、不上传、不能从网站下载。文件名也会同步，请避免在文件名中包含证件号码。
 - 作品集、简历、简介、个人照片、艺术家陈述、计划书、护照、签证及保险证明支持自动复用。默认使用最新的同类可复用记录，手动关联优先。可在单个项目取消关联，或在「我的材料」修改分类、关闭复用及删除记录。移出申请清单会清除该项目的跟踪记录，保留材料库和收藏。
-- `applications`、`application_steps`、`material_library` 和 `application_attachments` 使用按账号隔离的行级权限，复合外键限制为同一账号的项目和材料。注销账号会一并删除这些记录。
+- `applications`、`application_custom_items`、`application_steps`、`material_library` 和 `application_attachments` 使用按账号隔离的行级权限，复合外键限制为同一账号的项目和材料。注销账号会一并删除这些记录。
 
 ## 本地验证和发布
 
 - 本地联调用 `pnpm exec supabase status` 所列的 API URL 和 Publishable key。默认配置注册后直接登录，邮件进入本地 Mailpit。测试使用有明确截止日期、免费及付费申请的本地项目目录，会创建测试账号。
 - 默认端口下运行 `PROFILE_E2E=1 pnpm test:e2e e2e/profile.spec.ts e2e/residency-preferences.spec.ts e2e/account-settings.spec.ts e2e/applications.spec.ts`。使用自定义端口时设置 `PLAYWRIGHT_BASE_URL`、`PROFILE_API_PORT` 和 `PROFILE_MAIL_PORT`，并确保 Auth 回跳白名单包含测试站点的两个个人主页。
-- 发布时按下方数据库流程重新做 dry-run，依次审阅和应用 `20261227125734_add_profiles_and_saved_opportunities.sql`、`20261227175845_profile_tools.sql` 和 `20261228162102_application_checklists.sql`。第二项会删除前一项中的城市、创作方向、申请语言及个人简介列，若环境里已有这些资料，先确认数据保留安排。
+- 发布时按下方数据库流程重新做 dry-run，依次审阅和应用 `20261227125734_add_profiles_and_saved_opportunities.sql`、`20261227175845_profile_tools.sql`、`20261228162102_application_checklists.sql` 和 `20261229092447_application_custom_items.sql`。第二项会删除前一项中的城市、创作方向、申请语言及个人简介列，若环境里已有这些资料，先确认数据保留安排。
 - 在 Supabase Auth 中启用邮箱登录和更换邮箱双重确认，设置本站 Site URL，将正式域名下的两个个人主页完整地址加入 Redirect URLs。上线前验证注册、重置密码及换绑邮件送达和回跳。
 
 ## 数据库开发

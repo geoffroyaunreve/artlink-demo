@@ -1,6 +1,7 @@
 import { applicationDetails } from "@/app/applications/opportunities";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import type { Locale } from "@/i18n/config";
+import { withCustomItems } from "./groups";
 import { resolveAttachments } from "./reuse";
 import type { Material } from "./types";
 
@@ -18,9 +19,11 @@ type Detail = Awaited<ReturnType<typeof applicationDetails>>[number];
 
 export async function readWorkspace(userId: string, locale: Locale, previous?: Detail[]) {
   const db = getBrowserSupabase();
-  const [applications, steps, choices, materials] = await Promise.all([
+  const [applications, customItems, steps, choices, materials] = await Promise.all([
     pages((from, to) => db.from("applications").select("id,opportunity_slug")
       .eq("user_id", userId).order("created_at", { ascending: false }).order("id").range(from, to).throwOnError()),
+    pages((from, to) => db.from("application_custom_items").select("application_id,item_id,group_id,kind,label")
+      .eq("user_id", userId).order("created_at").order("item_id").range(from, to).throwOnError()),
     pages((from, to) => db.from("application_steps").select("application_id,item_id,state")
       .eq("user_id", userId).order("application_id").order("item_id").range(from, to).throwOnError()),
     pages((from, to) => db.from("application_attachments").select("application_id,item_id,material_id,linked")
@@ -37,8 +40,9 @@ export async function readWorkspace(userId: string, locale: Locale, previous?: D
     const info = details.get(slug);
     const progress = steps.filter(step => step.application_id === id);
     const links = choices.filter(choice => choice.application_id === id);
-    const attachments = resolveAttachments(info?.groups ?? [], progress, links, materials);
-    return { id, slug, info, steps: progress, attachments };
+    const groups = withCustomItems(info?.groups ?? [], customItems.filter(item => item.application_id === id));
+    const attachments = resolveAttachments(groups, progress, links, materials);
+    return { id, slug, info, groups, steps: progress, attachments };
   });
   return { projects, materials };
 }

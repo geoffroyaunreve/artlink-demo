@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const local = (url: string) => ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname);
 const name = "通用作品集.pdf";
@@ -50,6 +50,17 @@ async function start(page: Page, project: 0 | 1) {
   const article = page.locator(`article#${slug}`);
   await expect(article.getByRole("progressbar", { name: "作品集" })).toBeVisible();
   return article;
+}
+
+async function addItem(project: Locator, kind: "file" | "check", label: string) {
+  await project.getByRole("button", { name: "添加条目", exact: true }).click();
+  await project.getByLabel("条目类型").selectOption(kind);
+  await project.getByLabel("所属类别").selectOption("portfolio");
+  await project.getByLabel("条目名称").fill(label);
+  await project.getByRole("button", { name: "确认添加" }).click();
+  const item = project.getByRole("checkbox", { name: label, exact: true });
+  await expect(item).toBeVisible();
+  return item;
 }
 
 test.beforeEach(({ baseURL }) => {
@@ -156,4 +167,69 @@ test("only file metadata syncs, reuse follows project and library choices", asyn
   await page.goto("/applications");
   await expect(progress).toHaveAttribute("aria-valuenow", "0");
   expect(violations).toEqual([]);
+});
+
+test("personal materials and checks count only in their own application and keep the library intact", async ({ page }) => {
+  const violations = await localOnly(page);
+  await signIn(page);
+  const project = await start(page, 0);
+  const total = project.getByRole("progressbar", { name: "准备进度" });
+  const category = project.getByRole("progressbar", { name: "作品集" });
+  const groups = await project.locator('[role="progressbar"][aria-valuemax]').count();
+  const file = await addItem(project, "file", "折页样稿");
+  await expect(category).toHaveAttribute("aria-valuemax", "3");
+  await project.getByLabel("登记 折页样稿").setInputFiles({ name: "样稿.pdf", mimeType: "application/pdf", buffer: content });
+  await expect(file).toBeChecked();
+  await expect(total).toHaveAttribute("aria-valuenow", String(Math.round(100 / 3 / groups)));
+  const check = await addItem(project, "check", "核对跨页尺寸");
+  await expect(project.getByLabel("登记 核对跨页尺寸")).toHaveCount(0);
+  await expect(category).toHaveAttribute("aria-valuemax", "4");
+  await check.check();
+  await expect(check).toBeEnabled();
+  await expect(total).toHaveAttribute("aria-valuenow", String(Math.round(50 / groups)));
+
+  const second = await start(page, 1);
+  await second.getByRole("button", { name: "作品集", exact: true }).click();
+  await expect(second.getByRole("checkbox", { name: /折页样稿|核对跨页尺寸/ })).toHaveCount(0);
+  await project.getByRole("button", { name: "作品集", exact: true }).click();
+  await expect(file).toBeChecked();
+  await expect(check).toBeChecked();
+  page.once("dialog", dialog => dialog.accept());
+  await project.getByRole("button", { name: "删除条目 折页样稿" }).click();
+  await expect(file).toHaveCount(0);
+  await expect(category).toHaveAttribute("aria-valuemax", "3");
+  await expect(total).toHaveAttribute("aria-valuenow", String(Math.round(100 / 3 / groups)));
+  await page.goto("/materials");
+  await expect(page.getByRole("article").filter({ hasText: "样稿.pdf" })).toContainText("暂未关联项目");
+  expect(violations).toEqual([]);
+});
+
+test("guests can try two annotated examples without saving anything", async ({ page }) => {
+  await localOnly(page);
+  const writes: string[] = [];
+  page.on("request", request => {
+    if (request.url().includes("/rest/v1/") && !["GET", "HEAD", "OPTIONS"].includes(request.method())) writes.push(request.url());
+  });
+  await page.goto("/applications");
+  const book = page.locator("#example-tide-book");
+  const radio = page.locator("#example-night-radio");
+  const openBook = book.getByRole("button", { name: /示例项目/ });
+  await openBook.click();
+  const total = book.getByRole("progressbar", { name: "准备进度" });
+  await expect(total).toHaveAttribute("aria-valuenow", "28");
+  await expect(book.getByText(/至少一件展示书籍装帧/)).toBeVisible();
+  await expect(book.getByText(/核对作品年份/)).toBeVisible();
+  await expect(book.locator('input[type="file"]')).toHaveCount(0);
+  await book.getByRole("checkbox", { name: "核对图注" }).check();
+  await expect(total).toHaveAttribute("aria-valuenow", "44");
+  await addItem(book, "file", "折页样稿");
+  await expect(total).toHaveAttribute("aria-valuenow", "33");
+  await radio.getByRole("button", { name: /示例项目/ }).click();
+  await expect(radio.getByText(/先从文件名中删去证件号码/)).toBeVisible();
+  await expect(radio.getByRole("progressbar", { name: "准备进度" })).toHaveAttribute("aria-valuenow", "61");
+  await page.reload();
+  await openBook.click();
+  await expect(total).toHaveAttribute("aria-valuenow", "28");
+  await expect(book.getByRole("checkbox", { name: "折页样稿" })).toHaveCount(0);
+  expect(writes).toEqual([]);
 });

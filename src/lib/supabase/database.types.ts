@@ -230,15 +230,21 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["applications"]["Insert"]>;
         Relationships: [];
       };
+      application_custom_items: {
+        Row: Database["public"]["Tables"]["application_custom_items"]["Insert"] & { item_id: string; created_at: string };
+        Insert: { user_id: string; application_id: string; group_id: string; kind: "file" | "check"; label: string };
+        Update: never;
+        Relationships: [];
+      };
       application_steps: {
-        Row: { user_id: string; application_id: string; item_id: string; state: "done" | "excluded" };
-        Insert: Database["public"]["Tables"]["application_steps"]["Row"];
+        Row: Database["public"]["Tables"]["application_steps"]["Insert"] & { custom_item_id: string | null };
+        Insert: { user_id: string; application_id: string; item_id: string; state: "done" | "excluded" };
         Update: Partial<Database["public"]["Tables"]["application_steps"]["Insert"]>;
         Relationships: [];
       };
       application_attachments: {
-        Row: { user_id: string; application_id: string; item_id: string; material_id: string; linked: boolean };
-        Insert: Database["public"]["Tables"]["application_attachments"]["Row"];
+        Row: Database["public"]["Tables"]["application_attachments"]["Insert"] & { custom_item_id: string | null };
+        Insert: { user_id: string; application_id: string; item_id: string; material_id: string; linked: boolean };
         Update: Partial<Database["public"]["Tables"]["application_attachments"]["Insert"]>;
         Relationships: [];
       };
