@@ -22,7 +22,7 @@ export function useAccount() {
   return account;
 }
 
-export function AccountProvider({ children }: { children: ReactNode }) {
+export function AccountProvider({ children, loadFavorites = true }: { children: ReactNode; loadFavorites?: boolean }) {
   const [user, setUser] = useState<User | null>();
   const [recoveryUser, setRecoveryUser] = useState<string>();
   const [saved, setSaved] = useState<{ owner: string; entries: SavedEntry[] | null }>();
@@ -46,7 +46,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !loadFavorites) return;
     const controller = new AbortController();
     const { signal } = controller;
     readFavorites(userId, signal).then(
@@ -58,7 +58,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       controller.abort();
       window.removeEventListener("focus", refreshFavorites);
     };
-  }, [userId, revision]);
+  }, [userId, revision, loadFavorites]);
 
   const current = saved?.owner === userId ? saved : undefined;
   return (

@@ -224,6 +224,30 @@ export type Database = {
           },
         ];
       };
+      applications: {
+        Row: { id: string; user_id: string; opportunity_slug: string; created_at: string };
+        Insert: { id?: string; user_id: string; opportunity_slug: string; created_at?: string };
+        Update: Partial<Database["public"]["Tables"]["applications"]["Insert"]>;
+        Relationships: [];
+      };
+      application_steps: {
+        Row: { user_id: string; application_id: string; item_id: string; state: "done" | "excluded" };
+        Insert: Database["public"]["Tables"]["application_steps"]["Row"];
+        Update: Partial<Database["public"]["Tables"]["application_steps"]["Insert"]>;
+        Relationships: [];
+      };
+      application_attachments: {
+        Row: { user_id: string; application_id: string; item_id: string; material_id: string; linked: boolean };
+        Insert: Database["public"]["Tables"]["application_attachments"]["Row"];
+        Update: Partial<Database["public"]["Tables"]["application_attachments"]["Insert"]>;
+        Relationships: [];
+      };
+      material_library: {
+        Row: { id: string; user_id: string; name: string; size: number; category: string | null; reusable: boolean; created_at: string };
+        Insert: { id?: string; user_id: string; name: string; size: number; category?: string | null; reusable?: boolean; created_at?: string };
+        Update: { category?: string | null; reusable?: boolean };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           user_id: string;

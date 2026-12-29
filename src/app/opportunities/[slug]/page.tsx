@@ -1,3 +1,4 @@
+import { ApplicationButton } from "@/components/ApplicationButton";
 import { AccountProvider } from "@/components/AccountProvider";
 import type { Metadata } from "next";
 import Link from "@/components/NavigationLink";
@@ -97,58 +98,61 @@ export function OpportunityDetailPageView({
             {copy.back}
           </Link>
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)] lg:items-stretch">
-            <div className="flex flex-col justify-center py-4 lg:py-10">
-              <div className="flex flex-wrap gap-2">
-                <StatusBadge
-                  status={opportunity.status}
-                  label={opportunity.statusLabel}
-                  className="border-black/20 bg-transparent text-zinc-950"
-                />
-                <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
-                  {opportunity.category.label}
-                </span>
-                <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
-                  {opportunity.funding.label}
-                </span>
-              </div>
-              <h1 className="mt-7 max-w-4xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl xl:text-7xl">
-                {opportunity.title}
-              </h1>
-              <OpportunityVerification opportunity={opportunity} locale={locale} showExplanation />
-              <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
-                {opportunity.summary}
-              </p>
-              {opportunity.disciplines.length ? (
-                <p className="mt-4 text-sm leading-7 text-zinc-700">
-                  <span className="font-semibold">{copy.discipline}: </span>
-                  {opportunity.disciplines.map((item) => item.label).join(" · ")}
+          <AccountProvider>
+            <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.95fr)] lg:items-stretch">
+              <div className="flex flex-col justify-center py-4 lg:py-10">
+                <div className="flex flex-wrap gap-2">
+                  <StatusBadge
+                    status={opportunity.status}
+                    label={opportunity.statusLabel}
+                    className="border-black/20 bg-transparent text-zinc-950"
+                  />
+                  <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
+                    {opportunity.category.label}
+                  </span>
+                  <span className="rounded-md border border-black/20 px-2 py-1 text-xs font-semibold">
+                    {opportunity.funding.label}
+                  </span>
+                </div>
+                <h1 className="mt-7 max-w-4xl text-5xl font-bold leading-[1.03] tracking-tight sm:text-6xl xl:text-7xl">
+                  {opportunity.title}
+                </h1>
+                <OpportunityVerification opportunity={opportunity} locale={locale} showExplanation />
+                <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
+                  {opportunity.summary}
                 </p>
-              ) : null}
-              {opportunity.status === "closed" ? (
-                <p className="mt-8 text-sm font-semibold text-zinc-700">{copy.closed}</p>
-              ) : <a
-                href={opportunity.applicationUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-8 inline-flex w-fit items-center gap-2 bg-zinc-950 px-5 py-3 text-sm font-semibold text-white"
-              >
-                {opportunity.verificationStatus === "source_listed" ? copy.sourceApplication : copy.apply}
-                <ArrowUpRight className="size-4" />
-              </a>}
-            </div>
+                {opportunity.disciplines.length ? (
+                  <p className="mt-4 text-sm leading-7 text-zinc-700">
+                    <span className="font-semibold">{copy.discipline}: </span>
+                    {opportunity.disciplines.map((item) => item.label).join(" · ")}
+                  </p>
+                ) : null}
+                {opportunity.status === "closed" ? (
+                  <p className="mt-8 text-sm font-semibold text-zinc-700">{copy.closed}</p>
+                ) : <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <a
+                    href={opportunity.applicationUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex w-fit items-center gap-2 bg-zinc-950 px-5 py-3 text-sm font-semibold text-white"
+                  >
+                    {opportunity.verificationStatus === "source_listed" ? copy.sourceApplication : copy.apply}
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                  <ApplicationButton slug={opportunity.slug} locale={locale} />
+                </div>}
+              </div>
 
-            <div className="relative min-h-[360px] overflow-hidden lg:min-h-[560px]">
-              <AccountProvider>
+              <div className="relative min-h-[360px] overflow-hidden lg:min-h-[560px]">
                 <FavoriteButton slug={opportunity.slug} title={opportunity.title} locale={locale} className="absolute! top-4 right-4 z-10" />
-              </AccountProvider>
-              <ResidencyArtwork
-                slug={opportunity.slug}
-                categoryCode={opportunity.category.code}
-                categoryLabel={opportunity.category.label}
-              />
+                <ResidencyArtwork
+                  slug={opportunity.slug}
+                  categoryCode={opportunity.category.code}
+                  categoryLabel={opportunity.category.label}
+                />
+              </div>
             </div>
-          </div>
+          </AccountProvider>
         </div>
       </section>
 

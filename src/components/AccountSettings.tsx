@@ -114,8 +114,8 @@ export function AccountSettings({ user, locale }: { user: User; locale: Locale }
               <fieldset disabled={busy} className="space-y-5 text-sm">
                 {action === "email" && <p className="leading-6">{en ? "Confirm the change from both your current and new email addresses." : "更换邮箱需要在新旧两个邮箱中分别确认。"}</p>}
                 {action === "delete" && <p className="leading-6 text-red-800">{en
-                  ? "This permanently deletes your account, profile, preferences, saved residencies, groups, notes and reminders."
-                  : "注销将永久删除账号、个人资料、偏好设置、收藏、分组、备注和提醒。"}</p>}
+                  ? "This permanently deletes your account, profile, preferences, saved residencies, groups, notes, reminders, application checklists and material records."
+                  : "注销将永久删除账号、个人资料、偏好设置、收藏、分组、备注、提醒、申请清单和材料记录。"}</p>}
                 <label className="block font-semibold">{en ? "Current password" : "当前密码"}
                   <input required type="password" name="current" autoComplete="current-password" className={inputClass} />
                 </label>

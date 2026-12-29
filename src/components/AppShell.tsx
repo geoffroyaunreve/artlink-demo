@@ -23,7 +23,7 @@ type NavItem = {
 
 const opportunitiesNav: NavItem = { label: { zh: "驻留机会", en: "Residencies" }, href: "/opportunities" };
 const matchesNav: NavItem = { label: { zh: "我的匹配", en: "My Matches" }, href: "/matches", inDevelopment: true };
-const applicationsNav: NavItem = { label: { zh: "申请清单", en: "Applications" }, href: "/applications", inDevelopment: true };
+const applicationsNav: NavItem = { label: { zh: "申请清单", en: "Applications" }, href: "/applications" };
 const topNav = [opportunitiesNav, applicationsNav];
 
 const menuNav: NavItem[] = [
@@ -31,7 +31,7 @@ const menuNav: NavItem[] = [
   opportunitiesNav,
   matchesNav,
   applicationsNav,
-  { label: { zh: "材料助手", en: "Application Materials" }, href: "/materials", inDevelopment: true },
+  { label: { zh: "我的材料", en: "My materials" }, href: "/materials" },
   { label: { zh: "驻留指南", en: "Residency Guide" }, href: "/guide" },
   { label: { zh: "关于 Residency Lab", en: "About Residency Lab" }, href: "/about" },
 ];

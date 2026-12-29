@@ -1,159 +1,35 @@
-import { DevelopmentStatus } from "@/components/DevelopmentStatus";
-import { applicationItems, getOpportunityBySlug } from "@/data/mockData";
-import { MaterialPreparationProgress, PreparationProgress } from "@/components/PreparationProgress";
-import type { Locale } from "@/i18n/config";
-import { getLocalizedOpportunity } from "@/legacy/opportunities/mockAdapter";
+import { ArrowRight } from "lucide-react";
+import { ApplicationWorkspace } from "@/components/ApplicationWorkspace";
+import Link from "@/components/NavigationLink";
+import { localizeHref, type Locale } from "@/i18n/config";
 
 export const metadata = {
   title: "申请清单 | Residency Lab 驻留实验室",
-};
-
-const flow = [
-  "发现驻留",
-  "查看匹配理由",
-  "加入申请清单",
-  "准备材料",
-  "提交申请",
-  "跟进状态",
-  "复盘结果",
-];
-
-const flowEn = [
-  "Discover",
-  "Review fit",
-  "Shortlist",
-  "Prepare materials",
-  "Submit",
-  "Track status",
-  "Review outcome",
-];
-
-const applicationEn: Record<string, { status: string; nextAction: string; materials: Array<{ name: string; note: string }> }> = {
-  "shoreline-asian-young-artists": {
-    status: "In preparation",
-    nextAction: "Complete the English project proposal and confirm the insurance budget.",
-    materials: [
-      { name: "Portfolio", note: "Complete; prepare a compressed English version" },
-      { name: "Artist Statement", note: "English edit required" },
-      { name: "CV", note: "Add 2025 project experience" },
-      { name: "Project Proposal", note: "Strengthen the local context" },
-      { name: "Reference", note: "Not started" },
-    ],
-  },
-  "river-city-research-residency": {
-    status: "Considering",
-    nextAction: "Select urban-research work and draft the project proposal.",
-    materials: [
-      { name: "Portfolio", note: "Select work about urban life" },
-      { name: "Artist Statement", note: "Current version is usable" },
-      { name: "CV", note: "Nearly complete" },
-      { name: "Project Proposal", note: "Clarify the research method" },
-      { name: "Budget", note: "Estimate the accommodation gap" },
-    ],
-  },
-  "nordic-media-lab": {
-    status: "Awaiting result",
-    nextAction: "Wait for the technical interview update and prepare a visa checklist.",
-    materials: [
-      { name: "Portfolio", note: "Submitted" },
-      { name: "Project Proposal", note: "Submitted" },
-      { name: "Technical Requirements", note: "Submitted" },
-      { name: "CV", note: "Submitted" },
-      { name: "Visa Documents", note: "Waiting for invitation letter" },
-    ],
-  },
+  description: "按项目核对申请要求，登记通用材料，跟踪准备进度。",
 };
 
 export function ApplicationsPageView({ locale }: { locale: Locale }) {
-  const copy = locale === "en" ? {
-    title: "From finding a residency to submitting a stronger application",
-    description: "Preview how shortlisted opportunities, materials, submissions and results could be managed together. The records below are illustrative.",
-    progress: "Example application progress",
-    next: "Next step:",
-    deadline: "Deadline",
-  } : {
-    title: "从发现驻留，到完成申请",
-    description: "预览从收藏、材料准备、提交到等待结果的管理流程。下方均为演示申请记录。",
-    progress: "申请进度示例",
-    next: "下一步：",
-    deadline: "截止",
-  };
-  const localizedFlow = locale === "en" ? flowEn : flow;
+  const en = locale === "en";
   return (
-    <div>
-      <section className="bg-[var(--color-mist)]">
-        <div className="editorial-band-inner">
-          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-            {copy.title}
-            <DevelopmentStatus locale={locale} className="ml-3" />
-          </h1>
-          <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
-            {copy.description}
-          </p>
-        </div>
-      </section>
-
-      <section className="border-t border-black/25 bg-white">
-        <div className="editorial-band-inner">
-          <div className="grid border-t border-black/25 sm:grid-cols-2 lg:grid-cols-7">
-            {localizedFlow.map((step, index) => (
-              <div key={step} className="border-b border-black/20 py-5 pr-4 lg:border-r lg:px-4 lg:first:pl-0 lg:last:border-r-0">
-                <span className="block text-xs font-bold text-zinc-600">0{index + 1}</span>
-                <p className="mt-4 text-sm font-bold">{step}</p>
-              </div>
-            ))}
+    <>
+      <section className="border-b border-black/25 bg-[var(--color-mist)]">
+        <div className="editorial-band-inner flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+              {en ? "Applications" : "申请清单"}
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-black/75">
+              {en ? "Open a category to register files or tick items. Automatically extracted requirements may be incomplete. Check the official call before submitting."
+                : "展开类别，登记文件或直接勾选。清单结合项目介绍和常见材料生成，可能有遗漏。提交前请对照主办方的要求核实。"}
+            </p>
           </div>
+          <Link href={localizeHref("/materials", locale)} className="text-arrow-action">
+            {en ? "My materials" : "我的材料"}<ArrowRight />
+          </Link>
         </div>
       </section>
-
-      <section className="border-t border-black/15 bg-white">
-        <div className="editorial-band-inner">
-          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.progress}</h2>
-
-          <div className="mt-12">
-            {applicationItems.map((item) => {
-              const opportunity = getOpportunityBySlug(item.opportunitySlug);
-
-              if (!opportunity) {
-                return null;
-              }
-              const displayOpportunity = getLocalizedOpportunity(opportunity, locale);
-              const translatedItem = locale === "en" ? applicationEn[item.opportunitySlug] : undefined;
-
-              return (
-                <article key={item.opportunitySlug} className="border-t border-black/25 py-10">
-                  <div>
-                    <span className="inline-flex bg-[var(--color-charcoal)] px-3 py-1 text-xs font-bold text-[var(--color-paper)]">
-                      {translatedItem?.status ?? item.status}
-                    </span>
-                    <h3 className="mt-5 text-3xl font-bold tracking-tight">{displayOpportunity.title}</h3>
-                    <p className="mt-3 text-sm text-zinc-600">
-                      {displayOpportunity.location} · {copy.deadline} {opportunity.deadline} · {displayOpportunity.costLevel}
-                    </p>
-                    <PreparationProgress steps={item.materialProgress.flatMap((material) => material.steps)} locale={locale} prominent />
-                    <p className="mt-4 text-sm leading-6 text-zinc-700">{copy.next} {translatedItem?.nextAction ?? item.nextAction}</p>
-                  </div>
-
-                  <div className="mt-8 grid border-t border-black/20 md:grid-cols-2 xl:grid-cols-5">
-                    {item.materialProgress.map((material, materialIndex) => (
-                      <div key={material.name} className="border-b border-black/15 py-5 pr-5 xl:border-r xl:px-5 xl:first:pl-0 xl:last:border-r-0 xl:[&>div:first-child]:min-h-15 xl:[&>div:first-child]:flex-col xl:[&>div:first-child]:justify-start xl:[&>div:first-child]:gap-1">
-                        <MaterialPreparationProgress
-                          name={translatedItem?.materials[materialIndex]?.name ?? material.name}
-                          note={translatedItem?.materials[materialIndex]?.note ?? material.note}
-                          steps={material.steps}
-                          locale={locale}
-                        />
-                      </div>
-                    ))}
-                  </div>
-
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </div>
+      <ApplicationWorkspace locale={locale} view="applications" />
+    </>
   );
 }
 
