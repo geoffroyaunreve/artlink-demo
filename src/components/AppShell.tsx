@@ -29,10 +29,10 @@ const topNav = [opportunitiesNav, applicationsNav];
 const menuNav: NavItem[] = [
   { label: { zh: "首页", en: "Home" }, href: "/" },
   opportunitiesNav,
-  matchesNav,
   applicationsNav,
   { label: { zh: "我的材料", en: "My materials" }, href: "/materials" },
   { label: { zh: "驻留指南", en: "Residency Guide" }, href: "/guide" },
+  matchesNav,
   { label: { zh: "关于 Residency Lab", en: "About Residency Lab" }, href: "/about" },
 ];
 const desktopMenuNav = menuNav.filter((item) => !topNav.includes(item));
