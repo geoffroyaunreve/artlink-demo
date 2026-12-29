@@ -1,5 +1,6 @@
 import Link from "@/components/NavigationLink";
 import { ArrowRight, Banknote, BedDouble, CalendarDays, Languages, MapPin } from "lucide-react";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { ResidencyArtwork } from "@/components/ResidencyArtwork";
 import { OpportunityVerification } from "@/components/OpportunityVerification";
 import type { Locale } from "@/i18n/config";
@@ -73,6 +74,7 @@ export function OpportunityCard({
             className={responsiveCatalog ? "max-sm:[&>p]:bottom-1.5 max-sm:[&>p]:right-1.5 max-sm:[&>p]:max-w-[90%] max-sm:[&>p]:text-right max-sm:[&>p]:text-[11px] max-sm:[&>p]:leading-tight" : undefined}
           />
         </Link>
+        <FavoriteButton slug={opportunity.slug} title={opportunity.title} locale={locale} className="absolute! top-2 right-2 z-10" />
       </div>
 
       <div className={cn("flex flex-1 flex-col bg-white", compact ? "p-4" : "p-5", responsiveCatalog && "max-sm:p-2")}>

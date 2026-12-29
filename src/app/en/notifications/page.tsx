@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import { NotificationsPageView } from "@/app/notifications/page";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Notifications | Residency Lab",
-  description: "Preview example deadline, materials and programme update notifications.",
-};
-
-export default function EnglishNotificationsPage() {
-  return <NotificationsPageView locale="en" />;
+export default function NotificationsPage() {
+  redirect("/en/profile#reminders");
 }

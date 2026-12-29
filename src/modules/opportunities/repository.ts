@@ -9,14 +9,15 @@ const catalogSelection = `
   )
 `;
 
-export async function findPublishedOpportunityRows() {
+export async function findPublishedOpportunityRows(slugs?: string[]) {
   const client = getServerSupabaseClient();
   const rows: OpportunityCatalogRow[] = [];
   const pageSize = 250;
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await client.from("opportunities").select(catalogSelection)
-      .eq("publication_status", "published").in("verification_status", ["verified", "source_listed"])
-      .order("slug").range(offset, offset + pageSize - 1);
+    const query = client.from("opportunities").select(catalogSelection)
+      .eq("publication_status", "published").in("verification_status", ["verified", "source_listed"]);
+    if (slugs) query.in("slug", slugs);
+    const { data, error } = await query.order("slug").range(offset, offset + pageSize - 1);
     if (error) throw new Error(`Unable to load residency opportunities: ${error.message}`, { cause: error });
     rows.push(...data as unknown as OpportunityCatalogRow[]);
     if (data.length < pageSize) return rows;

@@ -133,11 +133,12 @@ export type OpportunityFilters = {
   query: string;
   category: CategoryCode | "unclassified" | "all";
   discipline: string;
-  region: RegionCode | "all";
+  region: RegionCode | "unknown" | "all";
   country: string | "all";
   funding: FundingType | "scholarship_available" | "mixed" | "all";
   verification: PublicVerificationStatus | "all";
   noApplicationFee: boolean;
+  applicationFeeLimit: { amount: number; currency: string } | null;
   accommodationProvided: boolean;
   stipendProvided: boolean;
   acceptsStudents: boolean;

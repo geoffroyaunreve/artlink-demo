@@ -1,16 +1,13 @@
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { ApplicationWorkspace } from "@/components/ApplicationWorkspace";
 import Link from "@/components/NavigationLink";
-import { DevelopmentStatus } from "@/components/DevelopmentStatus";
-import { ArrowRight, WandSparkles } from "lucide-react";
-import { getOpportunityBySlug, materialGuides } from "@/data/mockData";
-import type { Locale } from "@/i18n/config";
-import { localizeHref } from "@/i18n/config";
-import { getLocalizedOpportunity } from "@/legacy/opportunities/mockAdapter";
+import { materialGuides } from "@/data/mockData";
+import { localizeHref, type Locale } from "@/i18n/config";
 
 export const metadata = {
-  title: "材料助手 | Residency Lab 驻留实验室",
+  title: "我的材料 | Residency Lab 驻留实验室",
+  description: "登记和分类申请材料，查看关联的驻留项目和材料准备指南。文件原件保留在自己的设备上。",
 };
-
-const exampleOpportunity = getOpportunityBySlug("shoreline-asian-young-artists");
 
 const guidesEn = [
   { title: "Portfolio", description: "Use 10–15 pages to show the work most relevant to the residency rather than including everything.", tips: ["For research residencies, foreground process, writing and lines of enquiry.", "For production residencies, explain dimensions, materials and installation needs.", "For international applications, include English titles, media, dates and concise captions."] },
@@ -23,76 +20,40 @@ const guidesEn = [
 ];
 
 export function MaterialsPageView({ locale }: { locale: Locale }) {
-  const copy = locale === "en" ? {
-    title: "Residency application materials",
-    description: "Prepare your portfolio, artist statement, CV, project proposal, budget and references around the requirements of each residency.",
-    generated: "Illustrative preparation notes for a sample programme",
-    advice: [
-      "This is an ecology and research-led residency. Use the proposal to articulate your question, method and relationship to the local context.",
-      "The programme includes a public sharing. Add relevant workshops, public projects or collaborative experience.",
-      "English materials are required. Review both the artist statement and CV before submission.",
-    ],
-    library: "Application materials library",
-    back: "Return to applications",
-  } : {
-    title: "驻留申请材料助手",
-    description: "根据不同驻留项目的要求，提示你如何准备作品集、艺术家陈述、CV、项目计划、预算和推荐信。",
-    generated: "演示项目的材料准备建议示例",
-    advice: [
-      "该项目偏生态与研究型驻留，请在 project proposal 中强调研究问题、方法和当地语境。",
-      "该项目要求公共分享，请补充过往公共项目、工作坊或社区协作经验。",
-      "该项目要求英文材料，请检查 artist statement 和 CV 的英文版本。",
-    ],
-    library: "材料准备指南",
-    back: "回到申请清单",
-  };
-  const displayExample = exampleOpportunity ? getLocalizedOpportunity(exampleOpportunity, locale) : null;
+  const en = locale === "en";
   return (
-    <div>
-      <section className="bg-[var(--color-sage)]">
-        <div className="editorial-band-inner">
-          <h1 className="max-w-4xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-            {copy.title}
-            <DevelopmentStatus locale={locale} className="ml-3" />
-          </h1>
-          <p className="mt-6 max-w-3xl text-base leading-8 text-zinc-700">
-            {copy.description}
-          </p>
+    <>
+      <section className="border-b border-black/25 bg-[var(--color-sage)]">
+        <div className="editorial-band-inner flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+              {en ? "My materials" : "我的材料"}
+            </h1>
+            <p className="mt-5 max-w-2xl leading-7 text-black/75">
+              {en ? "Your account syncs file names, sizes and material tags across devices. The original files stay on your device. We never read or upload their contents."
+                : "文件名、大小和材料标签随账号同步。原件只保留在你的设备上，网站不会读取或上传文件内容。"}
+            </p>
+          </div>
+          <Link href={localizeHref("/applications", locale)} className="text-arrow-action">
+            {en ? "Applications" : "申请清单"}<ArrowRight />
+          </Link>
         </div>
       </section>
 
-      {exampleOpportunity ? (
-        <section className="border-t border-black/25 bg-white text-[var(--color-ink)]">
-          <div className="editorial-band-inner">
-            <div className="flex items-start gap-4">
-              <WandSparkles className="mt-1 size-6 shrink-0" />
-              <div>
-                <p className="text-2xl font-bold">{displayExample?.title}</p>
-                <p className="mt-2 text-sm text-zinc-700">{copy.generated}</p>
-              </div>
-            </div>
-            <div className="mt-10 grid border-t border-black/25 md:grid-cols-3">
-              {copy.advice.map((advice, index) => (
-                <p key={advice} className="border-b border-black/15 py-6 text-sm leading-7 text-zinc-700 md:border-r md:px-6 md:first:pl-0 md:last:border-r-0">
-                  <span className="mb-4 block text-xs font-bold text-zinc-600">0{index + 1}</span>
-                  {advice}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
+      <ApplicationWorkspace locale={locale} view="materials" />
 
-      <section className="border-t border-black/15 bg-white">
-        <div className="editorial-band-inner">
-          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">{copy.library}</h2>
-          <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-            {materialGuides.map((guide, index) => {
-              const displayGuide = locale === "en" ? guidesEn[index] : guide;
-              return (
+      <details className="group editorial-band-inner">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-2xl font-bold sm:text-3xl [&::-webkit-details-marker]:hidden">
+          {en ? "Material preparation guide" : "材料准备指南"}
+          <ChevronDown aria-hidden className="size-6 shrink-0 group-open:rotate-180" />
+        </summary>
+        <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+          {materialGuides.map((guide, index) => {
+            const displayGuide = en ? guidesEn[index] : guide;
+            return (
               <article key={guide.key} className="border-t border-black/25 py-6">
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500">{guide.englishTitle}</p>
-                <h3 className="mt-4 text-2xl font-bold">{displayGuide.title}</h3>
+                {!en && <p className="text-xs font-bold uppercase tracking-[0.12em] text-zinc-600">{guide.englishTitle}</p>}
+                <h2 className="mt-4 text-2xl font-bold">{displayGuide.title}</h2>
                 <p className="mt-4 text-sm leading-7 text-zinc-600">{displayGuide.description}</p>
                 <ul className="mt-6 text-sm leading-6 text-zinc-700">
                   {displayGuide.tips.map((tip) => (
@@ -100,16 +61,11 @@ export function MaterialsPageView({ locale }: { locale: Locale }) {
                   ))}
                 </ul>
               </article>
-              );
-            })}
-          </div>
-          <Link href={localizeHref("/applications", locale)} className="text-arrow-action mt-12 text-zinc-950">
-            {copy.back}
-            <ArrowRight className="size-4" />
-          </Link>
+            );
+          })}
         </div>
-      </section>
-    </div>
+      </details>
+    </>
   );
 }
 

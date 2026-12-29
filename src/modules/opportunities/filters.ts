@@ -9,6 +9,7 @@ export const defaultOpportunityFilters: OpportunityFilters = {
   funding: "all",
   verification: "all",
   noApplicationFee: false,
+  applicationFeeLimit: null,
   accommodationProvided: false,
   stipendProvided: false,
   acceptsStudents: false,
@@ -21,6 +22,7 @@ function normalize(value: string) {
 
 export function filterOpportunities(items: OpportunityListItem[], filters: OpportunityFilters) {
   const query = normalize(filters.query);
+  const limit = filters.applicationFeeLimit;
   return items.filter((item) => (
     (!query || normalize(item.searchText).includes(query))
     && (filters.category === "all" || item.category.code === filters.category
@@ -31,6 +33,10 @@ export function filterOpportunities(items: OpportunityListItem[], filters: Oppor
     && (filters.funding === "all" || item.funding.code === filters.funding)
     && (filters.verification === "all" || item.verificationStatus === filters.verification)
     && (!filters.noApplicationFee || item.applicationFee.code === "free")
+    && (!limit || item.applicationFee.code === "free" || (
+      item.applicationFee.code === "paid" && item.applicationFee.currency === limit.currency
+      && item.applicationFee.amount !== null && item.applicationFee.amount <= limit.amount
+    ))
     && (!filters.accommodationProvided || ["provided", "subsidized"].includes(item.accommodation.code))
     && (!filters.stipendProvided || item.stipend.code === "provided")
     && (!filters.acceptsStudents || item.acceptsStudents === true)
