@@ -87,10 +87,12 @@ test("the stats overlap the globe fade without covering globe interactions", asy
     await page.goto("/en");
     const hero = page.locator(".home-globe-hero");
     const stats = page.locator(".home-globe-stats");
+    const controls = hero.locator(".home-globe-controls");
     await expect(stats.locator(".home-globe-stats-item").nth(3)).toContainText("New opportunities this month");
+    await expect(controls).toBeVisible();
     const heroBox = await hero.boundingBox();
     const gridBox = await stats.locator(".home-globe-stats-grid").boundingBox();
-    const controlsBox = await hero.locator(".home-globe-controls").boundingBox();
+    const controlsBox = await controls.boundingBox();
     expect(heroBox && gridBox && controlsBox).toBeTruthy();
     expect(gridBox!.y - controlsBox!.y - controlsBox!.height).toBeCloseTo(4, 0);
     expect((heroBox!.y + heroBox!.height - gridBox!.y) / gridBox!.height).toBeGreaterThan(0.65);

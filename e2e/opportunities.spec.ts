@@ -72,6 +72,7 @@ test("catalog displays source-backed lodging and programme languages separately 
     const card = page.locator("main article").filter({ has: page.locator(`a[href="${prefix}/opportunities/${slug}"]`) });
     await expect(card.getByText(english ? "Accommodation provided" : "提供住宿", { exact: true })).toBeVisible();
     await expect(card.getByText(english ? /^Working · English/u : /^驻留 · 英文/u)).toBeVisible();
+    await expect(page.locator(".opportunity-catalog-grid")).toHaveAttribute("data-masonry", "true");
     await card.locator("a.font-semibold").click();
     await expect(page.getByText(english ? "Programme languages" : "驻留语言", { exact: true })).toBeVisible();
     await expect(page.getByText(english ? "Accommodation provided" : "提供住宿", { exact: true })).toBeVisible();

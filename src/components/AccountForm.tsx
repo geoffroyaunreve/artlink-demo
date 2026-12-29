@@ -75,7 +75,7 @@ export function AccountForm({ locale, onAuthenticated }: {
           : await auth.signInWithPassword({ email, password });
         if (error) return setError(authError(error.code, en));
         if (data.session) onAuthenticated?.(data.session.user.id);
-        else if (onAuthenticated) setNotice(en ? "Confirm your email, then return here to save the residency." : "请查收邮件，确认注册后回到这里收藏项目。");
+        else if (onAuthenticated) setNotice(en ? "Confirm your email, then return here to continue." : "请查收邮件，确认注册后回到此页面继续操作。");
         else setNotice(en ? "Check your inbox and confirm your email to sign in." : "请查收注册邮件，点击确认链接后登录。");
       }
     } catch {
